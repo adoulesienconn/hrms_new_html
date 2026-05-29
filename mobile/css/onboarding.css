@@ -1,0 +1,212 @@
+:root {
+    /* ✨ 核心修改：将 Vant 主色调全部恢复为原本的蓝色，这样单选框、步骤条等组件会自动变回蓝色 */
+    --van-blue: #1a8cff;
+    --van-primary-color: #1a8cff;
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge 隐藏滚动条 */
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+body {
+    background-color: #f7f9fc;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0;
+}
+#app {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+}
+/* 模拟手机端/窄屏容器 */
+.app-container {
+    width: 100vw;
+    max-width: 480px;
+    height: 100%;
+    background-color: #f7f9fc;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+/* 顶部渐变页眉 - 👑 仅在此处保留代码1的紫色渐变背景 */
+.header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 40px 20px 60px 20px;
+    text-align: center;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+.header h1 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+}
+.header p {
+    font-size: 13px;
+    opacity: 0.85;
+    line-height: 1.5;
+}
+/* 主体卡片容器 */
+.content-card {
+    background-color: #ffffff;
+    border-radius: 20px 20px 0 0;
+    margin-top: -25px;
+    flex: 1;
+    padding: 24px 16px;
+    box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.03);
+    overflow-y: auto;
+    min-height: 0;
+}
+/* 步骤条容器微调 */
+.steps-wrapper {
+    margin-bottom: 20px;
+    padding: 0 4px;
+}
+/* Vant Steps 样式覆盖 - ✨ 恢复原本对应的蓝色发光阴影 */
+.steps-wrapper .van-step--active .van-step__circle {
+    box-shadow: 0 0 10px rgba(26, 140, 255, 0.45);
+}
+/* 表单分屏控制 */
+.form-screen {
+    display: none;
+}
+.form-screen.active {
+    display: block;
+    animation: fadeIn 0.35s ease;
+}
+.form-screen { 
+    display: none; 
+}
+.form-screen.active { 
+    display: block; 
+}
+.btn-group { 
+    margin: 24px 16px; 
+    display: flex; 
+    gap: 16px; 
+}
+.step-indicator { 
+    padding: 16px; 
+    background: #fff; 
+    margin-bottom: 12px; 
+}
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.screen-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 18px;
+    padding-left: 10px;
+    border-left: 4px solid #1a8cff; /* ✨ 小标题左侧边框恢复为原版蓝色 */
+    line-height: 1.3;
+}
+/* 按钮组 */
+.btn-group {
+    margin-top: 24px;
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.btn-group .van-button {
+    flex: 1;
+    border-radius: 50px !important;
+    font-size: 15px;
+    font-weight: 500;
+    height: 46px;
+}
+/* 单按钮全宽 */
+.btn-group.single-btn .van-button {
+    flex: none;
+    width: 100%;
+}
+/* 性别单选横向排列 */
+.gender-radio-group {
+    padding: 4px 0;
+}
+.gender-radio-group .van-radio {
+    margin-right: 24px;
+}
+/* 只读字段（选择类）光标样式 */
+.van-field--clickable {
+    cursor: pointer;
+}
+/* 页脚版权 */
+.footer {
+    text-align: center;
+    padding: 18px 0;
+    font-size: 12px;
+    color: #94a3b8;
+    background-color: #ffffff;
+    flex-shrink: 0;
+    border-top: 1px solid #f0f0f0;
+}
+/* Popup 中 Picker 顶部工具栏 */
+.picker-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: #fff;
+    border-bottom: 1px solid #f0f0f0;
+    user-select: none;
+}
+.picker-toolbar .cancel-btn {
+    color: #969799;
+    font-size: 15px;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+.picker-toolbar .confirm-btn {
+    color: #1a8cff; /* ✨ 弹出层确定按钮恢复原版蓝色 */
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+.picker-toolbar .title {
+    font-size: 15px;
+    font-weight: 500;
+    color: #323233;
+}
+/* 表单内部间距微调 */
+.form-screen .van-field {
+    margin-bottom: 2px;
+    border-radius: 8px;
+}
+.form-screen .van-field__control {
+    font-size: 15px;
+}
+.form-screen .van-field__label {
+    font-weight: 500;
+    color: #475569;
+    font-size: 14px;
+}
+/* Textarea 高度 */
+.form-screen .van-field--textarea .van-field__control {
+    min-height: 90px;
+}

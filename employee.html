@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网林人事管理系统后台</title>
+    <!-- 引入 Element Plus 样式 -->
+    <link rel="stylesheet" href="element_plus/index.css" />
+    <!-- 引入 Vue3 核心库 -->
+    <script src="element_plus/vue3.js"></script>
+    <!-- 引入 Element Plus 组件库 -->
+    <script src="element_plus/element_plus.js"></script>
+    <!-- 引入 Element Plus 图标库 -->
+    <script src="element_plus/icons_vue.js"></script>
+    <!-- 引入公共组件（HeaderNav、SideMenu） -->
+    <script src="js/pubComponent.js" type="module"></script>
+    <!-- 引入公共样式 -->
+    <link rel="stylesheet" href="css/pub.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 顶部导航栏组件 -->
+        <header-nav></header-nav>
+        <div class="main-container">
+            <!-- 左侧菜单栏组件 -->
+            <side-menu></side-menu>
+            <!-- 右侧主内容区域 -->
+            <div class="content">
+                <el-card shadow="never">
+                    <!-- 页面标题：带返回箭头的页头 -->
+                    <el-page-header style="padding-bottom:20px">
+                        <template #content>
+                            <span class="text-large font-600 mr-3"> 员工列表 </span>
+                        </template>
+                    </el-page-header>
+
+                    <!-- ==================== 多条件搜索表单 ==================== -->
+                    <el-form :inline="true" :model="searchForm" class="demo-form-inline">
+                        <!-- 按姓名搜索 -->
+                        <el-form-item label="姓名">
+                            <el-input v-model="searchForm.name" placeholder="请输入姓名" clearable style="width: 100px;"></el-input>
+                        </el-form-item>
+                        <!-- 按性别筛选 -->
+                        <el-form-item label="性别">
+                            <el-select v-model="searchForm.sex" placeholder="请选择性别" clearable style="width: 120px;">
+                                <el-option label="男" :value="1"></el-option>
+                                <el-option label="女" :value="0"></el-option>
+                            </el-select>
+                        </el-form-item>
+                        <!-- 按部门筛选（树形下拉选择器） -->
+                        <el-form-item label="部门">
+                            <el-tree-select v-model="searchForm.deptId" :data="treeData" :props="{ value: 'value', label: 'label', children: 'children'}" placeholder="请选择部门" clearable filterable style="width: 240px;" default-expand-all />
+                        </el-form-item>
+                        <!-- 按职位筛选 -->
+                        <el-form-item label="职位">
+                            <el-select v-model="searchForm.job" placeholder="请选择职位" clearable style="width: 120px;">
+                                <el-option v-for="item in jobOptions" :key="item.id" :label="item.name" :value="item.id"></el-option>
+                            </el-select>
+                        </el-form-item>
+                        <!-- 按学历筛选 -->
+                        <el-form-item label="学历">
+                            <el-select v-model="searchForm.xueli" placeholder="请选择学历" clearable style="width: 120px;">
+                                <el-option v-for="item in xueliOptions" :key="item.id" :label="item.name" :value="item.id"></el-option>
+                            </el-select>
+                        </el-form-item>
+                        <!-- 按员工状态筛选（在职/离职） -->
+                        <el-form-item label="状态">
+                            <el-select v-model="searchForm.status" placeholder="请选择员工状态" clearable style="width: 150px;">
+                                <el-option label="在职" :value="1"></el-option>
+                                <el-option label="离职" :value="0"></el-option>
+                            </el-select>
+                        </el-form-item>
+                        <!-- 按任职类型筛选（全职/实习/兼职） -->
+                        <el-form-item label="任职类型">
+                            <el-select v-model="searchForm.jobType" placeholder="请选择任职类型" clearable style="width: 150px;">
+                                <el-option label="全职" :value="1"></el-option>
+                                <el-option label="实习" :value="2"></el-option>
+                                <el-option label="兼职" :value="3"></el-option>
+                            </el-select>
+                        </el-form-item>
+                        <!-- 入职日期范围选择 -->
+                        <el-form-item label="入职日期选择范围">
+                            <el-date-picker v-model="searchForm.entrydateStart" type="date" placeholder="入职日期前范围" value-format="YYYY-MM-DD" style="width: 150px;"></el-date-picker>
+                            <span style="margin:0 5px;">-</span>
+                            <el-date-picker v-model="searchForm.entrydateEnd" type="date" placeholder="入职日期后范围" value-format="YYYY-MM-DD" style="width: 150px;" /></el-date-picker>
+                        </el-form-item>
+                        <!-- 离职日期范围选择 -->
+                        <el-form-item label="离职日期选择范围">
+                            <el-date-picker v-model="searchForm.resigndateStart" type="date" placeholder="离职日期前范围" value-format="YYYY-MM-DD" style="width: 150px;" /></el-date-picker>
+                            <span style="margin:0 5px;">-</span>
+                            <el-date-picker v-model="searchForm.resigndateEnd" type="date" placeholder="离职日期后范围" value-format="YYYY-MM-DD" style="width: 150px;" /></el-date-picker>
+                        </el-form-item>
+                        <!-- 转正日期范围选择 -->
+                        <el-form-item label="转正日期选择范围">
+                            <el-date-picker v-model="searchForm.zzdateStart" type="date" placeholder="转正日期前范围" value-format="YYYY-MM-DD" style="width: 150px;" /></el-date-picker>
+                            <span style="margin:0 5px;">-</span>
+                            <el-date-picker v-model="searchForm.zzdateEnd" type="date" placeholder="转正日期后范围" value-format="YYYY-MM-DD" style="width: 150px;" /></el-date-picker>
+                        </el-form-item>
+                        <!-- 操作按钮组 -->
+                        <el-form-item>
+                            <el-button type="primary" @click="onSearch">查询</el-button>
+                            <el-button @click="resetSearch">重置</el-button>
+                            <el-button @click="openForm" style="margin: 0 5px 0 10px;">添加员工</el-button>
+                            <!-- Excel 导入按钮 -->
+                            <el-upload action="http://127.0.0.1:8000/background/emp/input" name="file" :on-success="success" :on-error="failed" accept=".xls,.xlsx" style="display: inline-flex;">
+                                <el-button style="margin: 0 5px;">导入</el-button>
+                            </el-upload>
+                            <!-- Excel 导出按钮 -->
+                            <el-button @click="output" style="margin: 0 5px;">导出</el-button>
+                        </el-form-item>
+                    </el-form>
+
+                    <!-- ==================== 员工数据表格 ==================== -->
+                    <el-table :data="tableData" border style="width: 100%" max-height="500">
+                        <el-table-column prop="id" label="id" width="50" align="right"></el-table-column>
+                        <el-table-column prop="name" label="姓名" width="70" align="left"></el-table-column>
+                        <el-table-column prop="dname" label="部门" min-width="366"></el-table-column>
+                        <el-table-column prop="jobName" label="职位" width="100"></el-table-column>
+                        <el-table-column prop="phone" label="手机号" width="120" align="center"></el-table-column>
+                        <el-table-column prop="xueli" label="学历" width="70" align="center"></el-table-column>
+                        <!-- 任职类型：使用自定义模板将数字转换为中文显示 -->
+                        <el-table-column prop="jobType" label="任职类型" width="100" align="center">
+                            <template #default="scope">
+                                {{ scope.row.jobType === 1 ? '全职' : scope.row.jobType === 2 ? '实习' : scope.row.jobType === 3 ? '兼职' : '' }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="entrydate" label="入职日期" width="110" align="center"></el-table-column>
+                        <el-table-column prop="zzdate" label="转正日期" width="110" align="center"></el-table-column>
+                        <!-- 员工状态：使用自定义模板将数字转换为中文显示 -->
+                        <el-table-column prop="status" label="状态" width="70" align="center">
+                            <template #default="scope">
+                              <!-- 三元表达式：1表示在职，其他值（0）表示离职 -->
+                              {{ scope.row.status === 1 ? '在职' : '离职' }}
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="resigndate" label="离职日期" width="110" align="center"></el-table-column>
+                        <!-- 操作列：固定在右侧，包含详情、设为离职/设为在职按钮 -->
+                        <el-table-column fixed="right" label="操作" width="136">
+                            <template #default="scope">
+                                <!-- 详情按钮：跳转到员工详情页 -->
+                                <el-button @click="handleAddSubDept(scope.row)" link type="primary">详情</el-button>
+                                <!-- 根据当前状态显示不同按钮：在职显示"设为离职"，离职显示"设为在职" -->
+                                <el-button v-if="scope.row.status === 1" @click="markAsDeparted(scope.row.id)" link type="danger">设为离职</el-button>
+                                <el-button v-else @click="markAsActive(scope.row.id)" link type="primary">设为在职</el-button>
+                            </template>
+                        </el-table-column>
+                    </el-table>
+
+                    <!-- ==================== 分页组件 ==================== -->
+                    <el-pagination v-model:page-size="pagination.pageSize" v-model:current-page="pagination.currentPage" :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper" :total="pagination.total" style="margin-top: 20px; text-align: right;">
+                    </el-pagination>
+                </el-card>
+            </div>
+        </div>
+
+        <!-- ==================== 添加员工弹窗对话框 ==================== -->
+        <el-dialog v-model="dialogFormVisible" title="添加员工" width="1000px" destroy-on-close @close="resetOpenForm">
+            <el-form :model="form" ref="formRef" label-width="100px">
+                <!-- 第一行：员工姓名 + 学历 -->
+                <el-row :gutter="20">
+                    <el-col :span="7">
+                        <el-form-item label="员工姓名" prop="name" required>
+                            <el-input v-model="form.name" placeholder="请输入姓名" maxlength="32" show-word-limit></el-input>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="6">
+                        <el-form-item label="学历" prop="xueli" required>
+                            <el-select v-model="form.xueli" placeholder="请选择学历" style="width:100%" clearable>
+                                <el-option v-for="item in xueliOptions" :key="item.id" :label="item.name" :value="item.id"></el-option>
+                            </el-select>
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+
+                <!-- 第二行：性别 + 状态 + 任职类型 -->
+                <el-row :gutter="20">
+                    <el-col :span="6">
+                        <el-form-item label="性别" prop="sex" required>
+                            <el-radio-group v-model="form.sex">
+                                <el-radio :value="1">男</el-radio>
+                                <el-radio :value="0">女</el-radio>
+                            </el-radio-group>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="7">
+                        <el-form-item label="状态" prop="status" required>
+                            <el-radio-group v-model="form.status">
+                                <el-radio :label="1">在职</el-radio>
+                                <el-radio :label="0">离职</el-radio>
+                            </el-radio-group>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="10">
+                        <el-form-item label="任职类型" prop="jobType" required>
+                            <el-radio-group v-model="form.jobType">
+                                <el-radio :label="1">全职</el-radio>
+                                <el-radio :label="2">实习</el-radio>
+                                <el-radio :label="3">兼职</el-radio>
+                            </el-radio-group>
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+
+                <!-- 第三行：部门 + 职位 + 手机号 -->
+                <el-row :gutter="20">
+                    <el-col :span="8">
+                        <el-form-item label="部门" required>
+                            <el-tree-select v-model="form.deptId" :data="treeData" :props="{ value: 'value', label: 'label', children: 'children'}" placeholder="请选择部门" style="width:200px" default-expand-all />
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="7">
+                        <el-form-item label="职位" prop="job" required>
+                            <el-select v-model="form.job" placeholder="请选择职位" style="width:100" clearable filterable>
+                                <el-option v-for="item in jobOptions" :key="item.id" :label="item.name" :value="item.id"></el-option>
+                            </el-select>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="7">
+                        <el-form-item label="手机号" prop="phone" required>
+                            <el-input v-model="form.phone" placeholder="请输入手机号" maxlength="11" show-word-limit></el-input>
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+
+                <!-- 第四行：入职日期 + 转正日期 + 身份证号 -->
+                <el-row :gutter="20">
+                    <el-col :span="7">
+                        <el-form-item label="入职日期" prop="entrydate" required>
+                            <el-date-picker type="date" placeholder="选择入职日期" value-format="YYYY-MM-DD" v-model="form.entrydate" style="width:100%"></el-date-picker>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="7">
+                        <el-form-item label="转正日期" prop="zzdate" required>
+                            <el-date-picker type="date" placeholder="选择转正日期" value-format="YYYY-MM-DD" v-model="form.zzdate" style="width:100%"></el-date-picker>
+                        </el-form-item>
+                    </el-col>
+                    <el-col :span="9">
+                        <el-form-item label="身份证号" prop="idnum" required>
+                            <el-input v-model="form.idnum" placeholder="请输入身份证号" maxlength="18" show-word-limit></el-input>
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+
+                <!-- 第五行：员工头像上传 -->
+                <el-row>
+                    <el-col :span="20">
+                        <el-form-item label="员工头像" prop="imgUrl">
+                            <el-upload class="avatar-uploader" :data="uploadData" :action="uploadAction" name="img" :on-success="handleAvatarSuccess" :on-error="handleError" :before-upload="beforeAvatarUpload">
+                                <!-- 如果已有头像URL则显示预览图，否则显示加号图标 -->
+                                <img v-if="form.imgUrl" :src="form.imgUrl" class="avatar" />
+                                <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
+                            </el-upload>
+                            <div style="font-size:12px; color:#999; margin-left:10px;">仅支持 JPG，大小不超过 2MB</div>
+                        </el-form-item>
+                    </el-col>
+                </el-row>
+
+                <!-- 底部操作按钮 -->
+                <el-row>
+                    <el-col :span="24" style="text-align:right; padding-top:10px;">
+                        <el-button type="primary" @click="submitOpenForm">提交</el-button>
+                        <el-button @click="resetOpenForm">重置</el-button>
+                    </el-col>
+                </el-row>
+            </el-form>
+        </el-dialog>
+    </div>
+</body>
+</html>
+
+<script type="module">
+    // ==================== 导入依赖模块 ====================
+    // 导入公共组件：顶部导航栏 HeaderNav 和侧边菜单 SideMenu
+    import { HeaderNav, SideMenu } from './js/pubComponent.js';
+    // 导入封装的 HTTP 请求方法，用于与后端 API 交互
+    import { httpResult } from './js/myPub.js';
+    // 导入后端 API 的基础 URL 地址
+    import { apiBaseUrl } from './js/webConfig.js';
+
+    // ==================== 解构 Vue3 核心 API ====================
+    // createApp：创建 Vue 应用实例
+    // ref：创建响应式引用数据（基本类型或对象）
+    // watch：监听响应式数据变化并执行回调
+    // reactive：创建响应式对象（深层响应式）
+    const { createApp, ref, watch, reactive } = Vue;
+    // 解构 ElementPlus 中的消息提示和确认框组件
+    const { ElMessage, ElMessageBox } = ElementPlus;
+
+    // ==================== 创建 Vue 应用实例 ====================
+    const app = createApp({
+        /**
+         * setup 函数：Vue3 组合式 API 的入口
+         * 所有响应式数据、计算属性、方法都在这里定义
+         */
+        setup() {
+            // ==================== 响应式数据定义 ====================
+            /**
+             * tableData：表格数据源
+             * 存储从后端获取的员工列表数组
+             * 初始值为空数组
+             */
+            const tableData = ref([]);
+            /**
+             * searchForm：多条件搜索表单的数据对象
+             * 包含所有筛选字段：姓名、性别、部门ID、职位、学历、状态、任职类型、
+             * 入职日期范围（起止）、离职日期范围（起止）、转正日期范围（起止）
+             * 初始值全部为空
+             */
+            const searchForm = ref({
+                name: '', // 员工姓名筛选关键字
+                sex: '', // 性别筛选：1=男，0=女，空=不限
+                deptId: '', // 部门ID筛选
+                job: '', // 职位ID筛选
+                xueli: '', // 学历筛选
+                status: '', // 员工状态筛选：1=在职，0=离职，空=不限
+                jobType: '', // 任职类型筛选：1=全职，2=实习，3=兼职，空=不限
+                entrydateStart: '', // 入职日期范围-起始
+                entrydateEnd: '', // 入职日期范围-截止
+                resigndateStart: '', // 离职日期范围-起始
+                resigndateEnd: '', // 离职日期范围-截止
+                zzdateStart: '', // 转正日期范围-起始
+                zzdateEnd: '' // 转正日期范围-截止
+            });
+
+            /**
+             * dialogFormVisible：控制"添加员工"弹窗的显示与隐藏
+             * true=显示弹窗，false=隐藏弹窗
+             */
+            const dialogFormVisible = ref(false);
+            /**
+             * treeData：部门树形数据
+             * 用于部门下拉选择器（TreeSelect 组件）
+             * 数据格式：[{ value: 部门ID, label: 部门名称, children: [...] }]
+             */
+            const treeData = ref([]);
+            /**
+             * jobOptions：职位列表数据
+             * 用于职位下拉选择器
+             * 数据格式：[{ id: 职位ID, name: 职位名称 }]
+             */
+            const jobOptions = ref([]);
+            /**
+             * form：添加员工表单的数据对象
+             * 使用 reactive 创建深层响应式对象
+             * 包含员工的所有可编辑字段
+             */
+            const form = reactive({
+              id: null, // 员工ID（添加时为null）
+              name: '', // 员工姓名
+              sex: 1, // 性别：默认1=男
+              deptId: null, // 所属部门ID
+              job: '', // 职位ID
+              phone: '', // 手机号码
+              status: 1, // 状态：默认1=在职
+              entrydate: '', // 入职日期
+              resigndate: '', // 离职日期
+              zzdate: '', // 转正日期
+              jobType: 1, // 任职类型：默认1=全职
+              xueli: '', // 学历
+              idnum: '', // 身份证号码
+              imgUrl: '' // 员工头像URL
+            });
+
+            /**
+             * pagination：分页配置对象
+             * currentPage：当前页码，默认第1页
+             * pageSize：每页显示条数，默认10条
+             * total：数据总条数，由后端返回
+             */
+            const pagination = ref({
+              currentPage: 1,
+              pageSize: 10,
+              total: 0
+            });
+
+            /**
+             * xueliOptions：学历选项列表（静态数据）
+             * 用于学历下拉选择器
+             */
+            const xueliOptions = ref([
+              { id: '高中', name: '高中' },
+              { id: '本科', name: '本科' },
+              { id: '大专', name: '大专' },
+              { id: '硕士', name: '硕士' },
+              { id: '博士', name: '博士' },
+              { id: '其他', name: '其他' }
+            ]);
+
+            // ==================== 头像上传相关配置 ====================
+
+            /**
+             * uploadAction：头像上传的目标 URL
+             * 拼接基础 API 地址与上传接口路径
+             */
+            const uploadAction = ref(apiBaseUrl + 'emp/imgurl');
+
+            /**
+             * uploadData：上传时附带的自定义参数
+             * 当前为空对象，可根据需要扩展
+             */
+            const uploadData = ref({});
+
+            // ==================== 方法定义 ====================
+
+            /**
+             * Excel 导入成功的回调函数
+             * 文件上传成功后触发，刷新列表数据
+             * @param {Object} res - 后端返回的响应数据
+             */
+            const success = (res) => {
+              ElMessage.success('导入成功'); // 弹出成功提示
+              fetchData(); // 刷新员工列表
+            };
+
+            /**
+             * Excel 导入失败的回调函数
+             * 文件上传失败后触发
+             * @param {Object} err - 错误信息对象
+             */
+            const failed = (err) => {
+              ElMessage.error('导入失败'); // 弹出错误提示
+            };
+
+            /**
+             * Excel 导出功能
+             * 调用后端导出接口，根据当前搜索条件导出员工数据
+             */
+            const output = async () => {
+              // 构建当前搜索参数
+              const params = buildSearchParams();
+              // 调用导出接口
+              await httpResult('emp/output', params);
+            };
+
+            /**
+             * 将后端返回的扁平部门数据转换为树形结构
+             * 用于 el-tree-select 组件的数据绑定
+             *
+             * 转换逻辑：
+             * 1. 遍历扁平数据，创建节点映射表（Map），每个节点初始 children 为空数组
+             * 2. 再次遍历，根据 pid（父级ID）将节点挂载到对应父节点的 children 中
+             * 3. pid 为 0 或 null 的节点作为根节点
+             * 4. 清理空的 children 数组（将其删除），避免组件显示空白展开箭头
+             *
+             * @param {Array} flatData - 扁平部门数组 [{ id, name, pid }]
+             * @returns {Array} 树形数据 [{ value, label, children }]
+             */
+            const convertToCascaderData = (flatData) => {
+              // 参数校验：非数组则返回空数组
+              if (!Array.isArray(flatData)) return [];
+              const nodeMap = new Map(); // 节点映射表：key=部门ID, value=树节点对象
+              const tree = []; // 最终的树形结果数组
+              // 第一遍遍历：为每个部门创建树节点并存入映射表
+              flatData.forEach(item => {
+                  nodeMap.set(item.id, { value: item.id, label: item.name, children: [] });
+              });
+              // 第二遍遍历：根据 pid 建立父子关系
+              flatData.forEach(item => {
+                  const node = nodeMap.get(Number(item.id)); // 获取当前节点
+                  // 判断是否为根节点：pid 为 0 或 null
+                  if (item.pid == 0 || item.pid == null) {
+                      tree.push(node); // 根节点直接加入结果数组
+                  } else {
+                      const parent = nodeMap.get(item.pid); // 查找父节点
+                      if (parent) {
+                          parent.children.push(node); // 将当前节点加入父节点的 children
+                      } else {
+                          // 父节点不存在时，也作为根节点处理（防止孤儿节点）
+                          tree.push(node);
+                      }
+                  }
+              });
+              /**
+               * 递归清理空的 children 数组
+               * 如果节点的 children 为空数组，删除该属性
+               * 这样 el-tree-select 就不会显示空的展开箭头
+               * @param {Array} list - 节点列表
+               */
+              const cleanEmpty = (list) => {
+                  list.forEach(n => {
+                      if (n.children && n.children.length === 0) {
+                          delete n.children; // 删除空 children
+                      } else if (n.children) {
+                          cleanEmpty(n.children); // 递归处理子节点
+                      }
+                  });
+              };
+              cleanEmpty(tree); // 执行清理
+              return tree; // 返回树形数据
+            };
+
+            /**
+             * 获取部门树形数据并赋值给 treeData
+             * 调用后端部门树接口，将返回的扁平数据转换为树形结构
+             */
+            const setTreeData = async () => {
+              // 调用部门树接口
+              const result = await httpResult('dept/depttree', {});
+              // 判断返回数据是否有效
+              if (result && result.data) {
+                  // 将扁平数据转换为树形结构并赋值
+                  treeData.value = convertToCascaderData(result.data);
+              }
+            };
+            // 组件初始化时立即加载部门树数据
+            setTreeData();
+
+            /**
+             * 获取职位列表数据
+             * 调用后端职位列表接口
+             */
+            const fetchJobList = async () => {
+              const result = await httpResult('job/jobs', {});
+              // 判断返回数据是否有效
+              if (result && result.data) jobOptions.value = result.data;
+            };
+            // 组件初始化时立即加载职位列表
+            fetchJobList();
+
+            /**
+             * 构建搜索请求参数
+             * 从 searchForm 和 pagination 中提取非空字段，组装成请求参数对象
+             * 只传递有值的筛选条件，避免传递空字符串
+             *
+             * @returns {Object} 请求参数对象
+             */
+            const buildSearchParams = () => {
+              const s = searchForm.value; // 获取搜索表单数据
+              // 基础分页参数
+              const params = {
+                  page: pagination.value.currentPage,
+                  pageSize: pagination.value.pageSize
+              };
+              // 动态添加非空筛选条件
+              if (s.name) params.name = s.name; // 姓名筛选
+              if (s.sex !== '') params.sex = s.sex; // 性别筛选
+              if (s.deptId) params.deptId = s.deptId; // 部门筛选
+              if (s.job) params.job = s.job; // 职位筛选
+              if (s.xueli) params.xueli = s.xueli; // 学历筛选
+              if (s.status !== '') params.status = s.status; // 状态筛选
+              if (s.jobType !== '') params.jobType = s.jobType; // 任职类型筛选
+              if (s.entrydateStart) params.entrydateStart = s.entrydateStart; // 入职日期起始
+              if (s.entrydateEnd) params.entrydateEnd = s.entrydateEnd; // 入职日期截止
+              if (s.resigndateStart) params.resigndateStart = s.resigndateStart; // 离职日期起始
+              if (s.resigndateEnd) params.resigndateEnd = s.resigndateEnd; // 离职日期截止
+              if (s.zzdateStart) params.zzdateStart = s.zzdateStart; // 转正日期起始
+              if (s.zzdateEnd) params.zzdateEnd = s.zzdateEnd; // 转正日期截止
+              return params;
+            };
+
+            /**
+             * 获取员工列表数据（核心数据加载方法）
+             * 根据当前搜索条件和分页参数请求后端接口
+             * 将返回的数据赋值给 tableData 和 pagination.total
+             */
+            const fetchData = async () => {
+                // 构建请求参数
+                const params = buildSearchParams();
+                try {
+                    // 调用员工列表接口
+                    const result = await httpResult('emp/emps', params);
+                    // 判断返回数据是否有效且为数组
+                    if (result && result.data && Array.isArray(result.data)) {
+                        tableData.value = result.data; // 更新表格数据
+                        pagination.value.total = result.pagination.total || 0; // 更新总条数
+                        // 数据为空时给出友好提示
+                        if (result.data.length === 0) {
+                            ElMessage.info('未找到匹配的员工');
+                        }
+                    } else {
+                        ElMessage.warning('数据加载异常');
+                    }
+                } catch (error) {
+                    // 捕获网络或接口异常
+                    console.error('搜索失败：', error);
+                    ElMessage.error('网络或接口错误，请稍后重试');
+                }
+            };
+            // 组件初始化时立即加载员工列表
+            fetchData();
+
+            /**
+             * 搜索按钮点击事件
+             * 将页码重置为第1页后重新加载数据
+             */
+            const onSearch = () => {
+                pagination.value.currentPage = 1; // 重置页码
+                fetchData(); // 重新获取数据
+            };
+
+            /**
+             * 重置搜索条件
+             * 将所有筛选字段恢复为初始空值，然后触发搜索
+             */
+            const resetSearch = () => {
+                // 将 searchForm 重置为初始状态
+                searchForm.value = {
+                    name: '',
+                    sex: '',
+                    deptId: '',
+                    job: '',
+                    xueli: '',
+                    status: '',
+                    jobType: '',
+                    entrydateStart: '',
+                    entrydateEnd: '',
+                    resigndateStart: '',
+                    resigndateEnd: '',
+                    zzdateStart: '',
+                    zzdateEnd: ''
+                };
+                onSearch(); // 触发搜索刷新
+            };
+
+            /**
+             * 打开添加员工弹窗
+             * 重置表单数据并显示弹窗
+             */
+            const openForm = () => {
+                // 使用 Object.assign 将表单数据重置为默认值
+                Object.assign(form, {
+                    id: null,
+                    name: '',
+                    sex: 1, // 默认男性
+                    deptId: null,
+                    job: '',
+                    phone: '',
+                    status: 1, // 默认在职
+                    entrydate: '',
+                    resigndate: '',
+                    zzdate: '',
+                    jobType: 1, // 默认全职
+                    xueli: '',
+                    idnum: '',
+                    imgUrl: ''
+                });
+                dialogFormVisible.value = true; // 显示弹窗
+            };
+
+            /**
+             * 提交添加员工表单
+             * 将表单数据发送到后端添加员工接口
+             */
+            const submitOpenForm = async () => {
+                try {
+                    // 浅拷贝表单数据，避免直接修改响应式对象
+                    const formCopy = { ...form };
+                    // 调用添加员工接口
+                    const result = await httpResult('emp/addemp', formCopy);
+                    // 判断操作结果
+                    if (result && result.code === 0) {
+                        ElMessage.success('添加成功'); // 成功提示
+                        dialogFormVisible.value = false; // 关闭弹窗
+                        fetchData(); // 刷新列表
+                    } else {
+                        // 后端返回错误信息
+                        ElMessage.error(result.msg || '操作失败');
+                    }
+                } catch (error) {
+                    // 捕获请求异常
+                    ElMessage.error('请求异常');
+                }
+            };
+
+            /**
+             * 关闭弹窗时的重置回调
+             * 将表单数据恢复为默认值
+             */
+            const resetOpenForm = () => {
+                Object.assign(form, {
+                    id: null,
+                    name: '',
+                    sex: 1,
+                    deptId: null,
+                    job: '',
+                    phone: '',
+                    status: 1,
+                    entrydate: '',
+                    resigndate: '',
+                    zzdate: '',
+                    jobType: 1,
+                    xueli: '',
+                    idnum: '',
+                    imgUrl: ''
+                });
+            };
+
+            /**
+             * 跳转到员工详情页
+             * 通过修改浏览器地址栏跳转到 empdetail.html 并携带员工ID
+             * @param {Object} row - 当前行的员工数据对象
+             */
+            const handleAddSubDept = (row) => {
+                location.href = `empdetail.html?id=${row.id}`;
+            };
+
+            /**
+             * 将员工设为离职状态
+             * 弹出确认框，用户确认后调用后端接口，将离职日期设为当天
+             * @param {number} id - 要操作的员工ID
+             */
+            const markAsDeparted = (id) => {
+                ElMessageBox.confirm('确定将该员工设为离职？', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(async () => {
+                    // 获取当天日期，格式为 YYYY-MM-DD
+                    const today = new Date().toISOString().split('T')[0];
+                    // 调用设为离职接口，传入员工ID和离职日期
+                    const res = await httpResult('emp/setresign', { id, resigndate: today });
+                    if (res && res.code === 0) {
+                        ElMessage.success('操作成功');
+                        fetchData(); // 刷新列表
+                    } else {
+                        ElMessage.error(res.msg || '操作失败');
+                    }
+                }).catch(() => {
+                    // 用户点击取消，不做任何操作
+                });
+            };
+
+            /**
+             * 将员工设为在职状态
+             * 弹出确认框，用户确认后调用后端接口
+             * 注意：此处接口URL为占位符 '...'，需要替换为实际的在职接口地址
+             * @param {number} id - 要操作的员工ID
+             */
+            const markAsActive = (id) => {
+                ElMessageBox.confirm('确定将该员工设为在职？', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(async () => {
+                    // TODO: 替换为实际的在职接口地址
+                    const res = await httpResult('...', { id });
+                    if (res && res.code === 0) {
+                        ElMessage.success('操作成功');
+                        fetchData(); // 刷新列表
+                    } else {
+                        ElMessage.error(res.msg || '操作失败');
+                    }
+                }).catch(() => {
+                    // 用户点击取消，不做任何操作
+                });
+            };
+
+            /**
+             * 头像上传成功的回调函数
+             * 后端返回图片URL后，更新表单中的 imgUrl 字段用于预览
+             * @param {Object} res - 后端返回的响应数据
+             * @param {Object} file - 上传的文件信息
+             */
+            const handleAvatarSuccess = (res, file) => {
+                // 判断返回码为0（成功）且 data 数组存在
+                if (res.code === 0 && res.data && res.data[0]) {
+                    // 拼接完整的图片URL并赋值给表单
+                    form.imgUrl = apiBaseUrl.replace('/background/', '') + '/' + res.data[0].url;
+                    ElMessage.success('头像上传成功');
+                } else {
+                    ElMessage.error(res.message || '上传失败');
+                }
+            };
+
+            /**
+             * 头像上传失败的回调函数
+             * @param {Object} err - 错误信息
+             */
+            const handleError = (err) => {
+                ElMessage.error('头像上传失败');
+            };
+
+            /**
+             * 头像上传前的校验函数
+             * 校验文件类型和大小是否符合要求
+             * @param {File} file - 待上传的文件对象
+             * @returns {boolean} 是否允许上传
+             */
+            const beforeAvatarUpload = (file) => {
+                // 校验文件类型：仅允许 JPG/PNG/JPEG
+                const isImage = file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/jpg';
+                // 校验文件大小：不超过 2MB
+                const isLt2M = file.size / 1024 / 1024 < 2;
+
+                if (!isImage) {
+                    ElMessage.error('上传头像图片只能是 JPG/PNG 格式!');
+                }
+                if (!isLt2M) {
+                    ElMessage.error('上传头像图片大小不能超过 2MB!');
+                }
+                // 两个条件都满足才返回 true
+                return isImage && isLt2M;
+            };
+
+            // ==================== 监听器定义 ====================
+
+            /**
+             * 监听当前页码变化
+             * 当用户切换页码时，自动重新获取数据
+             */
+            watch(() => pagination.value.currentPage, () => {
+                fetchData();
+            });
+
+            /**
+             * 监听每页显示条数变化
+             * 当用户修改 pageSize 时，重置页码为第1页并重新获取数据
+             */
+            watch(() => pagination.value.pageSize, () => {
+                pagination.value.currentPage = 1; // 重置页码
+                fetchData();
+            });
+
+            // ==================== 返回给模板使用的数据和方法 ====================
+            return {
+                // 表格数据
+                tableData,
+                // 搜索表单数据
+                searchForm,
+                // 分页配置
+                pagination,
+                // 搜索相关方法
+                onSearch,
+                resetSearch,
+                // 表单相关数据和方法
+                form,
+                dialogFormVisible,
+                submitOpenForm,
+                openForm,
+                resetOpenForm,
+                // 下拉选项数据
+                treeData,
+                jobOptions,
+                xueliOptions,
+                // 行操作相关方法
+                handleAddSubDept, // 查看详情
+                markAsDeparted, // 设为离职
+                markAsActive, // 设为在职
+                // 导入导出相关
+                success,
+                failed,
+                output,
+                // 头像上传相关
+                uploadAction,
+                uploadData,
+                handleError,
+                handleAvatarSuccess,
+                beforeAvatarUpload,
+            };
+        }
+    });
+
+    // ==================== 注册全局组件和插件 ====================
+
+    /**
+     * 注册 ElementPlus Icons 中的所有图标组件
+     * 遍历 Icons 对象，将每个图标注册为全局组件，这样在模板中可以直接使用图标名称
+     * 例如：<Plus /> 会渲染为加号图标
+     */
+    Object.keys(ElementPlusIconsVue).forEach(key => {
+        app.component(key, ElementPlusIconsVue[key]);
+    });
+
+    // 注册自定义的顶部导航栏组件
+    app.component('header-nav', HeaderNav);
+    // 注册自定义的侧边菜单组件
+    app.component('side-menu', SideMenu);
+
+    // 安装 ElementPlus 插件（包括消息提示、确认框等全局方法）
+    app.use(ElementPlus);
+
+    // 将 Vue 应用挂载到 #app 元素上，完成初始化
+    app.mount('#app');
+</script>

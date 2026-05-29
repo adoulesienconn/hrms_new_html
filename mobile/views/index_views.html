@@ -1,0 +1,88 @@
+<div class="login-container">
+  <van-nav-bar title="网林人事管理系统" />
+  
+  <div class="content-wrapper">
+    <div class="welcome-card">
+      <div class="welcome-header">
+        <div class="welcome-greeting">{{ greeting }}</div>
+        <div class="welcome-user">{{ userName }}</div>
+      </div>
+      <div class="welcome-datetime">
+        <div class="welcome-date">{{ currentDate }}</div>
+        <div class="welcome-time">{{ currentTime }}</div>
+      </div>
+      <div class="clock-status">
+        <div class="clock-item">
+          <van-icon name="arrow-up" class="clock-icon on" />
+          <div class="clock-info">
+            <span class="clock-label">上班打卡</span>
+            <span class="clock-time">{{ clockInTime || '未打卡' }}</span>
+          </div>
+        </div>
+        <div class="clock-divider"></div>
+        <div class="clock-item">
+          <van-icon name="arrow-down" :class="['clock-icon', clockOutTime ? 'on' : 'off']" />
+          <div class="clock-info">
+            <span class="clock-label">下班打卡</span>
+            <span class="clock-time">{{ clockOutTime || '未打卡' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <van-grid>
+      <van-grid-item icon="location-o" text="打卡" />
+      <van-grid-item icon="todo-list-o" text="请假" />
+      <van-grid-item icon="balance-list-o" text="报销" />
+      <van-grid-item icon="records-o" text="总结" />
+      <van-grid-item icon="clock-o" text="计划" />
+
+      <van-grid-item icon="contact-o" text="客户" />
+      <van-grid-item icon="refund-o" text="工资" />
+      <van-grid-item icon="sign" text="合同" />
+      <van-grid-item icon="notes-o" text="待办" />
+      <van-grid-item icon="cluster-o" text="职位" />
+
+      <van-grid-item icon="flag-o" text="招聘" />
+      <van-grid-item icon="idcard" text="审批" />
+    </van-grid>
+
+    <div class="notice-card">
+      <div class="notice-header">
+        <van-icon name="volume-o" color="#667eea" />
+        <span>企业动态</span>
+        <a class="notice-more" href="#">更多</a>
+      </div>
+      <div class="notice-list">
+        <div class="notice-item">
+          <van-tag type="primary" size="medium">任命</van-tag>
+          <span class="notice-text">任命张明华为技术部经理</span>
+          <span class="notice-time">今天 10:30</span>
+        </div>
+        <div class="notice-item">
+          <van-tag type="warning" size="medium">放假</van-tag>
+          <span class="notice-text">端午节放假通知：5月31日至6月2日放假3天</span>
+          <span class="notice-time">昨天 16:00</span>
+        </div>
+        <div class="notice-item">
+          <van-tag type="success" size="medium">通知</van-tag>
+          <span class="notice-text">关于开展年度体检的通知</span>
+          <span class="notice-time">2天前</span>
+        </div>
+        <div class="notice-item">
+          <van-tag type="primary" size="medium">公告</van-tag>
+          <span class="notice-text">公司将于下月组织团建活动</span>
+          <span class="notice-time">3天前</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <van-tabbar v-model="active">
+    <van-tabbar-item icon="chat-o">消息</van-tabbar-item>
+    <van-tabbar-item icon="user-o">我的</van-tabbar-item>
+    <van-tabbar-item icon="friends-o">同事</van-tabbar-item>
+    <van-tabbar-item icon="setting-o">设置</van-tabbar-item>
+  </van-tabbar>
+</div>
