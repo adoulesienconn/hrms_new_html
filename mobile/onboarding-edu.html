@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>入职登记 - 教育经历</title>
+<script src="vant/vue3.js"></script>
+<script src="vant/vant.min.js"></script>
+<link rel="stylesheet" href="vant/index.css">
+<link rel="stylesheet" href="css/onboarding.css">
+</head>
+<body>
+    <div id="app" v-cloak>
+        <div class="app-container">
+            <div class="header">
+                <h1>网林人事管理系统</h1>
+                <p>组织架构管理 · 员工信息管理 · 薪资绩效一体化解决方案</p>
+            </div>
+
+            <div class="content-card">
+                <van-form @submit="handleNext" :validate-first="true" scroll-to-error>
+                    <div class="form-screen active">
+                        <div class="screen-title">教育经历填写</div>
+
+                        <van-field 
+                            v-model="formData.school" 
+                            label="毕业院校" 
+                            placeholder="请输入毕业学校" 
+                            :rules="[{ required: true, message: '请输入毕业学校' }]" 
+                            required 
+                            clearable>
+                        </van-field>
+                        <van-field 
+                            v-model="formData.period" 
+                            label="就读时间" 
+                            placeholder="例如：2016.09 - 2020.06" 
+                            :rules="[{ required: true, message: '请输入就读时间区间' }]" 
+                            required 
+                            clearable>
+                        </van-field>
+                        <van-field 
+                            v-model="formData.major" 
+                            label="所学专业" 
+                            placeholder="请输入所学专业" 
+                            :rules="[{ required: true, message: '请输入所学专业' }]" 
+                            required 
+                            clearable>
+                        </van-field>
+                        <van-field 
+                            v-model="formData.honors" 
+                            label="在校荣誉" 
+                            type="textarea" 
+                            rows="2" 
+                            autosize 
+                            placeholder="选填，如：奖学金、学生干部等" 
+                            clearable>
+                        </van-field>
+
+                        <div class="btn-group">
+                            <van-button plain type="primary" round block native-type="button" @click="goPrev">上一步</van-button>
+                            <van-button type="primary" round block native-type="submit">下一步</van-button>
+                        </div>
+                    </div>
+                </van-form>
+            </div>
+
+            <div style="position: fixed; right: 16px; bottom: 40px; z-index: 9999; display: flex; gap: 12px; align-items: center;">
+                <van-button 
+                    round 
+                    type="warning" 
+                    icon="lightning" 
+                    native-type="button" 
+                    @click="fillTestData" 
+                    style="box-shadow: 0 4px 12px rgba(255, 151, 10, 0.35); font-weight: bold;">
+                    测试填表
+                </van-button>
+            </div>
+
+        </div>
+    </div>
+
+    <script type="module" src="js/onboarding-edu.js"></script>
+</body>
+</html>

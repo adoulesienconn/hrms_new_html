@@ -16,23 +16,7 @@
                 <h1>网林人事管理系统</h1>
                 <p>组织架构管理 · 员工信息管理 · 薪资绩效一体化解决方案</p>
             </div>
-
-            <div class="step-indicator">
-                <van-steps :active="0" active-color="#1989fa" finish-icon="checked">
-                    <van-step>
-                        基本信息
-                        <template #active-icon><van-icon name="edit" /></template>
-                        <template #finish-icon>
-                            <van-icon 
-                                :name="currentStep > 1 ? 'checked' : 'todo-list-o'" 
-                                :color="currentStep > 1 ? '#1989fa' : ''" 
-                            />
-                        </template>
-                    </van-step>
-                    <van-step>详细信息</van-step>
-                </van-steps>
-            </div>
-
+            
             <div class="content-card">
                 <van-form ref="enrollFormRef" @submit="onFormSubmit" :validate-first="true" scroll-to-error>
 

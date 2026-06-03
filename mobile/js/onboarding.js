@@ -94,7 +94,7 @@ const app = createApp({
                 token: 'mock_jwt_token_' + Date.now(),
                 employeeId: 'EMP-' + Date.now()
             }));
-            window.location.href = 'onboarding-details.html';
+            window.location.href = 'onboarding-work.html';
         };
 
         // --- 自动填表工具 ---
