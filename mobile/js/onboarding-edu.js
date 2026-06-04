@@ -2,16 +2,57 @@ const { createApp, ref, reactive, watch, onMounted } = Vue;
 
 const app = createApp({
     setup() {
-        // 将结构改为数组，默认包含一条空数据
+        // 数据模型中，默认包含一条空数据（新增 degree 字段）
         const formData = reactive({
             education: [
-                { school: '', period: '', major: '', honors: '' }
+                { school: '', degree: '', period: '', major: '', honors: '' }
             ]
         });
 
+        // 弹窗与选择器状态
+        const showPicker = ref(false);
+        const currentEduIndex = ref(null); // 记录当前正在为第几条教育经历选择学历
+        
+        // 学历数据源
+        const degreeColumns = [
+            { text: '初中及以下', value: '初中及以下' },
+            { text: '高中/中专', value: '高中/中专' },
+            { text: '大专', value: '大专' },
+            { text: '本科', value: '本科' },
+            { text: '硕士', value: '硕士' },
+            { text: '博士', value: '博士' }
+        ];
+
+        // 开启当前行的学历选择器
+        const openDegreePicker = (index) => {
+            currentEduIndex.value = index;
+            showPicker.value = true;
+        };
+
+        // 确认选择学历（兼容 Vant3 和 Vant4 的事件参数）
+        const onConfirmDegree = (result) => {
+            let selectedText = '';
+            
+            if (result && result.selectedOptions && result.selectedOptions[0]) {
+                // Vant 4 语法
+                selectedText = result.selectedOptions[0].text;
+            } else if (result && result.text) {
+                // 部分版本的对象结构
+                selectedText = result.text;
+            } else {
+                // Vant 3 字符串数组语法
+                selectedText = result;
+            }
+
+            if (currentEduIndex.value !== null) {
+                formData.education[currentEduIndex.value].degree = selectedText;
+            }
+            showPicker.value = false;
+        };
+
         // 添加教育经历
         const addEdu = () => {
-            formData.education.push({ school: '', period: '', major: '', honors: '' });
+            formData.education.push({ school: '', degree: '', period: '', major: '', honors: '' });
         };
 
         // 删除教育经历
@@ -69,16 +110,11 @@ const app = createApp({
             formData.education = [
                 {
                     school: '清华大学',
+                    degree: '本科',
                     period: '2015.09 - 2019.06',
                     major: '软件工程',
                     honors: '优秀毕业生，ACM校队成员'
                 },
-                {
-                    school: '北京大学',
-                    period: '2019.09 - 2022.06',
-                    major: '计算机科学与技术',
-                    honors: '国家奖学金'
-                }
             ];
             saveEducationData();
             
@@ -94,20 +130,6 @@ const app = createApp({
                     }
                 ];
                 sessionStorage.setItem('workData', JSON.stringify(defaultWork));
-            }
-            
-            // 检查并补充家庭信息测试数据
-            const existingFamily = sessionStorage.getItem('familyData');
-            if (!existingFamily) {
-                const defaultFamily = [
-                    {
-                        name: '李明',
-                        relation: '父子',
-                        phone: '13812345678',
-                        address: '北京市海淀区中关村大街1号'
-                    }
-                ];
-                sessionStorage.setItem('familyData', JSON.stringify(defaultFamily));
             }
             
             vant.showToast({ message: '教育经历测试数据已填充', position: 'top' });
@@ -130,6 +152,10 @@ const app = createApp({
 
         return {
             formData,
+            showPicker,
+            degreeColumns,
+            openDegreePicker,
+            onConfirmDegree,
             addEdu,
             removeEdu,
             goPrev,

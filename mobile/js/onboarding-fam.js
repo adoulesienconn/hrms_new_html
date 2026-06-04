@@ -3,7 +3,7 @@ const { createApp, ref, reactive, watch, onMounted } = Vue;
 const app = createApp({
     setup() {
         
-        // 将结构改为数组，默认包含一条空数据
+        // 数据模型：默认包含一条空数据
         const formData = reactive({
             family: [
                 { name: '', relation: '', phone: '', address: '' }
@@ -157,12 +157,6 @@ const app = createApp({
                     phone: '15988886666',
                     address: '上海市浦东新区世纪大道100号'
                 },
-                {
-                    name: '陈小明',
-                    relation: '子女',
-                    phone: '13912345678',
-                    address: '上海市浦东新区世纪大道100号'
-                }
             ];
             saveFamilyData();
             
@@ -173,7 +167,7 @@ const app = createApp({
                         company: '网林互联科技有限公司',
                         period: '2023.01 - 2026.02',
                         position: '高级开发经理',
-                        content: '主导研发了企业级薪资绩效系统，调优前端渲染架构。'
+                        content: '主导开发了企业级薪资绩效系统，调优前端渲染架构。'
                     }
                 ];
                 sessionStorage.setItem('workData', JSON.stringify(defaultWork));
@@ -185,7 +179,7 @@ const app = createApp({
                         school: '复旦大学',
                         period: '2014.09 - 2018.06',
                         major: '信息管理与信息系统',
-                        honors: '校三好学生，国家励志奖学金'
+                        honors: '国家励志奖学金'
                     }
                 ];
                 sessionStorage.setItem('educationData', JSON.stringify(defaultEducation));
