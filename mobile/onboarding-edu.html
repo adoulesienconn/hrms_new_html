@@ -1,84 +1,137 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>入职登记 - 教育经历</title>
-<script src="vant/vue3.js"></script>
-<script src="vant/vant.min.js"></script>
-<link rel="stylesheet" href="vant/index.css">
-<link rel="stylesheet" href="css/onboarding.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>入职登记 - 教育经历</title>
+    <script src="vant/vue3.js"></script>
+    <script src="vant/vant.min.js"></script>
+    <link rel="stylesheet" href="vant/index.css">
+    <link rel="stylesheet" href="css/onboarding.css">
 </head>
 <body>
-    <div id="app" v-cloak>
-        <div class="app-container">
-            <div class="header">
-                <h1>网林人事管理系统</h1>
-                <p>组织架构管理 · 员工信息管理 · 薪资绩效一体化解决方案</p>
-            </div>
+    <div id="app" v-cloak>
+        <div class="app-container">
+            <div class="header">
+                <h1>网林人事管理系统</h1>
+                <p>组织架构管理 · 员工信息管理 · 薪资绩效一体化解决方案</p>
+            </div>
 
-            <div class="content-card">
-                <van-form @submit="handleNext" :validate-first="true" scroll-to-error>
-                    <div class="form-screen active">
-                        <div class="screen-title">教育经历填写</div>
+            <div class="content-card">
+                <van-form @submit="handleNext" :validate-first="true" scroll-to-error>
+                    <div class="form-screen active">
+                        <div class="screen-title" style="margin-bottom: 4px;">教育经历填写</div>
+                        <p style="color: #999; font-size: 14px; margin-bottom: 16px;">请按时间倒序填写您的教育背景</p>
 
-                        <van-field 
-                            v-model="formData.school" 
-                            label="毕业院校" 
-                            placeholder="请输入毕业学校" 
-                            :rules="[{ required: true, message: '请输入毕业学校' }]" 
-                            required 
-                            clearable>
-                        </van-field>
-                        <van-field 
-                            v-model="formData.period" 
-                            label="就读时间" 
-                            placeholder="例如：2016.09 - 2020.06" 
-                            :rules="[{ required: true, message: '请输入就读时间区间' }]" 
-                            required 
-                            clearable>
-                        </van-field>
-                        <van-field 
-                            v-model="formData.major" 
-                            label="所学专业" 
-                            placeholder="请输入所学专业" 
-                            :rules="[{ required: true, message: '请输入所学专业' }]" 
-                            required 
-                            clearable>
-                        </van-field>
-                        <van-field 
-                            v-model="formData.honors" 
-                            label="在校荣誉" 
-                            type="textarea" 
-                            rows="2" 
-                            autosize 
-                            placeholder="选填，如：奖学金、学生干部等" 
-                            clearable>
-                        </van-field>
+                        <div v-for="(edu, index) in formData.education" :key="index" class="edu-item" style="border: 1px solid #ebedf0; border-radius: 8px; padding: 12px; margin-bottom: 16px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                            
+                            <div class="edu-item-header" style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px dashed #f0f0f0; margin-bottom: 12px;">
+                                <div class="edu-item-title" style="font-size: 15px; font-weight: bold; color: #323233;">
+                                    教育经历 {{ index + 1 }}
+                                </div>
+                                <van-icon 
+                                    v-if="formData.education.length > 1"
+                                    name="delete-o" 
+                                    @click="removeEdu(index)"
+                                    style="font-size: 20px; color: #ee0a24; cursor: pointer; padding: 4px;" 
+                                />
+                            </div>
 
-                        <div class="btn-group">
-                            <van-button plain type="primary" round block native-type="button" @click="goPrev">上一步</van-button>
-                            <van-button type="primary" round block native-type="submit">下一步</van-button>
-                        </div>
-                    </div>
-                </van-form>
-            </div>
+                            <van-field 
+                                v-model="edu.school" 
+                                label="毕业院校" 
+                                placeholder="请输入毕业学校" 
+                                :rules="[{ required: true, message: '请输入毕业学校' }]" 
+                                required 
+                                clearable>
+                            </van-field>
 
-            <div style="position: fixed; right: 16px; bottom: 40px; z-index: 9999; display: flex; gap: 12px; align-items: center;">
-                <van-button 
-                    round 
-                    type="warning" 
-                    icon="lightning" 
-                    native-type="button" 
-                    @click="fillTestData" 
-                    style="box-shadow: 0 4px 12px rgba(255, 151, 10, 0.35); font-weight: bold;">
-                    测试填表
-                </van-button>
-            </div>
+                            <van-field 
+                                v-model="edu.degree" 
+                                is-link 
+                                readonly 
+                                label="学历" 
+                                placeholder="请选择学历" 
+                                :rules="[{ required: true, message: '请选择学历' }]" 
+                                required
+                                @click="openDegreePicker(index)">
+                            </van-field>
+                            
+                            <van-field 
+                                v-model="edu.period" 
+                                label="就读时间" 
+                                placeholder="例如：2016.09 - 2020.06" 
+                                :rules="[{ required: true, message: '请输入就读时间区间' }]" 
+                                required 
+                                clearable>
+                            </van-field>
+                            
+                            <van-field 
+                                v-model="edu.major" 
+                                label="所学专业" 
+                                placeholder="请输入所学专业" 
+                                :rules="[{ required: true, message: '请输入所学专业' }]" 
+                                required 
+                                clearable>
+                            </van-field>
+                            
+                            <van-field 
+                                v-model="edu.honors" 
+                                label="在校荣誉" 
+                                type="textarea" 
+                                rows="2" 
+                                autosize 
+                                placeholder="选填，如：奖学金、学生干部等" 
+                                clearable>
+                            </van-field>
+                        </div>
 
-        </div>
-    </div>
+                        <div class="add-edu-container" style="margin: 20px 16px 28px 16px;">
+                            <van-button 
+                                plain 
+                                round
+                                type="primary" 
+                                icon="plus" 
+                                native-type="button"
+                                @click="addEdu"
+                                style="width: 100%; border-style: dashed; border-width: 1px; background-color: #f7f8fa; color: #1989fa; font-weight: 500; height: 40px;"
+                            >
+                                添加教育经历
+                            </van-button>
+                        </div>
 
-    <script type="module" src="js/onboarding-edu.js"></script>
+                        <div class="btn-group" style="margin: 0 16px; display: flex; gap: 12px;">
+                            <van-button plain type="primary" round block native-type="button" @click="goPrev">上一步</van-button>
+                            <van-button type="primary" round block native-type="submit">下一步</van-button>
+                        </div>
+                    </div>
+                </van-form>
+            </div>
+
+            <div style="position: fixed; right: 16px; bottom: 40px; z-index: 9999; display: flex; gap: 12px; align-items: center;">
+                <van-button 
+                    round 
+                    type="warning" 
+                    icon="lightning" 
+                    native-type="button" 
+                    @click="fillTestData" 
+                    style="box-shadow: 0 4px 12px rgba(255, 151, 10, 0.35); font-weight: bold;">
+                    测试填表
+                </van-button>
+            </div>
+
+        </div>
+
+        <van-popup v-model:show="showPicker" position="bottom" round>
+            <van-picker
+                title="请选择学历"
+                :columns="degreeColumns"
+                @confirm="onConfirmDegree"
+                @cancel="showPicker = false"
+            />
+        </van-popup>
+    </div>
+
+    <script type="module" src="js/onboarding-edu.js"></script>
 </body>
 </html>
