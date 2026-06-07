@@ -5,12 +5,25 @@
 }
 body {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #ffffff; /* 宽屏两侧显示白色 */
+  display: flex;
+  justify-content: center;
 }
 .login-container {
+  width: 100vw;
+  max-width: 480px; /* 与 index.css 主容器宽度同步 */
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: linear-gradient(135deg, #409EFF 100%); /* 蓝色渐变收归容器内部 */
+  border-radius: 20px 20px 0 0; /* ✨ 顶部圆角与 .form-card 保持一致 */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* ✨ 导航栏跟随容器顶部圆角，避免直角遮住容器圆角 */
+.van-nav-bar {
+  border-radius: 20px 20px 0 0 !important;
+  overflow: hidden;
 }
 ::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Edge 隐藏滚动条 */

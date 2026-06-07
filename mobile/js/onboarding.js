@@ -120,41 +120,61 @@ const app = createApp({
             vant.showToast({ message: '测试数据填充完毕', position: 'top' });
         };
 
-        // --- 页面初始化：根据来源决定是否恢复数据 ---
+        const urlParams = new URLSearchParams(window.location.search);
+        const scene = ref(urlParams.get('scene') || 'onboarding');
+
+        // 新增：点击“确认修改”时的独立提示与跳转
+        const handleConfirmEdit = async () => {
+            // 表单手动触发校验（可选，因为 native-type="button" 不会自动触发 van-form 的 submit 校验）
+            if (enrollFormRef.value) {
+                try {
+                    await enrollFormRef.value.validate();
+                } catch (error) {
+                    // 校验未通过，滚动到错误处，不执行后续保存
+                    return;
+                }
+            }
+            
+            // 校验通过后保存基础数据
+            const dataCopy = JSON.parse(JSON.stringify(formData));
+            sessionStorage.setItem('basicsData', JSON.stringify(dataCopy));
+            
+            vant.showToast({ type: 'success', message: '基本信息修改成功' });
+            setTimeout(() => { 
+                window.location.href = 'my.html'; 
+            }, 1000); // 1秒后跳回我的主页
+        };
+
         onMounted(() => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const from = urlParams.get('from');
-
-            if (from === 'details') {
-                // 从详细信息页返回，恢复 sessionStorage 中的数据
-                const savedbasicsData = sessionStorage.getItem('basicsData');
-                if (savedbasicsData) {
+            // 页面加载时的回填逻辑
+            // 修改：只要来自 details 或 work，都判定为“返回”
+            const fromParam = urlParams.get('from');
+            const isBack = fromParam === 'details' || fromParam === 'work';
+            const savedData = sessionStorage.getItem('basicsData');
+            
+            // 如果是修改场景 (scene === 'edit') 或者是从后续步骤点击上一步返回的，都进行数据回填
+            if (scene.value === 'edit' || (isBack && savedData)) {
+                if (savedData) {
                     try {
-                        const basicsData = JSON.parse(savedbasicsData);
-                        formData.name = basicsData.name || '';
-                        formData.gender = basicsData.gender || '';
-                        formData.education = basicsData.education || '';
-                        formData.department = basicsData.department || '';
-                        formData.departmentValue = basicsData.departmentValue || '';
-                        formData.position = basicsData.position || '';
-                        formData.phone = basicsData.phone || '';
-                        formData.idCard = basicsData.idCard || '';
-                        formData.password = basicsData.password || '';
-
+                        const basicsData = JSON.parse(savedData);
+                        Object.assign(formData, basicsData);
+                        
                         fieldEducationValue.value = basicsData.education || '';
-                        const eduOption = educationOptions.find(opt => opt.text === basicsData.education);
+                        const eduOption = educationOptions.find(o => o.text === basicsData.education);
                         pickerEducationValue.value = eduOption ? [eduOption.value] : [];
-
+                        
                         fieldDepartmentValue.value = basicsData.department || '';
                         cascaderDepartmentValue.value = basicsData.departmentValue || '';
-
+                        
                         fieldPositionValue.value = basicsData.position || '';
-                        const posOption = positionOptions.find(opt => opt.text === basicsData.position);
+                        const posOption = positionOptions.find(o => o.text === basicsData.position);
                         pickerPositionValue.value = posOption ? [posOption.value] : [];
-                    } catch (e) {}
+                    } catch (e) {
+                        console.error("回填数据解析失败", e);
+                    }
                 }
             } else {
-                // 非返回场景：清空可能残留的 session 数据，确保表单为空
+                // 正常的首次入职登记场景：清空可能残留的旧数据，确保表单干净
                 sessionStorage.removeItem('basicsData');
             }
         });
@@ -179,7 +199,9 @@ const app = createApp({
             pickerPositionValue,
             onPositionConfirm,
             onFormSubmit,
-            fillTestData
+            fillTestData,
+            scene, 
+            handleConfirmEdit   
         };
     }
 });

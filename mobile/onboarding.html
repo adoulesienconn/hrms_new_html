@@ -12,6 +12,22 @@
 <body>
     <div id="app" v-cloak>
         <div class="app-container">
+            <div style="position: relative; height: 0;">
+                <button onclick="history.back()" class="back-btn">
+                    <svg 
+                        width="20" 
+                        height="20" 
+                        viewBox="0 0 24 24" 
+                        fill="none" 
+                        stroke="white" 
+                        stroke-width="2.5" 
+                        stroke-linecap="round" 
+                        stroke-linejoin="round"
+                    >
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+            </div>
             <div class="header">
                 <h1>网林人事管理系统</h1>
                 <p>组织架构管理 · 员工信息管理 · 薪资绩效一体化解决方案</p>
@@ -137,26 +153,42 @@
                         ></van-field>
 
                         <div class="btn-group">
-                            <van-button 
-                                type="primary" 
-                                round 
-                                block 
-                                native-type="submit"
-                            >下一步
-                            </van-button>
+                            <div v-if="scene === 'onboarding'" style="width: 100%;">
+                                <van-button 
+                                    type="primary" 
+                                    round 
+                                    block 
+                                    native-type="submit"
+                                >下一步
+                                </van-button>
+                            </div>
+
+                            <div v-else style="width: 100%;">
+                                <van-button 
+                                    type="primary" 
+                                    round 
+                                    block 
+                                    native-type="button" 
+                                    @click="handleConfirmEdit"
+                                >确认修改
+                                </van-button>
+                            </div>
                         </div>
                     </div>
 
-                    <div style="position: fixed; right: 16px; bottom: 40px; z-index: 9999;">
-                        <van-button round type="warning" icon="lightning" type="button" @click="fillTestData" style="box-shadow: 0 4px 12px rgba(255, 151, 10, 0.4); font-weight: bold;">
+                    <div v-if="scene === 'onboarding'" style="position: fixed; right: 16px; bottom: 40px; z-index: 9999;">
+                        <van-button 
+                            round 
+                            type="warning" 
+                            icon="lightning" 
+                            native-type="button" 
+                            @click="fillTestData" 
+                            style="box-shadow: 0 4px 12px rgba(255, 151, 10, 0.4); font-weight: bold;"
+                        >
                             测试填表
                         </van-button>
                     </div>
                 </van-form>
-            </div>
-
-            <div class="footer">
-                © 2026 网林人事管理系统 v2.1.0 | 仅供内部使用
             </div>
         </div>
     </div>

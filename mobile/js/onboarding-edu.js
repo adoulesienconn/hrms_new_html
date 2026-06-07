@@ -2,7 +2,9 @@ const { createApp, ref, reactive, watch, onMounted } = Vue;
 
 const app = createApp({
     setup() {
-        // 数据模型中，默认包含一条空数据（新增 degree 字段）
+        
+        const active = ref(2);
+
         const formData = reactive({
             education: [
                 { school: '', degree: '', period: '', major: '', honors: '' }
@@ -135,17 +137,29 @@ const app = createApp({
             vant.showToast({ message: '教育经历测试数据已填充', position: 'top' });
         };
 
+        const handleConfirmEdit = () => {
+            saveEducationData();
+            vant.showToast({ type: 'success', message: '教育经历修改成功' });
+            setTimeout(() => { window.location.href = 'my.html'; }, 1000);
+        };
+
+        // 新增：识别场景
+        const urlParams = new URLSearchParams(window.location.search);
+        const scene = ref(urlParams.get('scene') || 'onboarding');
+
         onMounted(() => {
-            const basicsData = sessionStorage.getItem('basicsData');
-            if (!basicsData) {
-                vant.showDialog({
-                    title: '提示',
-                    message: '您的基础信息未登记或登记已过期，请重新登记',
-                    confirmButtonText: '返回登录',
-                }).then(() => {
-                    window.location.href = 'onboarding.html';
-                });
-                return;
+            if (scene.value !== 'edit') {
+                const basicsData = sessionStorage.getItem('basicsData');
+                if (!basicsData) {
+                    vant.showDialog({
+                        title: '提示',
+                        message: '您的基础信息未登记或登记已过期，请重新登记',
+                        confirmButtonText: '返回登录',
+                    }).then(() => {
+                        window.location.href = 'onboarding.html';
+                    });
+                    return;
+                }
             }
             loadEducationData();
         });
@@ -154,12 +168,15 @@ const app = createApp({
             formData,
             showPicker,
             degreeColumns,
+            scene,
+            active,
             openDegreePicker,
             onConfirmDegree,
             addEdu,
             removeEdu,
             goPrev,
             handleNext,
+            handleConfirmEdit,
             fillTestData
         };
     }

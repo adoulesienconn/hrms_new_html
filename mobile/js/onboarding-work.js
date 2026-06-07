@@ -2,6 +2,8 @@ const { createApp, ref, reactive, watch, onMounted } = Vue;
 
 const app = createApp({
     setup() {
+        
+        const active = ref(1);
 
         const formData = reactive({
             work: [
@@ -77,27 +79,44 @@ const app = createApp({
             vant.showToast({ message: '测试数据填充完毕', position: 'top' });
         };
 
+        const handleConfirmEdit = () => {
+            saveWorkData();
+            vant.showToast({ type: 'success', message: '工作经历修改成功' });
+            // 可选：延迟跳转回“我的”页面
+            setTimeout(() => { window.location.href = 'my.html'; }, 1000);
+        };
+
+        // 新增：识别场景
+        const urlParams = new URLSearchParams(window.location.search);
+        const scene = ref(urlParams.get('scene') || 'onboarding'); // 默认为入职登记
+
         onMounted(() => {
-            const basicsData = sessionStorage.getItem('basicsData');
-            if (!basicsData) {
-                vant.showDialog({
-                    title: '提示',
-                    message: '您的基础信息未登记或登记已过期，请重新登记',
-                    confirmButtonText: '返回登录',
-                }).then(() => {
-                    window.location.href = 'onboarding.html';
-                });
-            } else {
-                loadWorkData();
+            // 如果是修改场景，不强制校验基础信息
+            if (scene.value !== 'edit') {
+                const basicsData = sessionStorage.getItem('basicsData');
+                if (!basicsData) {
+                    vant.showDialog({
+                        title: '提示',
+                        message: '您的基础信息未登记或登记已过期，请重新登记',
+                        confirmButtonText: '返回登录',
+                    }).then(() => {
+                        window.location.href = 'onboarding.html';
+                    });
+                    return; // 阻止后续加载
+                }
             }
+            loadWorkData();
         });
 
         return {
             formData,
+            scene,
+            active,
             addWork,
             removeWork,
             handleNext,
-            fillTestData
+            handleConfirmEdit,
+            fillTestData,
         };
     }
 });
