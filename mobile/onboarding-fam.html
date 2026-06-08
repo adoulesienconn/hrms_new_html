@@ -12,7 +12,7 @@
 <body>
     <div id="app" v-cloak>
         <div class="app-container">
-            <div style="position: relative; height: 0;">
+            <div  v-if="scene === 'edit'" style="position: relative; height: 0;">
                 <button onclick="history.back()" class="back-btn">
                     <svg 
                         width="20" 
@@ -29,8 +29,10 @@
                 </button>
             </div>
             <div class="header">
-                <h1>网林人事管理系统</h1>
-                <p>组织架构管理 · 员工信息管理 · 薪资绩效一体化解决方案</p>
+                <div v-if="scene === 'onboarding'">
+                    <h1>网林人事管理系统</h1>
+                    <p>组织架构管理 · 员工信息管理 · 薪资绩效一体化解决方案</p>
+                </div>
             </div>
 
             <div class="content-card">

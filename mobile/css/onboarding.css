@@ -1,4 +1,5 @@
 :root {
+    /* ✨ 核心修改：将 Vant 主色调全部恢复为原本的蓝色，这样单选框、步骤条等组件会自动变回蓝色 */
     --van-blue: #1a8cff;
     --van-primary-color: #1a8cff;
 }
@@ -11,6 +12,7 @@
 ::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Edge 隐藏滚动条 */
 }
+
 html, body {
     width: 100%;
     height: 100%;
@@ -55,7 +57,7 @@ body {
     position: relative;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 }
-
+/* 顶部渐变页眉 - 👑 仅在此处保留代码1的紫色渐变背景 */
 .header {
     background: linear-gradient(135deg, #409EFF 100%);
     padding: 40px 20px 60px 20px;
@@ -90,7 +92,7 @@ body {
     margin-bottom: 20px;
     padding: 0 4px;
 }
-
+/* Vant Steps 样式覆盖 - ✨ 恢复原本对应的蓝色发光阴影 */
 .steps-wrapper .van-step--active .van-step__circle {
     box-shadow: 0 0 10px rgba(26, 140, 255, 0.45);
 }
@@ -134,7 +136,7 @@ body {
     color: #1e293b;
     margin-bottom: 18px;
     padding-left: 10px;
-    border-left: 4px solid #1a8cff;
+    border-left: 4px solid #1a8cff; /* ✨ 小标题左侧边框恢复为原版蓝色 */
     line-height: 1.3;
 }
 /* 按钮组 */
@@ -194,7 +196,7 @@ body {
     padding: 4px 8px;
 }
 .picker-toolbar .confirm-btn {
-    color: #1a8cff;
+    color: #1a8cff; /* ✨ 弹出层确定按钮恢复原版蓝色 */
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;

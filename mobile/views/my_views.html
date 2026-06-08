@@ -1,0 +1,26 @@
+<div class="login-container">
+  <van-nav-bar title="网林人事管理系统" />
+  
+  <div class="content-wrapper">
+    <div class="welcome-card">
+      <div class="welcome-header">
+        <div class="welcome-greeting">{{ greeting }}</div>
+        <div class="welcome-user">{{ userName }}</div>
+      </div>
+    </div>
+
+    <van-cell title="我的基本信息" is-link url="onboarding.html?scene=edit" />
+    <van-cell title="我的工作经历" is-link url="onboarding-work.html?scene=edit" />
+    <van-cell title="我的教育经历" is-link url="onboarding-edu.html?scene=edit" />
+    <van-cell title="我的家庭信息" is-link url="onboarding-fam.html?scene=edit" />
+    <van-cell title="我的考勤明细" is-link url="index.html" />
+
+  </div>
+
+  <van-tabbar v-model="active">
+    <van-tabbar-item icon="chat-o" url="index.html">消息</van-tabbar-item>
+    <van-tabbar-item icon="user-o" url="my.html">我的</van-tabbar-item>
+    <van-tabbar-item icon="friends-o">同事</van-tabbar-item>
+    <van-tabbar-item icon="setting-o">设置</van-tabbar-item>
+  </van-tabbar>
+</div>
