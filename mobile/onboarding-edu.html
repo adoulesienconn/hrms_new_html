@@ -27,6 +27,8 @@
                         <polyline points="15 18 9 12 15 6"></polyline>
                     </svg>
                 </button>
+
+                <h3 style="text-align: center; padding-top: 16px; color: white;">修改教育经历</h3>
             </div>
             <div class="header">
                 <div v-if="scene === 'onboarding'">
@@ -38,8 +40,10 @@
             <div class="content-card">
                 <van-form @submit="handleNext" :validate-first="true" scroll-to-error>
                     <div class="form-screen active">
-                        <div class="screen-title" style="margin-bottom: 4px;">教育经历填写</div>
-                        <p style="color: #999; font-size: 14px; margin-bottom: 16px;">请按时间倒序填写您的教育背景</p>
+                        <div v-if="scene === 'onboarding'">
+                            <div class="screen-title" style="margin-bottom: 4px;">教育经历填写</div>
+                            <p style="color: #999; font-size: 14px; margin-bottom: 16px;">请按时间倒序填写您的教育背景</p>
+                        </div>
 
                         <div v-for="(edu, index) in formData.education" :key="index" class="edu-item" style="border: 1px solid #ebedf0; border-radius: 8px; padding: 12px; margin-bottom: 16px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
                             

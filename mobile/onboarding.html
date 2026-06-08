@@ -27,6 +27,8 @@
                         <polyline points="15 18 9 12 15 6"></polyline>
                     </svg>
                 </button>
+
+                <h3 style="text-align: center; padding-top: 16px; color: white;">修改基本信息</h3>
             </div>
             <div class="header">
                 <div v-if="scene === 'onboarding'">
@@ -39,7 +41,7 @@
                 <van-form ref="enrollFormRef" @submit="onFormSubmit" :validate-first="true" scroll-to-error>
 
                     <div id="screen1" class="form-screen active">
-                        <div class="screen-title">基本信息填写</div>
+                        <div v-if="scene === 'onboarding'" class="screen-title">基本信息填写</div>
 
                         <van-field 
                             v-model="formData.name" 
