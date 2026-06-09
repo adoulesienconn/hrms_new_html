@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的工作经历</title>
+    <script src="vant/vue3.js"></script>
+    <script src="vant/vant.min.js"></script>
+    <link rel="stylesheet" href="vant/index.css">
+    <style>
+        .van-nav-bar {
+            background: #1989fa;
+        }
+        .van-nav-bar__title,
+        .van-nav-bar .van-icon {
+            color: #fff;
+        }
+        .van-cell__title span{
+            font-weight:bold;
+        }
+        p.van-cell{
+            text-indent:2em;
+            padding-top:0;
+            margin:0;
+        }
+        .right-add {
+            font-size:1.1em;
+            float: right;
+            padding:8px;
+        }
+        .cell-box{
+            margin-bottom:1em;
+        }
+        p{
+            border-bottom: 1px solid #ccc;
+            box-sizing: border-box;
+            width: 95%;
+            margin:0 auto;
+            padding:4px;
+            color: var(--van-cell-text-color);
+            font-size: var(--van-cell-font-size);
+            line-height: var(--van-cell-line-height);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app" v-cloak>
+        <div id="base_page" v-if="showPage==='base_page'">
+            <van-nav-bar left-arrow title="我的工作经历"></van-nav-bar>
+            <div class="right-add">
+                <van-icon name="add-o" class="right-add" @click="showPage='open_page';openTitle='添加工作经历'"></van-icon>
+            </div>
+            <van-cell-group title="已有3条工作经历">
+                <div class="cell-box" @click="showPage='open_page';openTitle='编辑工作经历'">
+                    <van-cell
+                        title="广州xxx文化创意有限公司"
+                        value="2024.11.11-2025-12-12"
+                        label="前端工程师"
+                        is-link>
+                    </van-cell>
+                    <p>工作内容描述工作内容描述工作内容描述 50 456工作内容描述工作内容描述工作内容描述 50 456工作内容描述工作内容描述工作内容描述 50 456工作内容描述工作内容描述工作内容描述 50 456工作内容描述工作内容描述工作内容描述 50 456</p>
+                </div>
+                <div class="cell-box" @click="showPage='open_page';openTitle='编辑工作经历'">
+                    <van-cell
+                        title="广州xxx网络科技有限公司"
+                        value="2024.11.11-2025-12-12"
+                        label="前端工程师"
+                        is-link>
+                    </van-cell>
+                    <p>工作内容描述工作内容描述工作内容描述 50 456工作内容描述工作内容描述工作内容描述 50 56</p>
+                </div>
+                <div class="cell-box" @click="showPage='open_page';openTitle='编辑工作经历'">
+                    <van-cell
+                        title="广州xxx信息技术有限公司"
+                        value="2024.11.11-2025-12-12"
+                        label="前端工程师"
+                        is-link>
+                    </van-cell>
+                    <p>工作内容描述工作内容描述工作内容描述 50 456工作内容描述工作内容描述工作内容描述 50 456工工作内容描述 50 456工作内容描述工作内容描述工作内容描述 50 456工作内容描述工作内容描述工作内容描述 50 456</p>
+                </div>
+            </van-cell-group>
+        </div>
+        <div id="open_page" v-if="showPage==='open_page'">
+            <van-nav-bar left-arrow :title="openTitle" @click-left="showPage='base_page'" style="margin-bottom:1em"></van-nav-bar>
+            <van-field 
+                label="公司名称" 
+                placeholder="请输入前公司全称" 
+                :rules="[{ required: true, message: '请输入前公司全称' }]" 
+                required 
+                clearable>
+            </van-field>
+            
+            <van-field 
+                label="在职时间" 
+                placeholder="例如：2023.01 - 2026.02" 
+                :rules="[{ required: true, message: '请输入在职时间区间' }]" 
+                required 
+                clearable>
+            </van-field>
+            
+            <van-field 
+                label="担任职位" 
+                placeholder="请输入在职职位" 
+                :rules="[{ required: true, message: '请输入在职职位' }]" 
+                required 
+                clearable>
+            </van-field>
+            
+            <van-field 
+                label="工作内容" 
+                type="textarea" 
+                rows="3" 
+                autosize 
+                placeholder="简述日常核心职责与业绩成果" 
+                :rules="[{ required: true, message: '请输入工作内容' }]" 
+                required 
+                clearable>
+            </van-field>
+            <div style="margin: 16px;">
+                <van-button round block type="primary" native-type="submit">
+                    提交
+                </van-button>
+            </div>
+        </div>
+    </div>
+    <script type="module">
+        const { createApp, ref, reactive, watch, onMounted } = Vue;
+
+        createApp({
+            setup() {
+                const showPage = ref('base_page')
+                const openTitle = ref('')
+                return {
+                    showPage,openTitle
+                }
+            }
+        }).use(vant).mount('#app')
+    </script>
+</body>
+
+</html>
