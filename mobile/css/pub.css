@@ -1,0 +1,51 @@
+.van-nav-bar {
+    background: #1989fa;
+}
+.van-nav-bar__title,
+.van-nav-bar .van-icon {
+    color: #fff;
+}
+.van-cell__title span{
+    font-weight:bold;
+}
+p.van-cell{
+    text-indent:2em;
+    padding-top:0;
+    margin:0;
+}
+.right-add {
+    font-size:1.1em;
+    float: right;
+    padding:8px;
+}
+.cell-box{
+    margin-bottom:1em;
+}
+p{
+    border-bottom: 1px solid #ccc;
+    box-sizing: border-box;
+    width: 95%;
+    margin:0 auto;
+    padding:4px;
+    color: var(--van-cell-text-color);
+    font-size: var(--van-cell-font-size);
+    line-height: var(--van-cell-line-height);
+}
+.form-container{
+    padding-bottom: 20px;
+}
+.btn-group{
+    display: flex;
+    gap: 12px;
+    margin: 20px 16px;
+}
+.btn-group .delete-btn{
+    flex: 0 0 auto;
+    min-width: 80px;
+}
+.btn-group .submit-btn{
+    flex: 1;
+}
+.next-btn{
+    margin: 20px 16px;
+}

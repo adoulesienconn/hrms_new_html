@@ -1,4 +1,4 @@
-import { httpResult } from './myPub.js'; //获取 httpResult
+import { httpResult,setSessionStorage } from './myPub.js'; //获取 httpResult
 
 const { createApp, ref, reactive } = Vue
 
@@ -50,6 +50,7 @@ const app = createApp({
 
             if (result && result.token) {
               sessionStorage.setItem('token', result.token);
+              setSessionStorage('userInfo', result.userInfo);
               if (onform.remember) {
                 localStorage.setItem('rememberUsername', onform.phone);
                 localStorage.setItem('rememberPassword', onform.password);
