@@ -35,7 +35,8 @@
             <el-form-item>
               <el-button type="primary" @click="onSearch">查询</el-button>
               <el-button @click="resetSearch">重置</el-button>
-              <el-button @click="openForm('add')" style="margin-left: 10px;">添加职位</el-button>
+              <!-- 添加职位按钮，调用添加对话框方法 -->
+              <el-button @click="openAddForm" style="margin-left: 10px;">添加职位</el-button>
             </el-form-item>
           </el-form>
 
@@ -43,10 +44,25 @@
           <el-table :data="tableData" border style="width: 100%" max-height="500">
             <el-table-column prop="id" label="ID" width="50" align="right"></el-table-column>
             <el-table-column prop="name" label="职位名称" width="100"></el-table-column>
-            <el-table-column prop="quanxian" label="职位权限"></el-table-column>
+            <el-table-column label="职位权限">
+              <template #default="scope">
+                <div v-if="scope.row.quanxian">
+                  <el-tag 
+                  v-for="(qx, index) in (typeof scope.row.quanxian === 'string' ? scope.row.quanxian.split(',') : scope.row.quanxian)" 
+                  :key="index" 
+                  type="primary" 
+                  effect="light"
+                  style="margin: 5px;"
+                  >
+                    {{ qx }}
+                  </el-tag>
+                </div>
+              </template>
+            </el-table-column>
             <el-table-column fixed="right" label="操作" width="120">
               <template #default="scope">
-                <el-button link type="primary" @click="openForm('edit', scope.row)">编辑</el-button>
+                <!-- 编辑按钮调用编辑对话框方法 -->
+                <el-button link type="primary" @click="openEditForm(scope.row)">编辑</el-button>
                 <el-button link type="danger" @click="handleDelete(scope.row)">删除</el-button>
               </template>
             </el-table-column>
@@ -66,19 +82,51 @@
       </div>
     </div>
 
-    <!-- 添加/编辑职位对话框 -->
-    <el-dialog v-model="dialogFormVisible" :title="formTitle" width="500px" @close="resetForm">
-      <el-form :model="form" ref="formRef" label-width="100px">
+    <!-- ================= 添加职位对话框（独立表单） ================= -->
+    <el-dialog v-model="dialogAddVisible" title="添加职位" width="900px" @close="resetAddForm">
+      <el-form :model="addForm" ref="addFormRef" label-width="100px">
         <el-form-item label="职位名称" prop="name" required>
-          <el-input v-model="form.name" placeholder="请输入职位名称" maxlength="20" show-word-limit></el-input>
+          <el-input v-model="addForm.name" placeholder="请输入职位名称" maxlength="20" style="width: 300px;" show-word-limit></el-input>
         </el-form-item>
-        <el-form-item label="职位权限" prop="quanxian" required>
-          <el-input v-model="form.quanxian" placeholder="请输入职位权限"></el-input>
+        <el-form-item label="职位权限" required>
+          <el-checkbox-group v-model="addForm.quanxian">
+            <el-checkbox
+              v-for="item in qxItems"
+              :key="item"
+              :label="item"
+              style="margin: 5px;"
+              border
+            />
+          </el-checkbox-group>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogFormVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitForm">确定</el-button>
+        <el-button @click="dialogAddVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitAddForm">确定</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- ================= 编辑职位对话框（独立表单） ================= -->
+    <el-dialog v-model="dialogEditVisible" title="编辑职位" width="900px" @close="resetEditForm">
+      <el-form :model="editForm" ref="editFormRef" label-width="100px">
+        <el-form-item label="职位名称" prop="name" required>
+          <el-input v-model="editForm.name" placeholder="请输入职位名称" maxlength="20" style="width: 300px;" show-word-limit></el-input>
+        </el-form-item>
+        <el-form-item label="职位权限" required>
+          <el-checkbox-group v-model="editForm.quanxian">
+            <el-checkbox
+              v-for="item in qxItems"
+              :key="item"
+              :label="item"
+              style="margin: 5px;"
+              border
+            />
+          </el-checkbox-group>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="dialogEditVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitEditForm">确定</el-button>
       </template>
     </el-dialog>
   </div>
@@ -99,15 +147,28 @@
         name: '',
         quanxian: ''
       });
-      const dialogFormVisible = ref(false);
-      const formTitle = ref('');
-      const manFormType = ref('');
-      const formRef = ref(null);
 
-      const form = reactive({
+      // 添加对话框显示状态
+      const dialogAddVisible = ref(false);
+      // 编辑对话框显示状态
+      const dialogEditVisible = ref(false);
+      
+      // 添加表单引用
+      const addFormRef = ref(null);
+      // 编辑表单引用
+      const editFormRef = ref(null);
+
+      // 添加表单数据对象
+      const addForm = reactive({
+        name: '',
+        quanxian: [],
+      });
+
+      // 编辑表单数据对象
+      const editForm = reactive({
         id: null,
         name: '',
-        quanxian: null,
+        quanxian: [],
       });
 
       const pagination = ref({
@@ -115,6 +176,23 @@
         pageSize: 10,
         total: 0
       });
+
+      const qxItems = ref([
+        '用户列表','登录','个人资料修改','组织架构类型列表',
+        '添加组织类型','修改组织类型','删除组织类型',
+        '组织架构列表','组织架构树','添加组织架构节点',
+        '修改组织架构节点','删除组织架构节点','职位列表',
+        '添加职位','修改职位','删除职位','员工列表','添加员工',
+        '修改员工','设为离职','删除员工','员工登录','审批列表',
+        '添加审批','保存审批','修改审批','审批过程列表',
+        '修改审批过程','工作经历列表','添加工作经历',
+        '修改工作经历','删除工作经历','家庭成员列表',
+        '添加家庭成员','修改家庭成员','删除家庭成员',
+        '教育经历列表','添加教育经历','修改教育经历',
+        '删除教育经历','考勤列表','添加考勤','修改考勤',
+        '删除考勤','应聘数据列表','添加应聘数据',
+        '修改应聘数据','删除应聘数据'
+      ])
 
       const buildSearchParams = () => {
         const s = searchForm.value;
@@ -153,33 +231,59 @@
         onSearch();
       };
 
-      const openForm = (type, row) => {
-        manFormType.value = type;
-        if (type === 'add') {
-          formTitle.value = '添加职位';
-          Object.assign(form, { id: null, name: '', quanxian: null, description: '' });
-        } else {
-          formTitle.value = '编辑职位';
-          form.id = row.id;
-          form.name = row.name;
-          form.quanxian = row.quanxian;
-          form.description = row.description || '';
-        }
-        dialogFormVisible.value = true;
-        if (formRef.value) formRef.value.clearValidate();
+      // 打开添加职位对话框（重置添加表单）
+      const openAddForm = () => {
+        Object.assign(addForm, { name: '', quanxian: [] });
+        dialogAddVisible.value = true;
+        // 清除验证状态（如果有）
+        if (addFormRef.value) addFormRef.value.clearValidate();
       };
 
-      const submitForm = async () => {
-        if (!form.name) { ElMessage.warning('请输入职位名称'); return; }
-        if (!form.quanxian) { ElMessage.warning('请输入职位权限'); return; }
-        const submitData = { ...form };
-        let url = manFormType.value === 'add' ? 'job/addjob' : 'job/updatejob';
-        let okMsg = manFormType.value === 'add' ? '添加成功' : '修改成功';
+      // 打开编辑职位对话框（填充数据）
+      const openEditForm = (row) => {
+        editForm.id = row.id;
+        editForm.name = row.name;
+        // 权限字段可能是逗号分隔的字符串，转换为数组以便 checkbox-group 显示
+        editForm.quanxian = typeof row.quanxian === 'string' ? row.quanxian.split(',').filter(Boolean) : [];
+        dialogEditVisible.value = true;
+        // 清除验证状态
+        if (editFormRef.value) editFormRef.value.clearValidate();
+      };
+
+      // 提交添加表单
+      const submitAddForm = async () => {
+        if (!addForm.name) { ElMessage.warning('请输入职位名称'); return; }
+        const submitData = {
+          name: addForm.name,
+          quanxian: addForm.quanxian.join(',')
+        };
         try {
-          const result = await httpResult(url, submitData);
+          const result = await httpResult('job/addjob', submitData);
           if (result && result.code === 0) {
-            ElMessage.success(okMsg);
-            dialogFormVisible.value = false;
+            ElMessage.success('添加成功');
+            dialogAddVisible.value = false;
+            fetchData();
+          } else {
+            ElMessage.error(result.msg || '操作失败');
+          }
+        } catch (e) {
+          ElMessage.error('请求异常');
+        }
+      };
+
+      // 提交编辑表单
+      const submitEditForm = async () => {
+        if (!editForm.name) { ElMessage.warning('请输入职位名称'); return; }
+        const submitData = {
+          id: editForm.id,
+          name: editForm.name,
+          quanxian: editForm.quanxian.join(',')
+        };
+        try {
+          const result = await httpResult('job/updatejob', submitData);
+          if (result && result.code === 0) {
+            ElMessage.success('修改成功');
+            dialogEditVisible.value = false;
             fetchData();
           } else {
             ElMessage.error(result.msg || '操作失败');
@@ -206,8 +310,14 @@
         } catch (error) {}
       };
 
-      const resetForm = () => {
-        if (formRef.value) formRef.value.clearValidate();
+      // 关闭添加对话框时清除验证
+      const resetAddForm = () => {
+        if (addFormRef.value) addFormRef.value.clearValidate();
+      };
+
+      // 关闭编辑对话框时清除验证
+      const resetEditForm = () => {
+        if (editFormRef.value) editFormRef.value.clearValidate();
       };
 
       watch(() => pagination.value.currentPage, () => fetchData());
@@ -221,16 +331,24 @@
         treeData,
         searchForm,
         pagination,
+        qxItems,
         onSearch,
         resetSearch,
-        dialogFormVisible,
-        formTitle,
-        form,
-        formRef,
-        openForm,
-        submitForm,
-        handleDelete,
-        resetForm
+        // 添加相关
+        dialogAddVisible,
+        addForm,
+        addFormRef,
+        openAddForm,
+        submitAddForm,
+        resetAddForm,
+        // 编辑相关
+        dialogEditVisible,
+        editForm,
+        editFormRef,
+        openEditForm,
+        submitEditForm,
+        resetEditForm,
+        handleDelete
       };
     }
   });

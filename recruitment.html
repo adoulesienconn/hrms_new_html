@@ -75,7 +75,8 @@
                 <el-form-item>
                   <el-button type="primary" @click="onSearch">查询</el-button>
                   <el-button @click="resetSearch">重置</el-button>
-                  <el-button @click="openForm('add')" style="margin: 0 5px 0 10px;">添加员工</el-button>
+                  <!-- 改为打开添加应聘者对话框 -->
+                  <el-button @click="openAddForm" style="margin: 0 5px 0 10px;">添加应聘者</el-button>
                   <el-upload
                     action="http://localhost:8111/index.php/background/hire/hires"
                     name="file"
@@ -107,71 +108,224 @@
                 <el-table-column prop="writedate" label="填写日期" width="110" align="center"></el-table-column>
                 <el-table-column prop="idnum" label="身份证号" width="200" align="center"></el-table-column>
                 <el-table-column prop="homeinfo" label="家庭信息" width="200"></el-table-column>
-                <el-table-column prop="workJineng" label="工作技能" width="110"></el-table-column>
+                <el-table-column prop="workJineng" label="工作技能" min-width="150"></el-table-column>
                 <el-table-column prop="education" label="教育经历" width="150"></el-table-column>
-                <el-table-column prop="workJingli" label="工作经历" width="180"></el-table-column>
+                <el-table-column prop="workJingli" label="工作经历" min-width="150"></el-table-column>
                 <el-table-column fixed="right" label="操作" width="110">
                   <template #default="scope">
-                    <el-button link type="primary" @click="openForm('edit',scope.row)">编辑</el-button>
+                    <!-- 编辑按钮改为打开编辑对话框 -->
+                    <el-button link type="primary" @click="openEditForm(scope.row)">编辑</el-button>
                     <el-button link type="danger" @click="handleDelete(scope.row)">删除</el-button>
                   </template>
                 </el-table-column>
               </el-table>
 
-              <!-- 添加应聘者 -->
-              <el-dialog v-model="dialogFormVisible" :title="formTitle">
-                <el-form :model="form" label-width="150px">
-                  <el-form-item label="姓名" required>
-                    <el-input v-model="form.name" placeholder="请输入应聘者姓名" maxlength="20" show-word-limit/>
-                  </el-form-item>
-                  <el-form-item label="性别" required>
-                    <el-radio-group v-model="form.sex">
-                      <el-radio :value="1">男</el-radio>
-                      <el-radio :value="0">女</el-radio>
-                    </el-radio-group>
-                  </el-form-item>
-                  <el-form-item label="部门编号" required>
-                    <el-radio-group v-model="form.deptId">
-                      <el-radio :value="1">1</el-radio>
-                      <el-radio :value="2">2</el-radio>
-                      <el-radio :value="3">3</el-radio>
-                    </el-radio-group>
-                  </el-form-item>
-                  <el-form-item label="学历" prop="xueli" required>
-                    <el-input v-model="form.xueli" placeholder="请输入学历"></el-input>
-                  </el-form-item>
-                  <el-form-item label="应聘职位" required>
-                    <el-input v-model="form.job" placeholder="请输入要应聘的职位" />
-                  </el-form-item>
-                  <el-form-item label="手机号" required>
-                    <el-input v-model="form.phone" placeholder="请输入手机号" maxlength="11" show-word-limit/>
-                  </el-form-item>
-                  <el-form-item label="紧急联系人手机号" required>
-                    <el-input v-model="form.jjPhone" placeholder="请输入紧急联系人手机号" maxlength="11" show-word-limit/>
-                  </el-form-item>
-                  <el-form-item label="填写日期" required>
-                    <el-date-picker type="date" placeholder="请选择填写日期" value-format="YYYY-MM-DD" v-model="form.writedate" style="width: 100%;"></el-date-picker>
-                  </el-form-item>
-                  <el-form-item label="身份证号">
-                    <el-input v-model="form.idnum" placeholder="请输入身份证号" maxlength="18" show-word-limit/>
-                  </el-form-item>
-                  <el-form-item label="家庭信息" prop="homeinfo" required>
-                    <el-input v-model="form.homeinfo" placeholder="请输入家庭信息"></el-input>
-                  </el-form-item>
-                  <el-form-item label="工作技能" prop="workJineng" required>
-                    <el-input v-model="form.workJineng" placeholder="请输入工作技能"></el-input>
-                  </el-form-item>
-                  <el-form-item label="教育经历" prop="education" required>
-                    <el-input v-model="form.education" placeholder="请输入教育经历"></el-input>
-                  </el-form-item>
-                  <el-form-item label="工作经历" prop="workJingli" required>
-                    <el-input v-model="form.workJingli" placeholder="请输入工作经历"></el-input>
-                  </el-form-item>
+              <!-- ================= 添加应聘者对话框 ================= -->
+              <el-dialog v-model="dialogAddVisible" title="添加应聘者" width="900px" destroy-on-close>
+                <el-form :model="addForm" label-width="100px">
+                  <el-row :gutter="20">
+                    <el-col :span="9">
+                      <el-form-item label="姓名" required>
+                        <el-input v-model="addForm.name" placeholder="请输入应聘者姓名" maxlength="20" show-word-limit />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="8">
+                      <el-form-item label="手机号" required>
+                        <el-input v-model="addForm.phone" placeholder="请输入手机号" maxlength="11" show-word-limit />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="10">
+                      <el-form-item label="紧急联系人" required>
+                        <el-input v-model="addForm.jjPhone" placeholder="请输入紧急联系人手机号" maxlength="11" show-word-limit />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="8">
+                      <el-form-item label="学历" prop="xueli" required>
+                        <el-select v-model="addForm.xueli" placeholder="请选择学历" style="width:100%" clearable>
+                          <el-option v-for="item in xueliOptions" :key="item.id" :label="item.name" :value="item.id"></el-option>
+                        </el-select>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <el-row :gutter="20">
+                    <el-col :span="6">
+                      <el-form-item label="性别" required>
+                        <el-radio-group v-model="addForm.sex">
+                          <el-radio :value="1">男</el-radio>
+                          <el-radio :value="0">女</el-radio>
+                        </el-radio-group>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="10">
+                      <el-form-item label="部门编号" required>
+                        <el-radio-group v-model="addForm.deptId">
+                          <el-radio :value="1">1</el-radio>
+                          <el-radio :value="2">2</el-radio>
+                          <el-radio :value="3">3</el-radio>
+                        </el-radio-group>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <el-row :gutter="20">
+                    <el-col :span="8">
+                      <el-form-item label="应聘职位" required>
+                        <el-input v-model="addForm.job" placeholder="请输入要应聘的职位" />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="8">
+                      <el-form-item label="填写日期" required>
+                        <el-date-picker type="date" placeholder="请选择填写日期" value-format="YYYY-MM-DD" v-model="addForm.writedate" style="width:100%"></el-date-picker>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <el-row>
+                    <el-col :span="12">
+                      <el-form-item label="身份证号" prop="idnum" required>
+                        <el-input v-model="addForm.idnum" placeholder="请输入" maxlength="18" show-word-limit></el-input>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <el-row :gutter="20">
+                    <el-col :span="12">
+                      <el-form-item label="家庭信息" prop="homeinfo" required>
+                        <el-input v-model="addForm.homeinfo" placeholder="请输入家庭信息"></el-input>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                      <el-form-item label="工作技能" prop="workJineng" required>
+                        <el-input v-model="addForm.workJineng" placeholder="请输入工作技能"></el-input>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <el-row :gutter="20">
+                    <el-col :span="12">
+                      <el-form-item label="教育经历" prop="education" required>
+                        <el-input v-model="addForm.education" placeholder="请输入教育经历"></el-input>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                      <el-form-item label="工作经历" prop="workJingli" required>
+                        <el-input v-model="addForm.workJingli" placeholder="请输入工作经历"></el-input>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
                 </el-form>
-                <template #footer fixed="right">
-                  <el-button @click="dialogFormVisible = false">取消</el-button>
-                  <el-button type="primary" @click="submitOpenForm">确定</el-button>
-                </template>
+
+                <el-row :gutter="20">
+                  <el-col class="dialog-footer" style="text-align:right; padding-top:10px;">
+                    <el-button @click="dialogAddVisible = false">取消</el-button>
+                    <el-button type="primary" @click="submitAddForm">确定</el-button>
+                  </el-col>
+                </el-row>
+              </el-dialog>
+
+              <!-- ================= 编辑应聘者对话框 ================= -->
+              <el-dialog v-model="dialogEditVisible" title="修改应聘者" width="900px" destroy-on-close>
+                <el-form :model="editForm" label-width="100px">
+                  <el-row :gutter="20">
+                    <el-col :span="9">
+                      <el-form-item label="姓名" required>
+                        <el-input v-model="editForm.name" placeholder="请输入应聘者姓名" maxlength="20" show-word-limit />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="8">
+                      <el-form-item label="手机号" required>
+                        <el-input v-model="editForm.phone" placeholder="请输入手机号" maxlength="11" show-word-limit />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="10">
+                      <el-form-item label="紧急联系人" required>
+                        <el-input v-model="editForm.jjPhone" placeholder="请输入紧急联系人手机号" maxlength="11" show-word-limit />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="8">
+                      <el-form-item label="学历" prop="xueli" required>
+                        <el-select v-model="editForm.xueli" placeholder="请选择学历" style="width:100%" clearable>
+                          <el-option v-for="item in xueliOptions" :key="item.id" :label="item.name" :value="item.id"></el-option>
+                        </el-select>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <el-row :gutter="20">
+                    <el-col :span="6">
+                      <el-form-item label="性别" required>
+                        <el-radio-group v-model="editForm.sex">
+                          <el-radio :value="1">男</el-radio>
+                          <el-radio :value="0">女</el-radio>
+                        </el-radio-group>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="10">
+                      <el-form-item label="部门编号" required>
+                        <el-radio-group v-model="editForm.deptId">
+                          <el-radio :value="1">1</el-radio>
+                          <el-radio :value="2">2</el-radio>
+                          <el-radio :value="3">3</el-radio>
+                        </el-radio-group>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <el-row :gutter="20">
+                    <el-col :span="8">
+                      <el-form-item label="应聘职位" required>
+                        <el-input v-model="editForm.job" placeholder="请输入要应聘的职位" />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="8">
+                      <el-form-item label="填写日期" required>
+                        <el-date-picker type="date" placeholder="请选择填写日期" value-format="YYYY-MM-DD" v-model="editForm.writedate" style="width:100%"></el-date-picker>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <el-row>
+                    <el-col :span="12">
+                      <el-form-item label="身份证号" prop="idnum" required>
+                        <el-input v-model="editForm.idnum" placeholder="请输入" maxlength="18" show-word-limit></el-input>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <el-row :gutter="20">
+                    <el-col :span="12">
+                      <el-form-item label="家庭信息" prop="homeinfo" required>
+                        <el-input v-model="editForm.homeinfo" placeholder="请输入家庭信息"></el-input>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                      <el-form-item label="工作技能" prop="workJineng" required>
+                        <el-input v-model="editForm.workJineng" placeholder="请输入工作技能"></el-input>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+
+                  <el-row :gutter="20">
+                    <el-col :span="12">
+                      <el-form-item label="教育经历" prop="education" required>
+                        <el-input v-model="editForm.education" placeholder="请输入教育经历"></el-input>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                      <el-form-item label="工作经历" prop="workJingli" required>
+                        <el-input v-model="editForm.workJingli" placeholder="请输入工作经历"></el-input>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+                </el-form>
+
+                <el-row :gutter="20">
+                  <el-col class="dialog-footer" style="text-align:right; padding-top:10px;">
+                    <el-button @click="dialogEditVisible = false">取消</el-button>
+                    <el-button type="primary" @click="submitEditForm">确定</el-button>
+                  </el-col>
+                </el-row>
               </el-dialog>
               
               <!-- 分页 -->
@@ -211,11 +365,32 @@
         xueli: ''
       });
 
-      const dialogFormVisible = ref(false)
-      const formTitle = ref('')
-      const manFormType = ref('')
+      // 添加对话框显示状态
+      const dialogAddVisible = ref(false);
+      // 编辑对话框显示状态
+      const dialogEditVisible = ref(false);
+      
       const jobOptions = ref([]);
-      const form = reactive({
+      
+      // 添加表单数据对象
+      const addForm = reactive({
+        name: '',
+        sex: '',
+        job: '',
+        deptId: '',
+        phone: '',
+        jjPhone: '',
+        writedate: '',
+        xueli: '',
+        idnum: '',
+        homeinfo: '',
+        workJineng: '',
+        education: '',
+        workJingli: '',
+      });
+
+      // 编辑表单数据对象
+      const editForm = reactive({
         id: null,
         name: '',
         sex: '',
@@ -239,7 +414,6 @@
 
       fetchJobList();
 
-      // 学历下拉选项（静态数据，可替换为接口获取）
       const xueliOptions = ref([
         { id: '高中', name: '高中' },
         { id: '本科', name: '本科' },
@@ -262,39 +436,46 @@
         total: 0
       });
 
-      const openForm = (type, data) => {
-        manFormType.value = type;
-        if (type === 'add') {
-          formTitle.value = '添加应聘者';
-          Object.assign(form, {
-            id: null, 
-            name: '', 
-            sex: '', 
-            job: '', 
-            deptId: '', 
-            phone: '', 
-            jjPhone: '',
-            writedate: '', 
-            xueli: '', 
-            idnum: '', 
-            homeinfo: '', 
-            workJineng: '',
-            education: '', 
-            workJingli: ''
-          });
-        } else {
-          formTitle.value = '修改员工';
-          for (let key in form) {
-            if (data.hasOwnProperty(key)) {
-              if (key === 'sex' || key === 'deptId') {
-                form[key] = Number(data[key]);
-              } else {
-                form[key] = data[key];
-              }
-            }
-          }
-        }
-        dialogFormVisible.value = true;
+      // 打开添加应聘者对话框（重置表单）
+      const openAddForm = () => {
+        Object.assign(addForm, {
+          name: '',
+          sex: '',
+          job: '',
+          deptId: '',
+          phone: '',
+          jjPhone: '',
+          writedate: '',
+          xueli: '',
+          idnum: '',
+          homeinfo: '',
+          workJineng: '',
+          education: '',
+          workJingli: '',
+        });
+        dialogAddVisible.value = true;
+      };
+
+      // 打开编辑应聘者对话框（填充数据）
+      const openEditForm = (row) => {
+        // 将行数据赋值到编辑表单，注意类型转换
+        Object.assign(editForm, {
+          id: row.id,
+          name: row.name,
+          sex: Number(row.sex),   // 确保为数字
+          job: row.job,
+          deptId: Number(row.deptId),
+          phone: row.phone,
+          jjPhone: row.jjPhone,
+          writedate: row.writedate,
+          xueli: row.xueli,
+          idnum: row.idnum,
+          homeinfo: row.homeinfo,
+          workJineng: row.workJineng,
+          education: row.education,
+          workJingli: row.workJingli,
+        });
+        dialogEditVisible.value = true;
       };
 
       // 导出（可携带当前筛选条件）
@@ -303,16 +484,33 @@
         httpResult('hire/output', params);
       }
 
-      const submitOpenForm = async () => {
+      // 提交添加表单
+      const submitAddForm = async () => {
         try {
-          const formCopy = { ...form };
-          formCopy.dept_id = formCopy.deptId
-          let url = manFormType.value === 'add' ? 'hire/addhire' : 'hire/updatehire';
-          let okMsg = manFormType.value === 'add' ? '添加成功' : '修改成功';
-          const result = await httpResult(url, formCopy);
+          const formCopy = { ...addForm };
+          formCopy.dept_id = formCopy.deptId;
+          const result = await httpResult('hire/addhire', formCopy);
           if (result && result.code === 0) {
-            ElMessage.success(okMsg);
-            dialogFormVisible.value = false;
+            ElMessage.success('添加成功');
+            dialogAddVisible.value = false;
+            fetchData();
+          } else {
+            ElMessage.error(result.msg || '操作失败');
+          }
+        } catch (error) {
+          ElMessage.error('请求异常');
+        }
+      };
+
+      // 提交编辑表单
+      const submitEditForm = async () => {
+        try {
+          const formCopy = { ...editForm };
+          formCopy.dept_id = formCopy.deptId;
+          const result = await httpResult('hire/updatehire', formCopy);
+          if (result && result.code === 0) {
+            ElMessage.success('修改成功');
+            dialogEditVisible.value = false;
             fetchData();
           } else {
             ElMessage.error(result.msg || '操作失败');
@@ -406,25 +604,30 @@
         pagination,
         onSearch,
         resetSearch,
-        formTitle, manFormType, submitOpenForm, openForm, form, dialogFormVisible, output, handleDelete,
-        xueliOptions,jobOptions,
+        // 添加相关
+        dialogAddVisible,
+        addForm,
+        openAddForm,
+        submitAddForm,
+        // 编辑相关
+        dialogEditVisible,
+        editForm,
+        openEditForm,
+        submitEditForm,
+        output,
+        handleDelete,
+        xueliOptions,
+        jobOptions,
       };
     }
   });
 
   // 注册图标组件
-  app.component('location', Location);
-  app.component('document', Document);
-  app.component('setting', Setting);
-  app.component('message', Message);
-  app.component('bell', Bell);
-  app.component('user', User);
-  app.component('pie-chart', PieChart);
-
-  // 注册自定义组件
+  Object.keys(ElementPlusIconsVue).forEach(key => {
+    app.component(key, ElementPlusIconsVue[key]);
+  });
   app.component('header-nav', HeaderNav);
   app.component('side-menu', SideMenu);
-
   app.use(ElementPlus);
   app.mount('#app');
 </script>

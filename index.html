@@ -54,18 +54,11 @@
   });
   
   // 注册图标组件
-  app.component('location', Location);
-  app.component('document', Document);
-  app.component('setting', Setting);
-  app.component('message', Message);
-  app.component('bell', Bell);
-  app.component('user', User);
-  app.component('pie-chart', PieChart);
-  
-  // 注册自定义组件
+  Object.keys(ElementPlusIconsVue).forEach(key => {
+    app.component(key, ElementPlusIconsVue[key]);
+  });
   app.component('header-nav', HeaderNav);
   app.component('side-menu', SideMenu);
-  
   app.use(ElementPlus);
   app.mount('#app');
 </script>

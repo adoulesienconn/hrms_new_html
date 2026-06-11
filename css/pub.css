@@ -50,28 +50,61 @@ body, html {
   color: white;
   overflow-y: auto;
 }
+.el-input-number .el-input__inner { 
+  text-align: left; 
+}
+.avatar { 
+  width: 80px; 
+  height: 80px; 
+  border-radius: 4px; 
+}
+.avatar-uploader .el-upload { 
+  border: 1px dashed #d9d9d9; 
+  border-radius: 6px; 
+  cursor: pointer; 
+  position: relative; 
+  overflow: hidden; 
+}
+.avatar-uploader .el-upload:hover { 
+  border-color: #409eff; 
+}
+.avatar-uploader-icon { 
+  font-size: 28px; 
+  color: #8c939d; 
+  width: 80px; 
+  height: 80px; 
+  line-height: 80px; 
+  text-align: center; 
+}
 .avatar-uploader .el-upload {
-  border: 1px dashed #d9d9d9;
-  border-radius: 6px;
+  border: 1px dashed #d9d9d9 !important; /* 强制显示边框 */
+  border-radius: 6px !important;
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  transition: all 0.3s;
+  width: 100px !important;
+  height: 100px !important;
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
 }
+
 .avatar-uploader .el-upload:hover {
-  border-color: #409EFF;
+  border-color: #409eff !important; /* 悬停颜色 */
 }
+
 .avatar-uploader-icon {
   font-size: 28px;
   color: #8c939d;
-  width: 178px;
-  height: 178px;
-  line-height: 178px;
+  width: 100px;
+  height: 100px;
+  line-height: 100px;
   text-align: center;
-  display: block;
 }
+
 .avatar {
-  width: 178px;
-  height: 178px;
+  width: 100px;
+  height: 100px;
   display: block;
+  object-fit: cover;
 }

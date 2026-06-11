@@ -77,7 +77,8 @@
             <el-form-item>
               <el-button type="primary" @click="onSearch">查询</el-button>
               <el-button @click="resetSearch">重置</el-button>
-              <el-button @click="openForm('add')" style="margin: 0 5px 0 10px;">添加员工考勤记录</el-button>
+              <!-- 添加按钮改为打开添加对话框 -->
+              <el-button @click="openAddForm" style="margin: 0 5px 0 10px;">添加员工考勤记录</el-button>
               <el-upload
                 action="http://localhost:8111/index.php/background/check/checks"
                 name="file"
@@ -117,7 +118,8 @@
             <el-table-column prop="remark" label="备注" min-width="150" show-overflow-tooltip></el-table-column>
             <el-table-column fixed="right" label="操作" width="150">
               <template #default="scope">
-                <el-button link type="primary" @click="openForm('edit', scope.row)">编辑</el-button>
+                <!-- 编辑按钮改为打开编辑对话框 -->
+                <el-button link type="primary" @click="openEditForm(scope.row)">编辑</el-button>
                 <el-button link type="danger" @click="handleDelete(scope.row)">删除</el-button>
               </template>
             </el-table-column>
@@ -137,12 +139,12 @@
       </div>
     </div>
 
-    <!-- 添加/编辑考勤对话框 -->
-    <el-dialog v-model="dialogFormVisible" :title="formTitle" width="550px" @close="resetForm">
-      <el-form :model="form" ref="formRef" label-width="110px">
+    <!-- ================= 添加考勤对话框（独立表单） ================= -->
+    <el-dialog v-model="dialogAddVisible" title="添加工考勤" width="550px" @close="resetAddForm">
+      <el-form :model="addForm" ref="addFormRef" label-width="110px">
         <el-form-item label="员工" prop="empId" required>
           <el-select
-            v-model="form.empId"
+            v-model="addForm.empId"
             placeholder="请选择员工"
             filterable
             remote
@@ -160,7 +162,7 @@
         </el-form-item>
         <el-form-item label="打卡时间" prop="checkTime" required>
           <el-date-picker
-            v-model="form.checkTime"
+            v-model="addForm.checkTime"
             type="datetime"
             placeholder="选择日期时间"
             value-format="YYYY-MM-DD HH:mm:ss"
@@ -168,13 +170,13 @@
           ></el-date-picker>
         </el-form-item>
         <el-form-item label="打卡类型" prop="checkType" required>
-          <el-select v-model="form.checkType" placeholder="请选择">
+          <el-select v-model="addForm.checkType" placeholder="请选择">
             <el-option label="上班" value="上班"></el-option>
             <el-option label="下班" value="下班"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="打卡状态" prop="checkStatus" required>
-          <el-select v-model="form.checkStatus" placeholder="请选择">
+          <el-select v-model="addForm.checkStatus" placeholder="请选择">
             <el-option label="正常" value="正常"></el-option>
             <el-option label="迟到" value="迟到"></el-option>
             <el-option label="早退" value="早退"></el-option>
@@ -182,15 +184,72 @@
           </el-select>
         </el-form-item>
         <el-form-item label="打卡位置" prop="address">
-          <el-input v-model="form.address" placeholder="请输入打卡位置" maxlength="200" show-word-limit></el-input>
+          <el-input v-model="addForm.address" placeholder="请输入打卡位置" maxlength="200" show-word-limit></el-input>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="备注信息" maxlength="200" show-word-limit type="textarea" :rows="2"></el-input>
+          <el-input v-model="addForm.remark" placeholder="备注信息" maxlength="200" show-word-limit type="textarea" :rows="2"></el-input>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogFormVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitForm">确定</el-button>
+        <el-button @click="dialogAddVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitAddForm">确定</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- ================= 编辑考勤对话框（独立表单） ================= -->
+    <el-dialog v-model="dialogEditVisible" title="编辑考勤" width="550px" @close="resetEditForm">
+      <el-form :model="editForm" ref="editFormRef" label-width="110px">
+        <el-form-item label="员工" prop="empId" required>
+          <el-select
+            v-model="editForm.empId"
+            placeholder="请选择员工"
+            filterable
+            remote
+            :remote-method="searchEmployees"
+            :loading="empLoading"
+            style="width: 100%;"
+          >
+            <el-option
+              v-for="emp in employeeOptions"
+              :key="emp.id"
+              :label="emp.name + ' (' + emp.id + ')'"
+              :value="emp.id"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="打卡时间" prop="checkTime" required>
+          <el-date-picker
+            v-model="editForm.checkTime"
+            type="datetime"
+            placeholder="选择日期时间"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            style="width: 100%;"
+          ></el-date-picker>
+        </el-form-item>
+        <el-form-item label="打卡类型" prop="checkType" required>
+          <el-select v-model="editForm.checkType" placeholder="请选择">
+            <el-option label="上班" value="上班"></el-option>
+            <el-option label="下班" value="下班"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="打卡状态" prop="checkStatus" required>
+          <el-select v-model="editForm.checkStatus" placeholder="请选择">
+            <el-option label="正常" value="正常"></el-option>
+            <el-option label="迟到" value="迟到"></el-option>
+            <el-option label="早退" value="早退"></el-option>
+            <el-option label="缺勤" value="缺勤"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="打卡位置" prop="address">
+          <el-input v-model="editForm.address" placeholder="请输入打卡位置" maxlength="200" show-word-limit></el-input>
+        </el-form-item>
+        <el-form-item label="备注" prop="remark">
+          <el-input v-model="editForm.remark" placeholder="备注信息" maxlength="200" show-word-limit type="textarea" :rows="2"></el-input>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="dialogEditVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitEditForm">确定</el-button>
       </template>
     </el-dialog>
   </div>
@@ -216,14 +275,32 @@
         checkTimeStart: '',
         checkTimeEnd: ''
       });
-      const dialogFormVisible = ref(false);
-      const formTitle = ref('');
-      const manFormType = ref('');
-      const formRef = ref(null);
+
+      // 添加对话框显示状态
+      const dialogAddVisible = ref(false);
+      // 编辑对话框显示状态
+      const dialogEditVisible = ref(false);
+      
+      // 添加表单引用
+      const addFormRef = ref(null);
+      // 编辑表单引用
+      const editFormRef = ref(null);
+      
       const empLoading = ref(false);
       const employeeOptions = ref([]);
 
-      const form = reactive({
+      // 添加表单数据对象
+      const addForm = reactive({
+        empId: null,
+        checkTime: '',
+        checkType: '上班',
+        checkStatus: '正常',
+        address: '',
+        remark: ''
+      });
+
+      // 编辑表单数据对象
+      const editForm = reactive({
         id: null,
         empId: null,
         checkTime: '',
@@ -233,7 +310,7 @@
         remark: ''
       });
 
-      // 部门树
+      // 部门树转换函数
       const convertToCascaderData = (flatData) => {
         if (!Array.isArray(flatData)) return [];
         const nodeMap = new Map();
@@ -267,7 +344,7 @@
       };
       setTreeData();
 
-      // 员工远程搜索
+      // 员工远程搜索（两个对话框共用）
       const searchEmployees = async (query) => {
         if (query) {
           empLoading.value = true;
@@ -350,47 +427,46 @@
         await httpResult('check/checks', params);
       };
 
-      const openForm = (type, row) => {
-        manFormType.value = type;
-        if (type === 'add') {
-          formTitle.value = '添加工考勤';
-          Object.assign(form, {
-            id: null,
-            empId: null,
-            checkTime: '',
-            checkType: '上班',
-            checkStatus: '正常',
-            address: '',
-            remark: ''
-          });
-          employeeOptions.value = [];
-        } else {
-          formTitle.value = '编辑考勤';
-          form.id = row.id;
-          form.empId = row.empId;
-          form.checkTime = row.checkTime || '';
-          form.checkType = row.checkType || '上班';
-          form.checkStatus = row.checkStatus || '正常';
-          form.address = row.address || '';
-          form.remark = row.remark || '';
-          // 预置当前员工选项以显示label
-          employeeOptions.value = [{ id: row.empId, name: row.employeeName || '员工' }];
-        }
-        dialogFormVisible.value = true;
-        if (formRef.value) formRef.value.clearValidate();
+      // 打开添加考勤对话框
+      const openAddForm = () => {
+        Object.assign(addForm, {
+          empId: null,
+          checkTime: '',
+          checkType: '上班',
+          checkStatus: '正常',
+          address: '',
+          remark: ''
+        });
+        employeeOptions.value = []; // 清空之前搜索的员工选项
+        dialogAddVisible.value = true;
+        if (addFormRef.value) addFormRef.value.clearValidate();
       };
 
-      const submitForm = async () => {
-        if (!form.empId) { ElMessage.warning('请选择员工'); return; }
-        if (!form.checkTime) { ElMessage.warning('请选择打卡时间'); return; }
-        const submitData = { ...form };
-        let url = manFormType.value === 'add' ? 'check/addcheck' : 'check/updatecheck';
-        let okMsg = manFormType.value === 'add' ? '添加成功' : '修改成功';
+      // 打开编辑考勤对话框（填充数据）
+      const openEditForm = (row) => {
+        editForm.id = row.id;
+        editForm.empId = row.empId;
+        editForm.checkTime = row.checkTime || '';
+        editForm.checkType = row.checkType || '上班';
+        editForm.checkStatus = row.checkStatus || '正常';
+        editForm.address = row.address || '';
+        editForm.remark = row.remark || '';
+        // 预置当前员工选项以显示label
+        employeeOptions.value = [{ id: row.empId, name: row.employeeName || '员工' }];
+        dialogEditVisible.value = true;
+        if (editFormRef.value) editFormRef.value.clearValidate();
+      };
+
+      // 提交添加表单
+      const submitAddForm = async () => {
+        if (!addForm.empId) { ElMessage.warning('请选择员工'); return; }
+        if (!addForm.checkTime) { ElMessage.warning('请选择打卡时间'); return; }
+        const submitData = { ...addForm };
         try {
-          const result = await httpResult(url, submitData);
+          const result = await httpResult('check/addcheck', submitData);
           if (result && result.code === 0) {
-            ElMessage.success(okMsg);
-            dialogFormVisible.value = false;
+            ElMessage.success('添加成功');
+            dialogAddVisible.value = false;
             fetchData();
           } else {
             ElMessage.error(result.msg || '操作失败');
@@ -400,8 +476,33 @@
         }
       };
 
-      const resetForm = () => {
-        if (formRef.value) formRef.value.clearValidate();
+      // 提交编辑表单
+      const submitEditForm = async () => {
+        if (!editForm.empId) { ElMessage.warning('请选择员工'); return; }
+        if (!editForm.checkTime) { ElMessage.warning('请选择打卡时间'); return; }
+        const submitData = { ...editForm };
+        try {
+          const result = await httpResult('check/updatecheck', submitData);
+          if (result && result.code === 0) {
+            ElMessage.success('修改成功');
+            dialogEditVisible.value = false;
+            fetchData();
+          } else {
+            ElMessage.error(result.msg || '操作失败');
+          }
+        } catch (e) {
+          ElMessage.error('请求异常');
+        }
+      };
+
+      // 关闭添加对话框时清除验证
+      const resetAddForm = () => {
+        if (addFormRef.value) addFormRef.value.clearValidate();
+      };
+
+      // 关闭编辑对话框时清除验证
+      const resetEditForm = () => {
+        if (editFormRef.value) editFormRef.value.clearValidate();
       };
 
       const handleDelete = async (row) => {
@@ -455,16 +556,23 @@
         importSuccess,
         importFail,
         exportData,
-        dialogFormVisible,
-        formTitle,
-        form,
-        formRef,
+        // 添加相关
+        dialogAddVisible,
+        addForm,
+        addFormRef,
+        openAddForm,
+        submitAddForm,
+        resetAddForm,
+        // 编辑相关
+        dialogEditVisible,
+        editForm,
+        editFormRef,
+        openEditForm,
+        submitEditForm,
+        resetEditForm,
         empLoading,
         employeeOptions,
         searchEmployees,
-        openForm,
-        submitForm,
-        resetForm,
         handleDelete,
         goToEmployee,
         statusTagType,

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网林人事管理系统后台</title>
+<link rel="stylesheet" href="element_plus/index.css" />
+<script src="element_plus/vue3.js"></script>
+<script src="element_plus/element_plus.js"></script>
+<script src="element_plus/icons_vue.js"></script>
+<script src="js/pubComponent.js" type="module"></script>
+<link rel="stylesheet" href="css/pub.css">
+<style>
+  .stat-card {
+    margin-bottom: 20px;
+  }
+  .stat-table {
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+  <div id="app">
+    <header-nav></header-nav>
+    <div class="main-container">
+      <side-menu></side-menu>
+      <div class="content">
+        <el-card shadow="never">
+          <el-page-header style="padding-bottom:20px">
+            <template #content>
+              <span class="text-large font-600 mr-3"> 数据统计 </span>
+            </template>
+          </el-page-header>
+
+          <!-- 统计时间范围筛选 -->
+          <el-form :inline="true" :model="filterForm" class="demo-form-inline">
+            <el-form-item label="统计月份">
+              <el-date-picker
+                v-model="filterForm.month"
+                type="month"
+                placeholder="选择月份"
+                value-format="YYYY-MM"
+                style="width: 150px;"
+              ></el-date-picker>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" @click="loadAllStats">查询统计</el-button>
+            </el-form-item>
+          </el-form>
+
+          <!-- 部门人数统计 -->
+          <el-card shadow="hover" class="stat-card">
+            <template #header>
+              <span style="font-weight: bold;">部门人数统计</span>
+            </template>
+            <el-table :data="deptStats" border class="stat-table" max-height="300">
+              <el-table-column prop="deptName" label="部门"></el-table-column>
+              <el-table-column prop="total" label="总人数"></el-table-column>
+              <el-table-column prop="active" label="在职人数"></el-table-column>
+              <el-table-column prop="resigned" label="离职人数"></el-table-column>
+            </el-table>
+          </el-card>
+
+          <!-- 月度考勤概览 -->
+          <el-card shadow="hover" class="stat-card">
+            <template #header>
+              <span style="font-weight: bold;">月度考勤概览</span>
+            </template>
+            <el-table :data="attendanceStats" border class="stat-table" max-height="300">
+              <el-table-column prop="deptName" label="部门"></el-table-column>
+              <el-table-column prop="normal" label="正常"></el-table-column>
+              <el-table-column prop="late" label="迟到"></el-table-column>
+              <el-table-column prop="early" label="早退"></el-table-column>
+              <el-table-column prop="absent" label="缺勤"></el-table-column>
+            </el-table>
+          </el-card>
+
+          <!-- 月度薪资统计 -->
+          <el-card shadow="hover" class="stat-card">
+            <template #header>
+              <span style="font-weight: bold;">月度薪资统计</span>
+            </template>
+            <el-table :data="salaryStats" border class="stat-table" max-height="300">
+              <el-table-column prop="deptName" label="部门"></el-table-column>
+              <el-table-column prop="totalBase" label="基本工资总额"></el-table-column>
+              <el-table-column prop="totalBonus" label="奖金总额"></el-table-column>
+              <el-table-column prop="totalDeduction" label="扣款总额"></el-table-column>
+              <el-table-column prop="totalActual" label="实发总额"></el-table-column>
+            </el-table>
+          </el-card>
+
+          <!-- 学历分布（简单饼图数据可用表格展示） -->
+          <el-card shadow="hover" class="stat-card">
+            <template #header>
+              <span style="font-weight: bold;">学历分布</span>
+            </template>
+            <el-table :data="educationStats" border class="stat-table" max-height="300">
+              <el-table-column prop="education" label="学历"></el-table-column>
+              <el-table-column prop="count" label="人数"></el-table-column>
+            </el-table>
+          </el-card>
+        </el-card>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+
+<script type="module">
+  import { HeaderNav, SideMenu } from './js/pubComponent.js';
+  import { httpResult } from './js/myPub.js';
+  const { createApp, ref } = Vue;
+  const { ElMessage } = ElementPlus;
+
+  const app = createApp({
+    setup() {
+      const filterForm = ref({
+        month: ''
+      });
+      const deptStats = ref([]);
+      const attendanceStats = ref([]);
+      const salaryStats = ref([]);
+      const educationStats = ref([]);
+
+      // 加载所有统计数据
+      const loadAllStats = async () => {
+        const month = filterForm.value.month;
+        try {
+          // 可以并行请求
+          const [deptRes, attRes, salRes, eduRes] = await Promise.all([
+            httpResult('stat/deptcount', month ? { month } : {}),
+            httpResult('stat/attendance', month ? { month } : {}),
+            httpResult('stat/salary', month ? { month } : {}),
+            httpResult('stat/education', {})
+          ]);
+          deptStats.value = deptRes?.data || [];
+          attendanceStats.value = attRes?.data || [];
+          salaryStats.value = salRes?.data || [];
+          educationStats.value = eduRes?.data || [];
+        } catch (e) {
+          ElMessage.error('统计数据加载失败');
+        }
+      };
+
+      // 初始化加载
+      loadAllStats();
+
+      return {
+        filterForm,
+        deptStats,
+        attendanceStats,
+        salaryStats,
+        educationStats,
+        loadAllStats
+      };
+    }
+  });
+
+  Object.keys(ElementPlusIconsVue).forEach(key => {
+    app.component(key, ElementPlusIconsVue[key]);
+  });
+  app.component('header-nav', HeaderNav);
+  app.component('side-menu', SideMenu);
+  app.use(ElementPlus);
+  app.mount('#app');
+</script>

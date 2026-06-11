@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网林人事管理系统后台</title>
+<link rel="stylesheet" href="element_plus/index.css" />
+<script src="element_plus/vue3.js"></script>
+<script src="element_plus/element_plus.js"></script>
+<script src="element_plus/icons_vue.js"></script>
+<script src="js/pubComponent.js" type="module"></script>
+<link rel="stylesheet" href="css/pub.css">
+</head>
+<body>
+  <div id="app">
+    <header-nav></header-nav>
+    <div class="main-container">
+      <side-menu></side-menu>
+      <div class="content">
+        <el-card shadow="never">
+          <el-page-header style="padding-bottom:20px">
+            <template #content>
+              <span class="text-large font-600 mr-3"> 薪资管理 </span>
+            </template>
+          </el-page-header>
+
+          <!-- 搜索表单 -->
+          <el-form :inline="true" :model="searchForm" class="demo-form-inline">
+            <el-form-item label="员工姓名">
+              <el-input v-model="searchForm.employeeName" placeholder="请输入姓名" clearable style="width: 140px;"></el-input>
+            </el-form-item>
+            <el-form-item label="部门">
+              <el-tree-select
+                v-model="searchForm.deptId"
+                :data="treeData"
+                :props="{ value: 'value', label: 'label', children: 'children'}"
+                placeholder="请选择部门"
+                clearable
+                filterable
+                style="width: 220px;"
+                default-expand-all
+              />
+            </el-form-item>
+            <el-form-item label="薪资月份">
+              <el-date-picker
+                v-model="searchForm.salaryMonth"
+                type="month"
+                placeholder="选择月份"
+                value-format="YYYY-MM"
+                style="width: 150px;"
+              ></el-date-picker>
+            </el-form-item>
+            <el-form-item label="发放状态">
+              <el-select v-model="searchForm.status" placeholder="请选择" clearable style="width: 120px;">
+                <el-option label="已发放" value="已发放"></el-option>
+                <el-option label="未发放" value="未发放"></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" @click="onSearch">查询</el-button>
+              <el-button @click="resetSearch">重置</el-button>
+              <el-button @click="openForm('add')" style="margin-left: 10px;">添加工资单</el-button>
+            </el-form-item>
+          </el-form>
+
+          <!-- 数据表格 -->
+          <el-table :data="tableData" border style="width: 100%" max-height="500">
+            <el-table-column prop="id" label="ID" width="80" align="right"></el-table-column>
+            <el-table-column label="员工姓名" width="100">
+              <template #default="scope">
+                {{ scope.row.employeeName || scope.row.empId }}
+              </template>
+            </el-table-column>
+            <el-table-column prop="deptName" label="部门" width="150"></el-table-column>
+            <el-table-column prop="baseSalary" label="基本工资" width="120" align="right"></el-table-column>
+            <el-table-column prop="bonus" label="奖金" width="100" align="right"></el-table-column>
+            <el-table-column prop="deduction" label="扣款" width="100" align="right"></el-table-column>
+            <el-table-column prop="actualSalary" label="实发工资" width="120" align="right">
+              <template #default="scope">
+                <span style="font-weight: bold; color: #409EFF;">{{ scope.row.actualSalary }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="salaryMonth" label="薪资月份" width="110" align="center"></el-table-column>
+            <el-table-column prop="payDate" label="发放日期" width="110" align="center"></el-table-column>
+            <el-table-column prop="status" label="状态" width="100" align="center">
+              <template #default="scope">
+                <el-tag :type="scope.row.status === '已发放' ? 'success' : 'warning'">{{ scope.row.status }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column fixed="right" label="操作" width="150">
+              <template #default="scope">
+                <el-button link type="primary" @click="openForm('edit', scope.row)">编辑</el-button>
+                <el-button link type="danger" @click="handleDelete(scope.row)">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+
+          <!-- 分页 -->
+          <el-pagination
+            v-model:page-size="pagination.pageSize"
+            v-model:current-page="pagination.currentPage"
+            :page-sizes="[10, 20, 50, 100]"
+            layout="total, sizes, prev, pager, next, jumper"
+            :total="pagination.total"
+            style="margin-top: 20px; text-align: right;"
+          >
+          </el-pagination>
+        </el-card>
+      </div>
+    </div>
+
+    <!-- 添加/编辑薪资对话框 -->
+    <el-dialog v-model="dialogFormVisible" :title="formTitle" width="550px" @close="resetForm">
+      <el-form :model="form" ref="formRef" label-width="110px">
+        <el-form-item label="员工" prop="empId" required>
+          <el-select
+            v-model="form.empId"
+            placeholder="请选择员工"
+            filterable
+            remote
+            :remote-method="searchEmployees"
+            :loading="empLoading"
+            style="width: 100%;"
+          >
+            <el-option
+              v-for="emp in employeeOptions"
+              :key="emp.id"
+              :label="emp.name + ' (' + emp.id + ')'"
+              :value="emp.id"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="薪资月份" prop="salaryMonth" required>
+          <el-date-picker
+            v-model="form.salaryMonth"
+            type="month"
+            placeholder="选择月份"
+            value-format="YYYY-MM"
+            style="width: 100%;"
+          ></el-date-picker>
+        </el-form-item>
+        <el-form-item label="基本工资" prop="baseSalary" required>
+          <el-input-number v-model="form.baseSalary" :min="0" :precision="2" style="width: 100%;"></el-input-number>
+        </el-form-item>
+        <el-form-item label="奖金" prop="bonus">
+          <el-input-number v-model="form.bonus" :min="0" :precision="2" style="width: 100%;"></el-input-number>
+        </el-form-item>
+        <el-form-item label="扣款" prop="deduction">
+          <el-input-number v-model="form.deduction" :min="0" :precision="2" style="width: 100%;"></el-input-number>
+        </el-form-item>
+        <el-form-item label="实发工资" prop="actualSalary">
+          <el-input v-model="actualSalaryComputed" disabled style="width: 100%;"></el-input>
+        </el-form-item>
+        <el-form-item label="发放日期" prop="payDate">
+          <el-date-picker
+            v-model="form.payDate"
+            type="date"
+            placeholder="选择日期"
+            value-format="YYYY-MM-DD"
+            style="width: 100%;"
+          ></el-date-picker>
+        </el-form-item>
+        <el-form-item label="状态" prop="status" required>
+          <el-select v-model="form.status" placeholder="请选择">
+            <el-option label="已发放" value="已发放"></el-option>
+            <el-option label="未发放" value="未发放"></el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="dialogFormVisible = false">取消</el-button>
+        <el-button type="primary" @click="submitForm">确定</el-button>
+      </template>
+    </el-dialog>
+  </div>
+</body>
+</html>
+
+<script type="module">
+  import { HeaderNav, SideMenu } from './js/pubComponent.js';
+  import { httpResult } from './js/myPub.js';
+  const { createApp, ref, watch, reactive, computed } = Vue;
+  const { ElMessage, ElMessageBox } = ElementPlus;
+
+  const app = createApp({
+    setup() {
+      const tableData = ref([]);
+      const treeData = ref([]);
+      const searchForm = ref({
+        employeeName: '',
+        deptId: '',
+        salaryMonth: '',
+        status: ''
+      });
+      const dialogFormVisible = ref(false);
+      const formTitle = ref('');
+      const manFormType = ref('');
+      const formRef = ref(null);
+      const empLoading = ref(false);
+      const employeeOptions = ref([]);
+
+      const form = reactive({
+        id: null,
+        empId: null,
+        salaryMonth: '',
+        baseSalary: 0,
+        bonus: 0,
+        deduction: 0,
+        actualSalary: 0,
+        payDate: '',
+        status: '未发放'
+      });
+
+      // 自动计算实发工资
+      const actualSalaryComputed = computed(() => {
+        const base = Number(form.baseSalary) || 0;
+        const bonus = Number(form.bonus) || 0;
+        const deduction = Number(form.deduction) || 0;
+        const total = base + bonus - deduction;
+        form.actualSalary = Math.max(0, total);
+        return form.actualSalary.toFixed(2);
+      });
+
+      // 部门树
+      const convertToCascaderData = (flatData) => {
+        if (!Array.isArray(flatData)) return [];
+        const nodeMap = new Map();
+        const tree = [];
+        flatData.forEach(item => {
+          nodeMap.set(item.id, { value: item.id, label: item.name, children: [] });
+        });
+        flatData.forEach(item => {
+          const node = nodeMap.get(Number(item.id));
+          if (item.pid == 0 || item.pid == null) tree.push(node);
+          else {
+            const parent = nodeMap.get(item.pid);
+            if (parent) parent.children.push(node);
+            else tree.push(node);
+          }
+        });
+        const cleanEmpty = (list) => {
+          list.forEach(n => {
+            if (n.children && n.children.length === 0) delete n.children;
+            else if (n.children) cleanEmpty(n.children);
+          });
+        };
+        cleanEmpty(tree);
+        return tree;
+      };
+      const setTreeData = async () => {
+        const result = await httpResult('dept/depttree', {});
+        if (result && result.data) {
+          treeData.value = convertToCascaderData(result.data);
+        }
+      };
+      setTreeData();
+
+      // 员工远程搜索
+      const searchEmployees = async (query) => {
+        if (query) {
+          empLoading.value = true;
+          try {
+            const result = await httpResult('emp/emps', { name: query, pageSize: 20 });
+            if (result && result.data) {
+              employeeOptions.value = result.data.map(emp => ({ id: emp.id, name: emp.name }));
+            }
+          } finally {
+            empLoading.value = false;
+          }
+        } else {
+          employeeOptions.value = [];
+        }
+      };
+
+      const pagination = ref({
+        currentPage: 1,
+        pageSize: 10,
+        total: 0
+      });
+
+      const buildSearchParams = () => {
+        const s = searchForm.value;
+        return {
+          page: pagination.value.currentPage,
+          pageSize: pagination.value.pageSize,
+          ...(s.employeeName && { employeeName: s.employeeName }),
+          ...(s.deptId && { deptId: s.deptId }),
+          ...(s.salaryMonth && { salaryMonth: s.salaryMonth }),
+          ...(s.status && { status: s.status })
+        };
+      };
+
+      const fetchData = async () => {
+        const params = buildSearchParams();
+        try {
+          const result = await httpResult('salary/salarys', params);
+          if (result && result.data && Array.isArray(result.data)) {
+            tableData.value = result.data;
+            pagination.value.total = result.pagination?.total || 0;
+          } else {
+            tableData.value = [];
+            pagination.value.total = 0;
+          }
+        } catch (e) {
+          ElMessage.error('薪资数据加载失败');
+        }
+      };
+      fetchData();
+
+      const onSearch = () => {
+        pagination.value.currentPage = 1;
+        fetchData();
+      };
+
+      const resetSearch = () => {
+        searchForm.value = {
+          employeeName: '',
+          deptId: '',
+          salaryMonth: '',
+          status: ''
+        };
+        onSearch();
+      };
+
+      const openForm = (type, row) => {
+        manFormType.value = type;
+        if (type === 'add') {
+          formTitle.value = '添加工资单';
+          Object.assign(form, {
+            id: null,
+            empId: null,
+            salaryMonth: '',
+            baseSalary: 0,
+            bonus: 0,
+            deduction: 0,
+            actualSalary: 0,
+            payDate: '',
+            status: '未发放'
+          });
+          employeeOptions.value = [];
+        } else {
+          formTitle.value = '编辑工资单';
+          form.id = row.id;
+          form.empId = row.empId;
+          form.salaryMonth = row.salaryMonth;
+          form.baseSalary = row.baseSalary || 0;
+          form.bonus = row.bonus || 0;
+          form.deduction = row.deduction || 0;
+          form.actualSalary = row.actualSalary || 0;
+          form.payDate = row.payDate || '';
+          form.status = row.status || '未发放';
+          // 预置员工选项
+          employeeOptions.value = [{ id: row.empId, name: row.employeeName || '员工' }];
+        }
+        dialogFormVisible.value = true;
+        if (formRef.value) formRef.value.clearValidate();
+      };
+
+      const submitForm = async () => {
+        if (!form.empId) { ElMessage.warning('请选择员工'); return; }
+        if (!form.salaryMonth) { ElMessage.warning('请选择薪资月份'); return; }
+        const submitData = { ...form, actualSalary: form.actualSalary };
+        let url = manFormType.value === 'add' ? 'salary/addsalary' : 'salary/updatesalary';
+        let okMsg = manFormType.value === 'add' ? '添加成功' : '修改成功';
+        try {
+          const result = await httpResult(url, submitData);
+          if (result && result.code === 0) {
+            ElMessage.success(okMsg);
+            dialogFormVisible.value = false;
+            fetchData();
+          } else {
+            ElMessage.error(result.msg || '操作失败');
+          }
+        } catch (e) {
+          ElMessage.error('请求异常');
+        }
+      };
+
+      const handleDelete = async (row) => {
+        try {
+          await ElMessageBox.confirm('确定删除该工资单吗？', '提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+          });
+          const result = await httpResult('salary/delsalary', { id: row.id });
+          if (result && result.code === 0) {
+            ElMessage.success('删除成功');
+            fetchData();
+          } else {
+            ElMessage.error(result.msg || '删除失败');
+          }
+        } catch (error) {}
+      };
+
+      const resetForm = () => {
+        if (formRef.value) formRef.value.clearValidate();
+      };
+
+      watch(() => pagination.value.currentPage, () => fetchData());
+      watch(() => pagination.value.pageSize, () => {
+        pagination.value.currentPage = 1;
+        fetchData();
+      });
+
+      return {
+        tableData,
+        treeData,
+        searchForm,
+        pagination,
+        onSearch,
+        resetSearch,
+        dialogFormVisible,
+        formTitle,
+        form,
+        formRef,
+        empLoading,
+        employeeOptions,
+        searchEmployees,
+        actualSalaryComputed,
+        openForm,
+        submitForm,
+        handleDelete,
+        resetForm
+      };
+    }
+  });
+
+  Object.keys(ElementPlusIconsVue).forEach(key => {
+    app.component(key, ElementPlusIconsVue[key]);
+  });
+  app.component('header-nav', HeaderNav);
+  app.component('side-menu', SideMenu);
+  app.use(ElementPlus);
+  app.mount('#app');
+</script>

@@ -39,13 +39,6 @@ export const SideMenu = defineComponent({
         icon: 'setting',
         path: 'system_set.html' 
       },
-      { 
-        id: 102, 
-        pid: 1, 
-        title: '组织架构类型', 
-        icon: 'menu',
-        path: 'depttype.html'
-      },
       
       // 一级菜单项
       { 
@@ -54,6 +47,13 @@ export const SideMenu = defineComponent({
         title: '组织架构', 
         icon: 'office-building',
         path: 'depts.html'
+      },
+      { 
+        id: 201, 
+        pid: 2, 
+        title: '组织架构类型', 
+        icon: 'menu',
+        path: 'depttype.html'
       },
       { 
         id: 3, 
@@ -73,7 +73,7 @@ export const SideMenu = defineComponent({
         id: 5, 
         pid: null, 
         title: '考勤管理', 
-        icon: 'date',
+        icon: 'Calendar',
         path: 'attendance.html' 
       },
       { 
@@ -86,8 +86,8 @@ export const SideMenu = defineComponent({
       { 
         id: 7, 
         pid: null, 
-        title: '招聘管理', 
-        icon: 'user-plus',
+        title: '应聘列表', 
+        icon: 'UserFilled',
         path: 'recruitment.html' 
       },
       { 
