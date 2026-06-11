@@ -1,5 +1,3 @@
-import { httpResult } from './myPub.js';
-
 const { createApp, ref, reactive, onMounted } = Vue;
 
 const app = createApp({
@@ -39,8 +37,27 @@ const app = createApp({
             formData.education = selectedOptions[0].text;
         };
 
-        // --- 部门级联选择器（从接口获取） ---
-        const departmentOptions = ref([]);
+        // --- 部门级联选择器 ---
+        const departmentOptions = [
+            { text: '总经办', value: 'ZJB' },
+            { 
+                text: '技术中心', 
+                value: 'JSZX', 
+                children: [
+                    { text: '研发一部', value: 'YFYB' },
+                    { text: '研发二部', value: 'YFEB' },
+                    { text: '测试部', value: 'CSB' }
+                ] 
+            },
+            { 
+                text: '运营中心', 
+                value: 'YYZX', 
+                children: [
+                    { text: '市场部', value: 'SCB' },
+                    { text: '商务部', value: 'SWB' }
+                ] 
+            }
+        ];
         const showDepartmentCascader = ref(false);
         const fieldDepartmentValue = ref('');
         const cascaderDepartmentValue = ref('');
@@ -103,19 +120,12 @@ const app = createApp({
             vant.showToast({ message: '测试数据填充完毕', position: 'top' });
         };
 
-        // --- 页面初始化 ---
-        onMounted(async () => {
-            // 从接口获取部门树数据（需要 PC 端先登录，token 存于 localStorage）
-            const res = await httpResult('dept/depts', {});
-            if (res && res.data) {
-                departmentOptions.value = res.data;
-            }
-
-            // 根据来源决定是否恢复数据
+        // --- 页面初始化：根据来源决定是否恢复数据 ---
+        onMounted(() => {
             const urlParams = new URLSearchParams(window.location.search);
             const from = urlParams.get('from');
 
-            if (from) {
+            if (from === 'details') {
                 // 从详细信息页返回，恢复 sessionStorage 中的数据
                 const savedbasicsData = sessionStorage.getItem('basicsData');
                 if (savedbasicsData) {

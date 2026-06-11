@@ -180,6 +180,12 @@
                                 提交保存
                             </van-button>
                         </div>
+
+                        <div v-if="activeIndex > -1" style="margin: 8px 0 16px 0;">
+                            <van-button round block type="danger" plain @click="onDelete">
+                                删除此条记录
+                            </van-button>
+                        </div>
                     </van-form>
                 </div>
             </div>
@@ -303,9 +309,39 @@
                     });
                 };
 
+                const onDelete = () => {
+                    vant.showDialog({
+                        title: '确认删除',
+                        showCancelButton: true,
+                        message: '确定要删除这位家庭成员信息吗？',
+                        confirmButtonText: '删除',
+                        confirmButtonColor: '#ee0a24',
+                    }).then(() => {
+                        familyList.value.splice(activeIndex.value, 1);
+                        saveFamilyList();
+                        vant.showToast({
+                            type: 'success',
+                            message: '已删除',
+                            onClose: () => { showPage.value = 'base_page'; }
+                        });
+                    }).catch(() => {});
+                };
+
                 return {
-                    showPage, openTitle, showRelationPicker, pickerRelationValue, familyList, formModel, relationOptions,
-                    handleBack, goToOpenPage, openRelationPicker, onRelationConfirm, onSubmit
+                    showPage, 
+                    openTitle, 
+                    showRelationPicker, 
+                    pickerRelationValue, 
+                    familyList, 
+                    formModel, 
+                    relationOptions, 
+                    activeIndex,
+                    handleBack, 
+                    goToOpenPage, 
+                    openRelationPicker, 
+                    onRelationConfirm, 
+                    onSubmit, 
+                    onDelete
                 }
             }
         }).use(vant).mount('#app')

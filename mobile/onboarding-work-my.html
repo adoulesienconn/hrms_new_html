@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="vant/index.css">
     <link rel="stylesheet" href="css/onboarding.css">
     <style>
-        /* 保持全局背景与其他页面一致 */
         html, body {
             margin: 0;
             padding: 0;
@@ -23,8 +22,6 @@
             min-height: 100vh;
             box-sizing: border-box;
         }
-
-        /* 经历列表卡片项样式优化 */
         .cell-box {
             margin-bottom: 14px;
             background: #fff;
@@ -37,8 +34,6 @@
         .cell-box:active {
             background-color: #f2f3f5;
         }
-
-        /* 描述文本样式：与 Vant Cell 整体色调及考勤字号对齐 */
         .work-desc {
             box-sizing: border-box;
             width: 100%;
@@ -50,8 +45,6 @@
             word-break: break-all;
             text-align: justify;
         }
-
-        /* 自定义分组头部：对齐考勤概览的排版风格 */
         .group-header {
             display: flex;
             justify-content: space-between;
@@ -69,8 +62,6 @@
             cursor: pointer;
             display: inline-flex;
         }
-
-        /* 表单页面内边距微调 */
         .form-container {
             padding-top: 8px;
         }
@@ -109,45 +100,21 @@
 
                 <div v-if="showPage === 'base_page'">
                     <div class="group-header">
-                        <span class="header-title">目前的工作经历为 3 条</span>
+                        <span class="header-title">目前有 {{ workList.length }} 条工作经历</span>
                         <van-icon name="add-o" class="header-add-btn" @click="goToOpenPage('添加工作经历')"></van-icon>
                     </div>
 
                     <div class="colleagues-content">
-                        <div class="cell-box" @click="goToOpenPage('编辑工作经历')">
+                        <div v-for="(item, index) in workList" :key="index" class="cell-box" @click="goToOpenPage('编辑工作经历', index)">
                             <van-cell
-                                title="广州xxx文化创意有限公司"
-                                value="2024.11 - 2025.12"
-                                label="前端工程师"
+                                :title="item.company"
+                                :value="item.period"
+                                :label="item.position"
                                 :border="false"
                                 is-link
                                 center>
                             </van-cell>
-                            <div class="work-desc">工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述</div>
-                        </div>
-
-                        <div class="cell-box" @click="goToOpenPage('编辑工作经历')">
-                            <van-cell
-                                title="广州xxx网络科技有限公司"
-                                value="2024.11 - 2025.12"
-                                label="前端工程师"
-                                :border="false"
-                                is-link
-                                center>
-                            </van-cell>
-                            <div class="work-desc">工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述。</div>
-                        </div>
-
-                        <div class="cell-box" @click="goToOpenPage('编辑工作经历')">
-                            <van-cell
-                                title="广州xxx信息技术有限公司"
-                                value="2024.11 - 2025.12"
-                                label="前端工程师"
-                                :border="false"
-                                is-link
-                                center>
-                            </van-cell>
-                            <div class="work-desc">工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述。</div>
+                            <div v-if="item.content" class="work-desc">{{ item.content }}</div>
                         </div>
                     </div>
                 </div>
@@ -157,9 +124,10 @@
                         <span class="form-title">{{ openTitle }}</span>
                     </div>
 
-                    <van-form @submit="onSubmit">
+                    <van-form @submit="onSubmit" :validate-first="true" scroll-to-error>
                         <van-cell-group inset style="margin: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
                             <van-field 
+                                v-model="workForm.company"
                                 label="公司名称" 
                                 placeholder="请输入前公司全称" 
                                 :rules="[{ required: true, message: '请输入前公司全称' }]" 
@@ -168,6 +136,7 @@
                             </van-field>
                             
                             <van-field 
+                                v-model="workForm.period"
                                 label="在职时间" 
                                 placeholder="例如：2023.01 - 2026.02" 
                                 :rules="[{ required: true, message: '请输入在职时间区间' }]" 
@@ -176,14 +145,42 @@
                             </van-field>
                             
                             <van-field 
+                                v-model="workForm.position"
                                 label="担任职位" 
                                 placeholder="请输入在职职位" 
                                 :rules="[{ required: true, message: '请输入在职职位' }]" 
                                 required 
                                 clearable>
                             </van-field>
-                            
+
                             <van-field 
+                                v-model="workForm.salary"
+                                type="number"
+                                label="薪资(元)" 
+                                placeholder="请输入薪资" 
+                                :rules="[{ required: true, message: '请输入薪资' }]" 
+                                required 
+                                clearable>
+                            </van-field>
+
+                            <van-field 
+                                v-model="workForm.witness"
+                                label="证明人" 
+                                placeholder="请输入证明人姓名" 
+                                clearable
+                                maxlength="32">
+                            </van-field>
+
+                            <van-field 
+                                v-model="workForm.witnessContact"
+                                label="证明人电话" 
+                                placeholder="请输入证明人电话" 
+                                clearable
+                                maxlength="20">
+                            </van-field>
+
+                            <van-field 
+                                v-model="workForm.content"
                                 label="工作内容" 
                                 type="textarea" 
                                 rows="4" 
@@ -200,6 +197,13 @@
                                 提交保存
                             </van-button>
                         </div>
+
+                        <!-- 编辑模式下显示删除按钮 -->
+                        <div v-if="activeIndex > -1" style="margin: 8px 0 16px 0;">
+                            <van-button round block type="danger" plain @click="onDelete">
+                                删除此条记录
+                            </van-button>
+                        </div>
                     </van-form>
                 </div>
             </div>
@@ -207,17 +211,100 @@
     </div>
 
     <script type="module">
-        const { createApp, ref } = Vue;
+        const { createApp, ref, reactive } = Vue;
 
         createApp({
             setup() {
                 const showPage = ref('base_page');
                 const openTitle = ref('');
+                const activeIndex = ref(-1);
+                const STORAGE_KEY = 'hrms_my_work';
 
-                // 统一的后退键劫持处理
+                const defaultWorkList = [
+                    {
+                        company: '广州xxx文化创意有限公司',
+                        period: '2024.11 - 2025.12',
+                        position: '前端工程师',
+                        salary: '15000',
+                        witness: '',
+                        witnessContact: '',
+                        content: '负责公司官网及内部管理系统前端开发，使用 Vue3 + Vant 完成移动端适配，推动核心页面性能提升30%。'
+                    },
+                    {
+                        company: '广州xxx网络科技有限公司',
+                        period: '2022.06 - 2024.10',
+                        position: '前端工程师',
+                        salary: '12000',
+                        witness: '',
+                        witnessContact: '',
+                        content: '参与电商平台前端迭代开发，负责活动页面搭建与组件封装，协同后端完成多个业务模块上线。'
+                    },
+                    {
+                        company: '广州xxx信息技术有限公司',
+                        period: '2020.07 - 2022.05',
+                        position: '初级前端工程师',
+                        salary: '8000',
+                        witness: '',
+                        witnessContact: '',
+                        content: '参与企业内部 OA 系统的前端开发与维护，熟悉基础业务流程，完成多个功能模块的独立交付。'
+                    }
+                ];
+
+                const normalizeWork = (item = {}) => ({
+                    company: item.company || '',
+                    period: item.period || '',
+                    position: item.position || '',
+                    salary: item.salary || '',
+                    witness: item.witness || '',
+                    witnessContact: item.witnessContact || '',
+                    content: item.content || ''
+                });
+
+                const loadWorkList = () => {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        try {
+                            const data = JSON.parse(saved);
+                            if (Array.isArray(data) && data.length > 0) {
+                                return data.map(normalizeWork);
+                            }
+                        } catch (e) {}
+                    }
+                    return defaultWorkList.map(normalizeWork);
+                };
+
+                const workList = ref(loadWorkList());
+
+                const workForm = reactive({
+                    company: '',
+                    period: '',
+                    position: '',
+                    salary: '',
+                    witness: '',
+                    witnessContact: '',
+                    content: ''
+                });
+
+                const saveWorkList = () => {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(workList.value));
+                };
+
+                const resetForm = () => {
+                    Object.assign(workForm, {
+                        company: '',
+                        period: '',
+                        position: '',
+                        salary: '',
+                        witness: '',
+                        witnessContact: '',
+                        content: ''
+                    });
+                };
+
                 const handleBack = () => {
                     if (showPage.value === 'open_page') {
                         showPage.value = 'base_page';
+                        resetForm();
                     } else {
                         if (window.history.length > 1) {
                             window.history.back();
@@ -227,32 +314,68 @@
                     }
                 };
 
-                const goToOpenPage = (title) => {
+                const goToOpenPage = (title, index = -1) => {
                     openTitle.value = title;
+                    activeIndex.value = index;
+                    if (index > -1) {
+                        Object.assign(workForm, workList.value[index]);
+                    } else {
+                        resetForm();
+                    }
                     showPage.value = 'open_page';
                 };
 
-                // 表单提交
-                const onSubmit = (values) => {
+                const onSubmit = () => {
+                    if (activeIndex.value > -1) {
+                        workList.value[activeIndex.value] = { ...workForm };
+                    } else {
+                        workList.value.push({ ...workForm });
+                    }
+                    saveWorkList();
                     vant.showToast({
                         type: 'success',
                         message: '保存成功',
                         onClose: () => {
                             showPage.value = 'base_page';
+                            resetForm();
                         }
                     });
+                };
+
+                const onDelete = () => {
+                    vant.showDialog({
+                        title: '确认删除',
+                        showCancelButton: true,
+                        message: '确定要删除这条工作经历吗？',
+                        confirmButtonText: '删除',
+                        confirmButtonColor: '#ee0a24',
+                    }).then(() => {
+                        workList.value.splice(activeIndex.value, 1);
+                        saveWorkList();
+                        vant.showToast({
+                            type: 'success',
+                            message: '已删除',
+                            onClose: () => {
+                                showPage.value = 'base_page';
+                                resetForm();
+                            }
+                        });
+                    }).catch(() => {});
                 };
 
                 return {
                     showPage,
                     openTitle,
+                    activeIndex,
+                    workList,
+                    workForm,
                     handleBack,
                     goToOpenPage,
-                    onSubmit
-                }
+                    onSubmit,
+                    onDelete
+                };
             }
-        }).use(vant).mount('#app')
+        }).use(vant).mount('#app');
     </script>
 </body>
-
 </html>

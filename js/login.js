@@ -1,5 +1,5 @@
 import { HeaderNav, SideMenu } from './pubComponent.js';
-import { httpResult } from './myPub.js';
+import { httpResult, setSessionStorage } from './myPub.js';
 
 const { createApp, ref, reactive } = Vue;
 const { ElMessage, ElMessageBox } = ElementPlus;
@@ -49,6 +49,7 @@ const app = createApp({
 						// 保存登录状态
 						if (result.token) {
 							sessionStorage.setItem('token', result.token);
+							setSessionStorage('userInfo', result.userInfo);
 							if (form.remember) {
 								localStorage.setItem('rememberUsername', form.username);
 								localStorage.setItem('rememberPassword', form.password);

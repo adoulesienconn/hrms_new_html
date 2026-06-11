@@ -63,6 +63,32 @@
                                 required 
                                 clearable>
                             </van-field>
+
+                            <van-field 
+                                v-model="work.salary"
+                                type="number"
+                                label="薪资" 
+                                placeholder="请输入薪资" 
+                                :rules="[{ required: true, message: '请输入薪资' }]" 
+                                required 
+                                clearable>
+                            </van-field>
+                            
+                            <van-field 
+                                v-model="work.witness"
+                                label="证明人" 
+                                placeholder="请输入证明人姓名" 
+                                clearable
+                                maxlength="32">
+                            </van-field>
+
+                            <van-field 
+                                v-model="work.witnessContact"
+                                label="证明人电话" 
+                                placeholder="请输入证明人电话" 
+                                clearable
+                                maxlength="20">
+                            </van-field>
                             
                             <van-field 
                                 v-model="work.content" 
@@ -92,7 +118,7 @@
                         </div>
 
                         <div class="btn-group" style="margin: 0 16px; display: flex; gap: 12px;">
-                            <van-button plain type="primary" round block native-type="button" @click="goPrev"">上一步</van-button>
+                            <van-button plain type="primary" round block native-type="button" onclick="location.href='onboarding.html?from=details'">上一步</van-button>
                             <van-button type="primary" round block native-type="submit">下一步</van-button>
                         </div>
                     </div>

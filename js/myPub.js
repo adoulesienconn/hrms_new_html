@@ -1,5 +1,7 @@
 import { apiBaseUrl } from './webConfig.js';
 
+const { showFailToast } = vant;
+
 export const httpResult = async (path, body) => {
   const formData = new FormData()
   for (const key in body) {
@@ -17,7 +19,7 @@ export const httpResult = async (path, body) => {
     //body: JSON.stringify(body)
   });
   if (!response.ok) {
-    ElementPlus.ElMessage({
+    showFailToast({
       message: '网络响应不正常.',
       type: 'error',
       plain: true,
@@ -26,15 +28,37 @@ export const httpResult = async (path, body) => {
   }
   const result = await response.json()
   if (result.code != '0') {
-    ElementPlus.ElMessage({
+    showFailToast({
       message: result.message,
       type: 'error',
       plain: true,
     })
     if (result.code == 110) {
-      location.assign('login.html')
+      location.assign('login_views.html')
     }
     return false
   }
   return result
+}
+
+export const setSessionStorage = (key, value) => {
+  try {
+    const jsonStr = JSON.stringify(value)
+    sessionStorage.setItem(key, jsonStr)
+    return true
+  } catch (e) {
+    console.error('sessionStorage存储失败:', e)
+    return false
+  }
+}
+
+export const getSessionStorage = (key) => {
+  try {
+    const jsonStr = sessionStorage.getItem(key)
+    if (jsonStr === null) return null
+    return JSON.parse(jsonStr)
+  } catch (e) {
+    console.error('sessionStorage读取失败:', e)
+    return null
+  }
 }

@@ -1,4 +1,4 @@
-import { httpResult } from './myPub.js'; //获取 httpResult
+import { httpResult,setSessionStorage } from './myPub.js'; //获取 httpResult
 
 const { createApp, ref, reactive } = Vue
 
@@ -11,7 +11,7 @@ const app = createApp({
     const { showSuccessToast, showFailToast } = vant;
 
     // ------ 表单验证规则 ------
-		const rules = {
+    const rules = {
       phone: [
         { required: true, message: '请输入手机号' },
         { 
@@ -32,11 +32,11 @@ const app = createApp({
     const loading = ref(false);
 
     // 表单数据
-		const onform = reactive({
-			phone: localStorage.getItem('rememberUsername') || '',
-			password: localStorage.getItem('rememberPassword') || '',
-			remember: !!localStorage.getItem('rememberUsername') 
-		});
+    const onform = reactive({
+      phone: localStorage.getItem('rememberUsername') || '',
+      password: localStorage.getItem('rememberPassword') || '',
+      remember: !!localStorage.getItem('rememberUsername') 
+    });
 
     const onSubmit = () => {
       formRef.value.validate()
@@ -50,6 +50,7 @@ const app = createApp({
 
             if (result && result.token) {
               sessionStorage.setItem('token', result.token);
+              setSessionStorage('userInfo', result.userInfo);
               if (onform.remember) {
                 localStorage.setItem('rememberUsername', onform.phone);
                 localStorage.setItem('rememberPassword', onform.password);

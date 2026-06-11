@@ -5,13 +5,13 @@ const app = createApp({
 
         const formData = reactive({
             work: [
-                { company: '', period: '', position: '', content: '' }
+                { company: '', period: '', position: '', content: '', salary: '', witness: '', witnessContact: '' }
             ]
         });
 
         // --- 工作经历管理 ---
         const addWork = () => {
-            formData.work.push({ company: '', period: '', position: '', content: '' });
+            formData.work.push({ company: '', period: '', position: '', content: '', salary: '', witness: '', witnessContact: '' });
         };
 
         const removeWork = (index) => {
@@ -54,12 +54,6 @@ const app = createApp({
             isLoaded.value = true; // 加载完成后才允许 watch 触发保存
         };
 
-        // 上一步：返回基础信息页，带 from 参数避免表单被清空
-        const goPrev = () => {
-            saveWorkData();
-            window.location.href = 'onboarding.html?from=work';
-        };
-
         const handleNext = () => {
             saveWorkData();
             window.location.href = 'onboarding-edu.html';
@@ -72,7 +66,10 @@ const app = createApp({
                     company: '网林互联科技有限公司',
                     period: '2023.01 - 2026.02',
                     position: '高级开发经理',
-                    content: '主导研发了企业级薪资绩效系统，调优前端渲染架构。'
+                    content: '主导研发了企业级薪资绩效系统，调优前端渲染架构。',
+                    salary: '20000',
+                    witness: '张三',
+                    witnessContact: '13800138000'
                 },
             ];
             saveWorkData();
@@ -102,7 +99,6 @@ const app = createApp({
             formData,
             addWork,
             removeWork,
-            goPrev,
             handleNext,
             fillTestData
         };
