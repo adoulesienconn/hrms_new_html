@@ -1,3 +1,5 @@
+import { httpResult } from './myPub.js';
+
 const { createApp, ref, reactive, onMounted } = Vue;
 
 const app = createApp({
@@ -37,27 +39,8 @@ const app = createApp({
             formData.education = selectedOptions[0].text;
         };
 
-        // --- 部门级联选择器 ---
-        const departmentOptions = [
-            { text: '总经办', value: 'ZJB' },
-            { 
-                text: '技术中心', 
-                value: 'JSZX', 
-                children: [
-                    { text: '研发一部', value: 'YFYB' },
-                    { text: '研发二部', value: 'YFEB' },
-                    { text: '测试部', value: 'CSB' }
-                ] 
-            },
-            { 
-                text: '运营中心', 
-                value: 'YYZX', 
-                children: [
-                    { text: '市场部', value: 'SCB' },
-                    { text: '商务部', value: 'SWB' }
-                ] 
-            }
-        ];
+        // --- 部门级联选择器（从接口获取） ---
+        const departmentOptions = ref([]);
         const showDepartmentCascader = ref(false);
         const fieldDepartmentValue = ref('');
         const cascaderDepartmentValue = ref('');
@@ -120,61 +103,48 @@ const app = createApp({
             vant.showToast({ message: '测试数据填充完毕', position: 'top' });
         };
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const scene = ref(urlParams.get('scene') || 'onboarding');
-
-        // 新增：点击“确认修改”时的独立提示与跳转
-        const handleConfirmEdit = async () => {
-            // 表单手动触发校验（可选，因为 native-type="button" 不会自动触发 van-form 的 submit 校验）
-            if (enrollFormRef.value) {
-                try {
-                    await enrollFormRef.value.validate();
-                } catch (error) {
-                    // 校验未通过，滚动到错误处，不执行后续保存
-                    return;
-                }
+        // --- 页面初始化 ---
+        onMounted(async () => {
+            // 从接口获取部门树数据（需要 PC 端先登录，token 存于 localStorage）
+            const res = await httpResult('dept/depts', {});
+            if (res && res.data) {
+                departmentOptions.value = res.data;
             }
-            
-            // 校验通过后保存基础数据
-            const dataCopy = JSON.parse(JSON.stringify(formData));
-            sessionStorage.setItem('basicsData', JSON.stringify(dataCopy));
-            
-            vant.showToast({ type: 'success', message: '基本信息修改成功' });
-            setTimeout(() => { 
-                window.location.href = 'my.html'; 
-            }, 1000); // 1秒后跳回我的主页
-        };
 
-        onMounted(() => {
-            // 页面加载时的回填逻辑
-            // 修改：只要来自 details 或 work，都判定为“返回”
-            const fromParam = urlParams.get('from');
-            const isBack = fromParam === 'details' || fromParam === 'work';
-            const savedData = sessionStorage.getItem('basicsData');
-            
-            // 如果是修改场景 (scene === 'edit') 或者是从后续步骤点击上一步返回的，都进行数据回填
-            if (scene.value === 'edit' || (isBack && savedData)) {
-                if (savedData) {
+            // 根据来源决定是否恢复数据
+            const urlParams = new URLSearchParams(window.location.search);
+            const from = urlParams.get('from');
+
+            if (from) {
+                // 从详细信息页返回，恢复 sessionStorage 中的数据
+                const savedbasicsData = sessionStorage.getItem('basicsData');
+                if (savedbasicsData) {
                     try {
-                        const basicsData = JSON.parse(savedData);
-                        Object.assign(formData, basicsData);
-                        
+                        const basicsData = JSON.parse(savedbasicsData);
+                        formData.name = basicsData.name || '';
+                        formData.gender = basicsData.gender || '';
+                        formData.education = basicsData.education || '';
+                        formData.department = basicsData.department || '';
+                        formData.departmentValue = basicsData.departmentValue || '';
+                        formData.position = basicsData.position || '';
+                        formData.phone = basicsData.phone || '';
+                        formData.idCard = basicsData.idCard || '';
+                        formData.password = basicsData.password || '';
+
                         fieldEducationValue.value = basicsData.education || '';
-                        const eduOption = educationOptions.find(o => o.text === basicsData.education);
+                        const eduOption = educationOptions.find(opt => opt.text === basicsData.education);
                         pickerEducationValue.value = eduOption ? [eduOption.value] : [];
-                        
+
                         fieldDepartmentValue.value = basicsData.department || '';
                         cascaderDepartmentValue.value = basicsData.departmentValue || '';
-                        
+
                         fieldPositionValue.value = basicsData.position || '';
-                        const posOption = positionOptions.find(o => o.text === basicsData.position);
+                        const posOption = positionOptions.find(opt => opt.text === basicsData.position);
                         pickerPositionValue.value = posOption ? [posOption.value] : [];
-                    } catch (e) {
-                        console.error("回填数据解析失败", e);
-                    }
+                    } catch (e) {}
                 }
             } else {
-                // 正常的首次入职登记场景：清空可能残留的旧数据，确保表单干净
+                // 非返回场景：清空可能残留的 session 数据，确保表单为空
                 sessionStorage.removeItem('basicsData');
             }
         });
@@ -199,9 +169,7 @@ const app = createApp({
             pickerPositionValue,
             onPositionConfirm,
             onFormSubmit,
-            fillTestData,
-            scene, 
-            handleConfirmEdit   
+            fillTestData
         };
     }
 });

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>同事列表</title>
+    <script src="vant/vue3.js"></script>
+    <script src="vant/vant.min.js"></script>
+    <link rel="stylesheet" href="vant/index.css">
+    <link rel="stylesheet" href="css/onboarding.css">
+    <style>
+        .colleagues-content {
+            padding: 8px 0;
+        }
+        .custom-index-anchor {
+            padding: 10px 16px 6px;
+            color: #969799;
+            font-size: 14px;
+            font-weight: 500;
+            background-color: transparent;
+        }
+        .colleagues-cell-icon {
+            margin-right: 10px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" v-cloak>
+        <div class="app-container">
+            <div style="position: relative; height: 0;">
+                <button onclick="history.back()" class="back-btn">
+                    <svg 
+                        width="20" 
+                        height="20" 
+                        viewBox="0 0 24 24" 
+                        fill="none" 
+                        stroke="white" 
+                        stroke-width="2.5" 
+                        stroke-linecap="round" 
+                        stroke-linejoin="round"
+                    >
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+
+                <h3 style="text-align: center; padding-top: 16px; color: white; margin: 0;">同事列表</h3>
+            </div>
+            
+            <div class="header"></div>
+
+            <div class="content-card">                
+                <van-tabs v-model:active="activeTab" color="#1989fa" title-active-color="#1989fa" animated swipeable>
+                    <van-tab title="全部同事">
+                        <div class="colleagues-content">
+                            <van-search v-model="searchVal" placeholder="搜索姓名或部门..." style="padding: 10px 0 16px 0;" />
+                            
+                            <van-index-bar :sticky="false" highlight-color="#1989fa">
+                                
+                                <div class="custom-index-anchor">A</div>
+                                <van-cell-group inset style="margin: 0 0 12px 0;">
+                                    <van-cell title="艾伦" label="研发部" center>
+                                        <template #icon>
+                                            <van-icon name="user-o" class="colleagues-cell-icon" style="color: #1989fa;" />
+                                        </template>
+                                    </van-cell>
+                                    <van-cell title="安妮" label="市场部" center>
+                                        <template #icon>
+                                            <van-icon name="user-o" class="colleagues-cell-icon" style="color: #ee0a24;" />
+                                        </template>
+                                    </van-cell>
+                                </van-cell-group>
+
+                                <div class="custom-index-anchor">G</div>
+                                <van-cell-group inset style="margin: 0 0 12px 0;">
+                                    <van-cell title="郭靖" label="人事部" center>
+                                        <template #icon>
+                                            <van-icon name="user-o" class="colleagues-cell-icon" style="color: #ff976a;" />
+                                        </template>
+                                    </van-cell>
+                                </van-cell-group>
+
+                                <div class="custom-index-anchor">Z</div>
+                                <van-cell-group inset style="margin: 0 0 12px 0;">
+                                    <van-cell title="张三" label="财务部" center>
+                                        <template #icon>
+                                            <van-icon name="user-o" class="colleagues-cell-icon" style="color: #07c160;" />
+                                        </template>
+                                    </van-cell>
+                                </van-cell-group>
+                                
+                            </van-index-bar>
+                        </div>
+                    </van-tab>
+
+                    <van-tab title="组织架构">
+                        <div class="colleagues-content" style="padding-top: 16px;">
+                            <van-cell-group inset style="margin: 0;">
+                                <van-cell title="总经办" value="3 人" is-link center>
+                                    <template #icon>
+                                        <van-icon name="cluster-o" class="colleagues-cell-icon" style="color: #7232dd;" />
+                                    </template>
+                                </van-cell>
+                                <van-cell title="人事部" value="5 人" is-link center>
+                                    <template #icon>
+                                        <van-icon name="cluster-o" class="colleagues-cell-icon" style="color: #ff976a;" />
+                                    </template>
+                                </van-cell>
+                                <van-cell title="研发部" value="12 人" is-link center>
+                                    <template #icon>
+                                        <van-icon name="cluster-o" class="colleagues-cell-icon" style="color: #1989fa;" />
+                                    </template>
+                                </van-cell>
+                                <van-cell title="市场部" value="8 人" is-link center>
+                                    <template #icon>
+                                        <van-icon name="cluster-o" class="colleagues-cell-icon" style="color: #ee0a24;" />
+                                    </template>
+                                </van-cell>
+                                <van-cell title="财务部" value="4 人" is-link center>
+                                    <template #icon>
+                                        <van-icon name="cluster-o" class="colleagues-cell-icon" style="color: #07c160;" />
+                                    </template>
+                                </van-cell>
+                            </van-cell-group>
+                        </div>
+                    </van-tab>
+
+                </van-tabs>
+
+            </div>
+        </div>
+    </div>
+    <script type="module" src="js/colleagues.js"></script>
+</body>
+</html>

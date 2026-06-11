@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的工作经历</title>
+    <script src="vant/vue3.js"></script>
+    <script src="vant/vant.min.js"></script>
+    <link rel="stylesheet" href="vant/index.css">
+    <link rel="stylesheet" href="css/onboarding.css">
+    <style>
+        /* 保持全局背景与其他页面一致 */
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #f7f8fa;
+            width: 100%;
+        }
+        #app {
+            max-width: 540px;
+            margin: 0 auto;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* 经历列表卡片项样式优化 */
+        .cell-box {
+            margin-bottom: 14px;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #edf2f7;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s ease;
+        }
+        .cell-box:active {
+            background-color: #f2f3f5;
+        }
+
+        /* 描述文本样式：与 Vant Cell 整体色调及考勤字号对齐 */
+        .work-desc {
+            box-sizing: border-box;
+            width: 100%;
+            margin: 0;
+            padding: 0 16px 14px 16px;
+            color: #646566;
+            font-size: 13px;
+            line-height: 1.6;
+            word-break: break-all;
+            text-align: justify;
+        }
+
+        /* 自定义分组头部：对齐考勤概览的排版风格 */
+        .group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 2px 14px 2px;
+        }
+        .header-title {
+            color: #a39da0;
+            font-size: 15px;
+            font-weight: bold;
+        }
+        .header-add-btn {
+            font-size: 20px;
+            color: #1989fa;
+            cursor: pointer;
+            display: inline-flex;
+        }
+
+        /* 表单页面内边距微调 */
+        .form-container {
+            padding-top: 8px;
+        }
+        .form-title-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 4px 2px;
+        }
+        .form-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #323233;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app" v-cloak>
+        <div class="app-container">
+            
+            <div style="position: relative; height: 0;">
+                <button @click="handleBack" class="back-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <h3 style="text-align: center; padding-top: 16px; color: white; margin: 0;">
+                    {{ showPage === 'base_page' ? '我的工作经历' : openTitle }}
+                </h3>
+            </div>
+            
+            <div class="header"></div>
+
+            <div class="content-card">
+
+                <div v-if="showPage === 'base_page'">
+                    <div class="group-header">
+                        <span class="header-title">目前的工作经历为 3 条</span>
+                        <van-icon name="add-o" class="header-add-btn" @click="goToOpenPage('添加工作经历')"></van-icon>
+                    </div>
+
+                    <div class="colleagues-content">
+                        <div class="cell-box" @click="goToOpenPage('编辑工作经历')">
+                            <van-cell
+                                title="广州xxx文化创意有限公司"
+                                value="2024.11 - 2025.12"
+                                label="前端工程师"
+                                :border="false"
+                                is-link
+                                center>
+                            </van-cell>
+                            <div class="work-desc">工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述</div>
+                        </div>
+
+                        <div class="cell-box" @click="goToOpenPage('编辑工作经历')">
+                            <van-cell
+                                title="广州xxx网络科技有限公司"
+                                value="2024.11 - 2025.12"
+                                label="前端工程师"
+                                :border="false"
+                                is-link
+                                center>
+                            </van-cell>
+                            <div class="work-desc">工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述。</div>
+                        </div>
+
+                        <div class="cell-box" @click="goToOpenPage('编辑工作经历')">
+                            <van-cell
+                                title="广州xxx信息技术有限公司"
+                                value="2024.11 - 2025.12"
+                                label="前端工程师"
+                                :border="false"
+                                is-link
+                                center>
+                            </van-cell>
+                            <div class="work-desc">工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述工作内容描述。</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="showPage === 'open_page'" class="form-container">
+                    <div class="form-title-bar">
+                        <span class="form-title">{{ openTitle }}</span>
+                    </div>
+
+                    <van-form @submit="onSubmit">
+                        <van-cell-group inset style="margin: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                            <van-field 
+                                label="公司名称" 
+                                placeholder="请输入前公司全称" 
+                                :rules="[{ required: true, message: '请输入前公司全称' }]" 
+                                required 
+                                clearable>
+                            </van-field>
+                            
+                            <van-field 
+                                label="在职时间" 
+                                placeholder="例如：2023.01 - 2026.02" 
+                                :rules="[{ required: true, message: '请输入在职时间区间' }]" 
+                                required 
+                                clearable>
+                            </van-field>
+                            
+                            <van-field 
+                                label="担任职位" 
+                                placeholder="请输入在职职位" 
+                                :rules="[{ required: true, message: '请输入在职职位' }]" 
+                                required 
+                                clearable>
+                            </van-field>
+                            
+                            <van-field 
+                                label="工作内容" 
+                                type="textarea" 
+                                rows="4" 
+                                autosize 
+                                placeholder="简述日常核心职责与业绩成果" 
+                                :rules="[{ required: true, message: '请输入工作内容' }]" 
+                                required 
+                                clearable>
+                            </van-field>
+                        </van-cell-group>
+                        
+                        <div style="margin: 24px 0 8px 0;">
+                            <van-button round block type="primary" native-type="submit" style="background: #1989fa; border-color: #1989fa;">
+                                提交保存
+                            </van-button>
+                        </div>
+                    </van-form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        const { createApp, ref } = Vue;
+
+        createApp({
+            setup() {
+                const showPage = ref('base_page');
+                const openTitle = ref('');
+
+                // 统一的后退键劫持处理
+                const handleBack = () => {
+                    if (showPage.value === 'open_page') {
+                        showPage.value = 'base_page';
+                    } else {
+                        if (window.history.length > 1) {
+                            window.history.back();
+                        } else {
+                            vant.showToast('已经到顶啦');
+                        }
+                    }
+                };
+
+                const goToOpenPage = (title) => {
+                    openTitle.value = title;
+                    showPage.value = 'open_page';
+                };
+
+                // 表单提交
+                const onSubmit = (values) => {
+                    vant.showToast({
+                        type: 'success',
+                        message: '保存成功',
+                        onClose: () => {
+                            showPage.value = 'base_page';
+                        }
+                    });
+                };
+
+                return {
+                    showPage,
+                    openTitle,
+                    handleBack,
+                    goToOpenPage,
+                    onSubmit
+                }
+            }
+        }).use(vant).mount('#app')
+    </script>
+</body>
+
+</html>

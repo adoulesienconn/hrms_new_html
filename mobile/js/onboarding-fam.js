@@ -3,6 +3,7 @@ const { createApp, ref, reactive, watch, onMounted } = Vue;
 const app = createApp({
     setup() {
         
+        // 数据模型：默认包含一条空数据
         const formData = reactive({
             family: [
                 { name: '', relation: '', phone: '', address: '' }
@@ -186,29 +187,17 @@ const app = createApp({
             vant.showToast({ message: '家庭信息测试数据已填充', position: 'top' });
         };
 
-        const handleConfirmEdit = () => {
-            saveFamilyData();
-            vant.showToast({ type: 'success', message: '家庭信息修改成功' });
-            setTimeout(() => { window.location.href = 'my.html'; }, 1000);
-        };
-
-        // 新增：识别场景
-        const urlParams = new URLSearchParams(window.location.search);
-        const scene = ref(urlParams.get('scene') || 'onboarding');
-
         onMounted(() => {
-            if (scene.value !== 'edit') {
-                const basicsData = sessionStorage.getItem('basicsData');
-                if (!basicsData) {
-                    vant.showDialog({
-                        title: '提示',
-                        message: '您的基础信息未登记或登记已过期，请重新登记',
-                        confirmButtonText: '返回登录',
-                    }).then(() => {
-                        window.location.href = 'onboarding.html';
-                    });
-                    return;
-                }
+            const basicsData = sessionStorage.getItem('basicsData');
+            if (!basicsData) {
+                vant.showDialog({
+                    title: '提示',
+                    message: '您的基础信息未登记或登记已过期，请重新登记',
+                    confirmButtonText: '返回登录',
+                }).then(() => {
+                    window.location.href = 'onboarding.html';
+                });
+                return;
             }
             loadFamilyData();
         });
@@ -220,12 +209,10 @@ const app = createApp({
             relationOptions,
             showRelationPicker,
             pickerRelationValue,
-            scene,
             openRelationPicker,
             onRelationConfirm,
             goPrev,
             onFormSubmit,
-            handleConfirmEdit,
             fillTestData
         };
     }

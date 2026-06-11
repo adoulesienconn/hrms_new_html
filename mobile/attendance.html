@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考勤明细</title>
+<script src="vant/vue3.js"></script>
+<script src="vant/vant.min.js"></script>
+<link rel="stylesheet" href="vant/index.css">
+<link rel="stylesheet" href="css/onboarding.css">
+</head>
+<body>
+    <div id="app" v-cloak>
+        <div class="app-container">
+            
+            <div v-if="scene === 'edit'" style="position: relative; height: 0;">
+                <button onclick="history.back()" class="back-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <h3 style="text-align: center; padding-top: 16px; color: white;">我的考勤明细</h3>
+            </div>
+
+            <div class="header">
+                <div v-if="scene === 'onboarding'">
+                    <h1>网林人事管理系统</h1>
+                    <p>组织架构管理 · 员工信息管理 · 薪资绩效一体化解决方案</p>
+                </div>
+            </div>
+
+            <div class="content-card">
+                
+                <div v-if="scene === 'onboarding'">
+                    <div class="screen-title" style="margin-bottom: 4px;">考勤方案确认</div>
+                    <p style="color: #999; font-size: 14px; margin-bottom: 16px;">请核对您的考勤方案及本月考勤概览</p>
+                </div>
+                
+                <van-skeleton title avatar :row="3" :loading="loading">
+
+                    <div class="attendance-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 15px; font-weight: bold;">{{ currentMonth }} 考勤概览</span>
+                            <van-button size="mini" plain round type="primary" style="color: #fff; border-color: #fff; background: transparent;" @click="showMonthPicker = true">
+                                切换月份
+                            </van-button>
+                        </div>
+                        <div class="attendance-grid">
+                            <div class="attendance-grid-item">
+                                <span class="grid-num">{{ summary.dutyDays }}</span>
+                                <span class="grid-label">出勤天数</span>
+                            </div>
+                            <div class="attendance-grid-item">
+                                <span class="grid-num" style="color: #ffe066;">{{ summary.exceptionDays }}</span>
+                                <span class="grid-label">迟到/早退</span>
+                            </div>
+                            <div class="attendance-grid-item">
+                                <span class="grid-num" style="color: #ff6b6b;">{{ summary.absentDays }}</span>
+                                <span class="grid-label">旷工天数</span>
+                            </div>
+                            <div class="attendance-grid-item">
+                                <span class="grid-num" style="color: #a5d8ff;">{{ summary.leaveDays }}</span>
+                                <span class="grid-label">请假/出差</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <van-empty v-if="attendanceList.length === 0" description="暂无打卡明细" />
+                    <van-cell-group v-else inset style="margin: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                        <van-cell 
+                            v-for="(item, index) in attendanceList" 
+                            :key="index"
+                            :title="item.dateStr" 
+                            :label="item.timeDesc" 
+                            center
+                        >
+                            <template #value>
+                                <van-tag :type="getTagType(item.status)" size="medium">
+                                    {{ item.statusText }}
+                                </van-tag>
+                            </template>
+                        </van-cell>
+                    </van-cell-group>
+
+                </van-skeleton>
+
+            </div>
+        </div>
+
+        <van-popup v-model:show="showMonthPicker" position="bottom" round>
+            <van-date-picker
+                v-model="pickerDate"
+                type="year-month"
+                title="选择查询月份"
+                :min-date="minDate"
+                :max-date="maxDate"
+                @confirm="onMonthConfirm"
+                @cancel="showMonthPicker = false"
+            />
+        </van-popup>
+
+    </div>
+</body>
+</html>
+<script type="module" src="js/attendance.js"></script>

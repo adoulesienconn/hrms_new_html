@@ -1,0 +1,38 @@
+<div class="login-container">
+  <van-nav-bar title="消息通知">
+    <template #right>
+      <van-icon name="friends-o" size="22" @click="goToColleagues" style="color: #ffffff; cursor: pointer;" />
+    </template>
+  </van-nav-bar>
+  
+  <div class="content-wrapper" style="padding-bottom: 60px;">
+    <van-cell-group inset style="margin-top: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.02);">
+      
+      <van-cell title="系统通知" label="您的入职登记资料已通过系统初审，请及时查阅考勤方案确认书。" value="10:24" center>
+        <template #icon>
+          <van-icon name="volume-o" size="24" style="margin-right: 12px; color: #1a8cff;" />
+        </template>
+      </van-cell>
+
+      <van-cell title="人事部 (郭靖)" label="提示：请于今日下班前，确认并提交本月的打卡异动明细。" value="昨天" center>
+        <template #icon>
+          <van-icon name="comment-circle-o" size="24" style="margin-right: 12px; color: #07c160;" />
+        </template>
+      </van-cell>
+
+      <van-cell title="审批提醒" label="您提交的[工作经历变更申请]已被HR部门驳回，请重新修改。" value="周一" center>
+        <template #icon>
+          <van-icon name="todo-list-o" size="24" style="margin-right: 12px; color: #ee0a24;" />
+        </template>
+      </van-cell>
+      
+    </van-cell-group>
+  </div>
+
+  <van-tabbar v-model="active" @change="onChangeTab">
+    <van-tabbar-item icon="list-switching">首页</van-tabbar-item>
+    <van-tabbar-item icon="user-o">我的</van-tabbar-item>
+    <van-tabbar-item icon="chat-o">消息</van-tabbar-item>
+    <van-tabbar-item icon="setting-o">设置</van-tabbar-item>
+  </van-tabbar>
+</div>

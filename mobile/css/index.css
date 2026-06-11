@@ -305,3 +305,7 @@ html, body {
   border-top: 1px solid #edf2f7;
   background: #fff;
 }
+.van-grid-item__icon,
+.van-grid-item__text {
+  cursor: pointer;
+}

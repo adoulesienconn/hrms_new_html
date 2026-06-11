@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的基本信息</title>
+    <script src="vant/vue3.js"></script>
+    <script src="vant/vant.min.js"></script>
+    <link rel="stylesheet" href="vant/index.css">
+    <link rel="stylesheet" href="css/onboarding.css">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #f7f8fa;
+            width: 100%;
+        }
+        #app {
+            max-width: 540px;
+            margin: 0 auto;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .info-card-group {
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #edf2f7;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            padding: 4px 0;
+        }
+        .info-card-group .van-cell {
+            align-items: flex-start;
+        }
+        .info-card-group .van-cell__title {
+            flex: 0 0 86px;
+            color: #475569;
+        }
+        .info-card-group .van-cell__value {
+            color: #323233;
+            word-break: break-all;
+            text-align: right;
+        }
+        .group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 2px 14px 2px;
+        }
+        .header-title {
+            color: #a39da0;
+            font-size: 15px;
+            font-weight: bold;
+        }
+        .header-edit-btn {
+            font-size: 14px;
+            color: #1989fa;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .form-container {
+            padding-top: 8px;
+        }
+        .form-title-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 4px 2px;
+        }
+        .form-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #323233;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app" v-cloak>
+        <div class="app-container">
+            
+            <div style="position: relative; height: 0;">
+                <button @click="handleBack" class="back-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <h3 style="text-align: center; padding-top: 16px; color: white; margin: 0;">
+                    {{ showPage === 'base_page' ? '我的基本信息' : openTitle }}
+                </h3>
+            </div>
+            
+            <div class="header"></div>
+
+            <div class="content-card">
+                <div v-if="showPage === 'base_page'">
+                    <div class="group-header">
+                        <span class="header-title">个人核心基本信息</span>
+                        <span class="header-edit-btn" @click="goToOpenPage('编辑基本信息')">编辑信息</span>
+                    </div>
+
+                    <div class="info-card-group">
+                        <van-cell title="姓名" :value="infoData.name"></van-cell>
+                        <van-cell title="性别" :value="infoData.gender"></van-cell>
+                        <van-cell title="学历" :value="infoData.education"></van-cell>
+                        <van-cell title="部门" :value="infoData.department"></van-cell>
+                        <van-cell title="职位" :value="infoData.position"></van-cell>
+                        <van-cell title="手机号码" :value="infoData.phone"></van-cell>
+                        <van-cell title="身份证号" :value="infoData.idCard"></van-cell>
+                        <van-cell title="登录密码" :value="infoData.password ? '已设置' : '未设置'" :border="false"></van-cell>
+                    </div>
+                </div>
+
+                <div v-if="showPage === 'open_page'" class="form-container">
+                    <div class="form-title-bar">
+                        <span class="form-title">{{ openTitle }}</span>
+                    </div>
+
+                    <van-form @submit="onSubmit">
+                        <van-cell-group inset style="margin: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                            <van-field v-model="formModel.name" label="姓名" placeholder="请输入真实姓名" :rules="[{ required: true, message: '请输入真实姓名' }]" required clearable></van-field>
+                            
+                            <van-field label="性别" required>
+                                <template #input>
+                                    <van-radio-group v-model="formModel.gender" direction="horizontal">
+                                        <van-radio name="男">男</van-radio>
+                                        <van-radio name="女">女</van-radio>
+                                    </van-radio-group>
+                                </template>
+                            </van-field>
+
+                            <van-field v-model="formModel.education" is-link readonly label="学历" placeholder="请选择学历" :rules="[{ required: true, message: '请选择学历' }]" required @click="showEduPicker = true"></van-field>
+
+                            <van-field v-model="formModel.department" is-link readonly label="部门" placeholder="请选择加入的部门" :rules="[{ required: true, message: '请选择加入的部门' }]" required @click="showDepartmentCascader = true"></van-field>
+
+                            <van-field v-model="formModel.position" is-link readonly label="职位" placeholder="请选择职位" :rules="[{ required: true, message: '请选择职位' }]" required @click="showPositionPicker = true"></van-field>
+                            
+                            <van-field v-model="formModel.phone" label="手机号码" type="tel" placeholder="请输入11位手机号码" maxlength="11" :rules="[{ required: true, message: '请输入手机号码' }, { pattern: /^1[3-9]\d{9}$/, message: '手机号码格式不正确' }]" required clearable></van-field>
+                            
+                            <van-field v-model="formModel.idCard" label="身份证号" placeholder="请输入18位身份证号" maxlength="18" :rules="[{ required: true, message: '请输入身份证号' }, { pattern: /^\d{17}[\dXx]$/, message: '身份证号格式不正确' }]" required clearable></van-field>
+
+                            <van-field v-model="formModel.password" label="密码" :type="passwordVisible ? 'text' : 'password'" placeholder="请设置登录密码" :rules="[{ required: true, message: '请设置登录密码' }]" required :right-icon="passwordVisible ? 'eye-o' : 'closed-eye'" @click-right-icon="passwordVisible = !passwordVisible" clearable></van-field>
+                        </van-cell-group>
+                        
+                        <div style="margin: 24px 0 8px 0;">
+                            <van-button round block type="primary" native-type="submit" style="background: #1989fa; border-color: #1989fa;">
+                                提交保存
+                            </van-button>
+                        </div>
+                    </van-form>
+                </div>
+            </div>
+        </div>
+
+        <van-popup v-model:show="showEduPicker" round position="bottom">
+            <van-picker :model-value="pickerEducationValue" :columns="educationOptions" @cancel="showEduPicker = false" @confirm="onEduConfirm"></van-picker>
+        </van-popup>
+
+        <van-popup v-model:show="showDepartmentCascader" round position="bottom">
+            <van-cascader
+                v-model="cascaderDepartmentValue"
+                title="请选择加入的部门"
+                :options="departmentOptions"
+                @close="showDepartmentCascader = false"
+                @finish="onDepartmentFinish"
+            ></van-cascader>
+        </van-popup>
+
+        <van-popup v-model:show="showPositionPicker" round position="bottom">
+            <van-picker :model-value="pickerPositionValue" :columns="positionOptions" @cancel="showPositionPicker = false" @confirm="onPositionConfirm"></van-picker>
+        </van-popup>
+    </div>
+
+    <script type="module">
+        const { createApp, ref, reactive } = Vue;
+
+        createApp({
+            setup() {
+                const showPage = ref('base_page');
+                const openTitle = ref('');
+                const showEduPicker = ref(false);
+                const showDepartmentCascader = ref(false);
+                const showPositionPicker = ref(false);
+                const passwordVisible = ref(false);
+                const pickerEducationValue = ref([]);
+                const cascaderDepartmentValue = ref('');
+                const pickerPositionValue = ref([]);
+
+                const STORAGE_KEY = 'hrms_my_basics';
+
+                const defaultInfo = {
+                    name: '张三',
+                    gender: '男',
+                    education: '本科',
+                    department: '技术中心/研发一部',
+                    departmentValue: 'YFYB',
+                    position: '前端开发工程师',
+                    phone: '13800138000',
+                    idCard: '440106199501011234',
+                    password: '123456'
+                };
+
+                const educationOptions = [
+                    { text: '初中及以下', value: '初中及以下' },
+                    { text: '高中/中专', value: '高中/中专' },
+                    { text: '大专', value: '大专' },
+                    { text: '本科', value: '本科' },
+                    { text: '硕士', value: '硕士' },
+                    { text: '博士', value: '博士' },
+                ];
+
+                const departmentOptions = [
+                    { text: '总经办', value: 'ZJB' },
+                    {
+                        text: '技术中心',
+                        value: 'JSZX',
+                        children: [
+                            { text: '研发一部', value: 'YFYB' },
+                            { text: '研发二部', value: 'YFEB' },
+                            { text: '测试部', value: 'CSB' }
+                        ]
+                    },
+                    {
+                        text: '运营中心',
+                        value: 'YYZX',
+                        children: [
+                            { text: '市场部', value: 'SCB' },
+                            { text: '商务部', value: 'SWB' }
+                        ]
+                    }
+                ];
+
+                const positionOptions = [
+                    { text: '前端开发工程师', value: '前端开发工程师' },
+                    { text: 'Java开发工程师', value: 'Java开发工程师' },
+                    { text: '测试工程师', value: '测试工程师' },
+                    { text: '产品经理', value: '产品经理' },
+                    { text: '人事专员', value: '人事专员' },
+                    { text: '销售经理', value: '销售经理' }
+                ];
+
+                const normalizeBasics = (data = {}) => ({
+                    ...defaultInfo,
+                    ...data,
+                    departmentValue: data.departmentValue || defaultInfo.departmentValue,
+                    password: data.password || defaultInfo.password
+                });
+
+                const loadBasics = () => {
+                    const saved = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem('basicsData');
+                    if (saved) {
+                        try {
+                            return normalizeBasics(JSON.parse(saved));
+                        } catch (e) {}
+                    }
+                    return normalizeBasics(defaultInfo);
+                };
+
+                const infoData = reactive(loadBasics());
+                const formModel = reactive({ ...infoData });
+
+                const syncPickerState = () => {
+                    const education = educationOptions.find(item => item.text === formModel.education);
+                    pickerEducationValue.value = education ? [education.value] : [];
+                    cascaderDepartmentValue.value = formModel.departmentValue || '';
+                    const position = positionOptions.find(item => item.text === formModel.position);
+                    pickerPositionValue.value = position ? [position.value] : [];
+                };
+
+                const saveBasics = () => {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...infoData }));
+                };
+
+                const handleBack = () => {
+                    if (showPage.value === 'open_page') {
+                        showPage.value = 'base_page';
+                    } else {
+                        if (window.history.length > 1) {
+                            window.history.back();
+                        } else {
+                            vant.showToast('已经到顶啦');
+                        }
+                    }
+                };
+
+                const goToOpenPage = (title) => {
+                    openTitle.value = title;
+                    Object.assign(formModel, infoData); // 同步数据到表单
+                    syncPickerState();
+                    passwordVisible.value = false;
+                    showPage.value = 'open_page';
+                };
+
+                const onEduConfirm = ({ selectedValues, selectedOptions }) => {
+                    pickerEducationValue.value = selectedValues;
+                    formModel.education = selectedOptions[0].text;
+                    showEduPicker.value = false;
+                };
+
+                const onDepartmentFinish = ({ selectedOptions }) => {
+                    formModel.department = selectedOptions.map(option => option.text).join('/');
+                    formModel.departmentValue = selectedOptions[selectedOptions.length - 1].value;
+                    cascaderDepartmentValue.value = formModel.departmentValue;
+                    showDepartmentCascader.value = false;
+                };
+
+                const onPositionConfirm = ({ selectedValues, selectedOptions }) => {
+                    pickerPositionValue.value = selectedValues;
+                    formModel.position = selectedOptions[0].text;
+                    showPositionPicker.value = false;
+                };
+
+                const onSubmit = () => {
+                    Object.assign(infoData, formModel); // 保存数据
+                    saveBasics();
+                    vant.showToast({
+                        type: 'success',
+                        message: '保存成功',
+                        onClose: () => { showPage.value = 'base_page'; }
+                    });
+                };
+
+                return {
+                    showPage, 
+                    openTitle, 
+                    showEduPicker, 
+                    showDepartmentCascader, 
+                    showPositionPicker,
+                    passwordVisible, 
+                    pickerEducationValue, 
+                    cascaderDepartmentValue, 
+                    pickerPositionValue,
+                    infoData, 
+                    formModel, 
+                    educationOptions, 
+                    departmentOptions, 
+                    positionOptions,
+                    handleBack, 
+                    goToOpenPage, 
+                    onEduConfirm, 
+                    onDepartmentFinish, 
+                    onPositionConfirm, 
+                    onSubmit
+                }
+            }
+        }).use(vant).mount('#app')
+    </script>
+</body>
+</html>

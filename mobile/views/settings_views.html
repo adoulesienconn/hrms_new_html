@@ -1,0 +1,51 @@
+<div class="login-container">
+  <van-nav-bar title="系统设置" />
+  
+  <div class="content-wrapper" style="padding-top: 15px; padding-bottom: 30px;">
+    
+    <div style="margin: 5px 16px; color: #888; font-size: 14px;">账号与安全</div>
+    <van-cell-group inset style="margin-bottom: 15px;">
+      <van-cell title="修改登录密码" is-link icon="lock" @click-arrow="onNavigate('password')" />
+      <van-cell title="绑定手机号" is-link icon="phone-o" value="139****8888" />
+      <van-cell title="电子签名设置" is-link icon="edit" value="已设置" />
+    </van-cell-group>
+
+    <div style="margin: 5px 16px; color: #888; font-size: 14px;">应用设置</div>
+    <van-cell-group inset style="margin-bottom: 15px;">
+      <van-cell title="接收新消息通知" icon="bell">
+        <template #right-icon>
+          <van-switch v-model="notifyChecked" size="20px" />
+        </template>
+      </van-cell>
+      <van-cell title="深色/夜间模式" icon="closed-eye">
+        <template #right-icon>
+          <van-switch v-model="darkModeChecked" size="20px" @change="onDarkModeChange" />
+        </template>
+      </van-cell>
+      <van-cell title="多语言设置" is-link icon="global-o" value="简体中文" />
+    </van-cell-group>
+
+    <div style="margin: 5px 16px; color: #888; font-size: 14px;">通用</div>
+    <van-cell-group inset style="margin-bottom: 15px;">
+      <van-cell title="权限管理说明" is-link icon="shield-o" />
+      <van-cell title="清除系统缓存" is-link icon="delete-o" @click="clearCache" />
+      <van-cell title="检查新版本" is-link icon="warning-o" value="v2.1.0" @click="checkVersion" />
+    </van-cell-group>
+
+    <div style="margin: 30px 16px;">
+      <van-button block round type="default" style="margin-bottom: 12px;" @click="switchAccount">
+        切换账号
+      </van-button>
+      <van-button block round type="danger" @click="logout">
+        退出当前登录
+      </van-button>
+    </div>
+  </div>
+
+  <van-tabbar v-model="active">
+    <van-tabbar-item icon="list-switching" url="index.html">首页</van-tabbar-item>
+    <van-tabbar-item icon="user-o" url="my.html">我的</van-tabbar-item>
+    <van-tabbar-item icon="chat-o" url="contacts.html">消息</van-tabbar-item>
+    <van-tabbar-item icon="setting-o" url="settings.html">设置</van-tabbar-item>
+  </van-tabbar>
+</div>

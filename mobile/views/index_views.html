@@ -1,5 +1,5 @@
 <div class="login-container">
-  <van-nav-bar title="网林人事管理系统" />
+  <van-nav-bar title="首页" />
   
   <div class="content-wrapper">
     <div class="welcome-card">
@@ -12,6 +12,7 @@
         <div class="welcome-time">{{ currentTime }}</div>
       </div>
       <div class="clock-status">
+
         <div class="clock-item">
           <van-icon name="arrow-up" class="clock-icon on" />
           <div class="clock-info">
@@ -19,6 +20,7 @@
             <span class="clock-time">{{ clockInTime || '未打卡' }}</span>
           </div>
         </div>
+
         <div class="clock-divider"></div>
         <div class="clock-item">
           <van-icon name="arrow-down" :class="['clock-icon', clockOutTime ? 'on' : 'off']" />
@@ -27,24 +29,25 @@
             <span class="clock-time">{{ clockOutTime || '未打卡' }}</span>
           </div>
         </div>
+
       </div>
     </div>
 
     <van-grid>
-      <van-grid-item icon="location-o" text="打卡" />
-      <van-grid-item icon="todo-list-o" text="请假" />
-      <van-grid-item icon="balance-list-o" text="报销" />
-      <van-grid-item icon="records-o" text="总结" />
-      <van-grid-item icon="clock-o" text="计划" />
+      <van-grid-item icon="location-o" text="打卡" url="my.html" />
+      <van-grid-item icon="todo-list-o" text="请假" url="my.html" />
+      <van-grid-item icon="balance-list-o" text="报销" url="my.html" />
+      <van-grid-item icon="records-o" text="总结" url="my.html" />
+      <van-grid-item icon="clock-o" text="计划" url="my.html" />
 
-      <van-grid-item icon="contact-o" text="客户" />
-      <van-grid-item icon="refund-o" text="工资" />
-      <van-grid-item icon="sign" text="合同" />
-      <van-grid-item icon="notes-o" text="待办" />
-      <van-grid-item icon="cluster-o" text="职位" />
+      <van-grid-item icon="contact-o" text="客户" url="my.html" />
+      <van-grid-item icon="refund-o" text="工资" url="my.html" />
+      <van-grid-item icon="sign" text="合同" url="my.html" />
+      <van-grid-item icon="notes-o" text="待办" url="my.html" />
+      <van-grid-item icon="cluster-o" text="职位" url="my.html" />
 
-      <van-grid-item icon="flag-o" text="招聘" />
-      <van-grid-item icon="idcard" text="审批" />
+      <van-grid-item icon="flag-o" text="招聘" url="my.html" />
+      <van-grid-item icon="idcard" text="审批" url="my.html" />
     </van-grid>
 
     <div class="notice-card">
@@ -76,13 +79,12 @@
         </div>
       </div>
     </div>
-
   </div>
 
   <van-tabbar v-model="active">
-    <van-tabbar-item icon="chat-o" url="index.html">消息</van-tabbar-item>
+    <van-tabbar-item icon="list-switching" url="index.html">首页</van-tabbar-item>
     <van-tabbar-item icon="user-o" url="my.html">我的</van-tabbar-item>
-    <van-tabbar-item icon="friends-o">同事</van-tabbar-item>
-    <van-tabbar-item icon="setting-o">设置</van-tabbar-item>
+    <van-tabbar-item icon="chat-o" url="contacts.html">消息</van-tabbar-item>
+    <van-tabbar-item icon="setting-o" url="settings.html">设置</van-tabbar-item>
   </van-tabbar>
 </div>

@@ -136,7 +136,7 @@ body {
     color: #1e293b;
     margin-bottom: 18px;
     padding-left: 10px;
-    border-left: 4px solid #1a8cff; /* ✨ 小标题左侧边框恢复为原版蓝色 */
+    border-left: 4px solid #1a8cff; 
     line-height: 1.3;
 }
 /* 按钮组 */
@@ -196,7 +196,7 @@ body {
     padding: 4px 8px;
 }
 .picker-toolbar .confirm-btn {
-    color: #1a8cff; /* ✨ 弹出层确定按钮恢复原版蓝色 */
+    color: #1a8cff; 
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
@@ -251,4 +251,32 @@ body {
     max-width: 480px !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
+}
+.attendance-card {
+            background: linear-gradient(135deg, #409EFF 0%, #1a8cff 100%);
+            border-radius: 12px;
+            padding: 18px;
+            color: white;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(26, 140, 255, 0.25);
+}
+.attendance-grid {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+    text-align: center;
+}
+.attendance-grid-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.grid-num {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 3px;
+}
+.grid-label {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.75);
 }
