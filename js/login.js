@@ -50,6 +50,15 @@ const app = createApp({
 						if (result.token) {
 							sessionStorage.setItem('token', result.token);
 							setSessionStorage('userInfo', result.userInfo);
+
+							localStorage.setItem('broadcast_token', JSON.stringify({
+								token: result.token,
+								userInfo: result.userInfo,
+								time: Date.now()  // 每次都不同，确保事件触发
+							}));
+							// 广播完立刻清掉，localStorage 只作为消息通道，不持久保存
+							localStorage.removeItem('broadcast_token');
+
 							if (form.remember) {
 								localStorage.setItem('rememberUsername', form.username);
 								localStorage.setItem('rememberPassword', form.password);
@@ -108,6 +117,26 @@ const app = createApp({
 				duration: 2000
 			});
 		};
+
+		window.addEventListener('storage', (e) => {
+			if (e.key === 'broadcast_token' && e.newValue) {
+				try {
+				const data = JSON.parse(e.newValue);
+				if (data.token) {
+					sessionStorage.setItem('token', data.token);
+					setSessionStorage('userInfo', data.userInfo);
+					ElMessage({
+					message: '登录成功，正在跳转到系统首页...',
+					type: 'success',
+					duration: 2000
+					});
+					setTimeout(() => { location.assign('index.html') }, 1500);
+				}
+				} catch(err) {
+				console.error('解析广播数据失败:', err);
+				}
+			}
+		});
 
 		return {
 			// 图标

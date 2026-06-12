@@ -51,6 +51,15 @@ const app = createApp({
             if (result && result.token) {
               sessionStorage.setItem('token', result.token);
               setSessionStorage('userInfo', result.userInfo);
+
+              // ✅ 广播给网页端
+              localStorage.setItem('broadcast_token', JSON.stringify({
+                token: result.token,
+                userInfo: result.userInfo,
+                time: Date.now()
+              }));
+              localStorage.removeItem('broadcast_token');
+
               if (onform.remember) {
                 localStorage.setItem('rememberUsername', onform.phone);
                 localStorage.setItem('rememberPassword', onform.password);
@@ -165,6 +174,22 @@ const app = createApp({
     const onSmsLogin = () => {
       showFailToast('暂不支持短信登录');
     };
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'broadcast_token' && e.newValue) {
+        try {
+          const data = JSON.parse(e.newValue);
+          if (data.token) {
+            sessionStorage.setItem('token', data.token);
+            setSessionStorage('userInfo', data.userInfo);
+            showSuccessToast('登录成功，正在跳转...');
+            setTimeout(() => { location.assign('index.html') }, 1500);
+          }
+        } catch(err) {
+          console.error('解析广播数据失败:', err);
+        }
+      }
+    });
 
     return {
       //登陆接口
