@@ -1,5 +1,7 @@
 import { apiBaseUrl } from './webConfig.js';
 
+const { showFailToast } = vant;
+
 export const httpResult = async (path, body) => {
   const formData = new FormData()
   for (const key in body) {
@@ -17,7 +19,7 @@ export const httpResult = async (path, body) => {
     //body: JSON.stringify(body)
   });
   if (!response.ok) {
-    ElementPlus.ElMessage({
+    showFailToast({
       message: '网络响应不正常.',
       type: 'error',
       plain: true,
@@ -26,7 +28,7 @@ export const httpResult = async (path, body) => {
   }
   const result = await response.json()
   if (result.code != '0') {
-    ElementPlus.ElMessage({
+    showFailToast({
       message: result.message,
       type: 'error',
       plain: true,
@@ -60,3 +62,10 @@ export const getSessionStorage = (key) => {
     return null
   }
 }
+
+export const tabbarItems = [
+  { icon: 'wap-home-o', url: 'index.html', text: '首页' },
+  { icon: 'user-o', url: 'my.html', text: '我的' },
+  { icon: 'chat-o', url:"contacts.html", text: '消息' },
+  { icon: 'setting-o', url: 'settings.html', text: '设置' },
+];

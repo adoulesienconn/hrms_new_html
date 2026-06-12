@@ -43,9 +43,6 @@
   </div>
 
   <van-tabbar v-model="active">
-    <van-tabbar-item icon="list-switching" url="index.html">首页</van-tabbar-item>
-    <van-tabbar-item icon="user-o" url="my.html">我的</van-tabbar-item>
-    <van-tabbar-item icon="chat-o" url="contacts.html">消息</van-tabbar-item>
-    <van-tabbar-item icon="setting-o" url="settings.html">设置</van-tabbar-item>
+    <van-tabbar-item v-for="item in tabbarItems" :key="item.text" :icon="item.icon" :url="item.url">{{ item.text }}</van-tabbar-item>
   </van-tabbar>
 </div>

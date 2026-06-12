@@ -1,4 +1,4 @@
-import { httpResult } from './myPub.js';
+import { httpResult, setSessionStorage, tabbarItems } from './myPub.js';
 
 const { createApp, ref } = Vue;
 
@@ -26,7 +26,8 @@ const app = createApp({
     return {
       active,
       onChangeTab,
-      goToColleagues
+      goToColleagues,
+      tabbarItems
     };
   }
 });

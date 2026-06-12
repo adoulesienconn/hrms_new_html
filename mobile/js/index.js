@@ -1,4 +1,4 @@
-import { httpResult } from './myPub.js';
+import { httpResult, setSessionStorage, tabbarItems } from './myPub.js';
 
 const { createApp, ref, reactive } = Vue
 
@@ -53,7 +53,8 @@ const app = createApp({
       currentTime,
       greeting,
       clockInTime,
-      clockOutTime
+      clockOutTime,
+      tabbarItems,
     };
   }
 });

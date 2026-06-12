@@ -1,4 +1,4 @@
-import { httpResult } from './myPub.js';
+import { httpResult, setSessionStorage, tabbarItems } from './myPub.js';
 
 const { createApp, ref } = Vue;
 
@@ -15,10 +15,6 @@ const app = createApp({
     const notifyChecked = ref(true);
     const darkModeChecked = ref(false);
 
-    // 返回上一页
-    const goBack = () => {
-      window.history.back();
-    };
 
     // 单元格点击跳转跳转
     const onNavigate = (type) => {
@@ -68,13 +64,13 @@ const app = createApp({
       active,
       notifyChecked,
       darkModeChecked,
-      goBack,
       onNavigate,
       onDarkModeChange,
       clearCache,
       checkVersion,
       switchAccount,
-      logout
+      logout,
+      tabbarItems,
     };
   }
 });

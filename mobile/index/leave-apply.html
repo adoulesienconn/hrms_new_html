@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>请假申请</title>
+<script src="../vant/vue3.js"></script>
+<script src="../vant/vant.min.js"></script>
+<link rel="stylesheet" href="../vant/index.css">
+<link rel="stylesheet" href="../css/leave-apply.css">
+</head>
+<body>
+    <div id="app" v-cloak>
+        <div class="app-container">
+
+            <div style="position: relative; height: 0; z-index: 100;">
+                <button @click="handleBack" class="back-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <h3 style="text-align: center; padding-top: 16px; color: white; margin: 0; font-weight: bold;">
+                    {{ showPage === 'base_page' ? '请假申请' : openTitle }}
+                </h3>
+            </div>
+
+            <div class="header"></div>
+
+            <div class="content-card">
+                <div class="screen-title" style="margin-bottom: 4px;">请假申请提交</div>
+                <p style="color: #999; font-size: 14px; margin-bottom: 20px;">请填写您的请假周期及具体事由</p>
+                
+                <div class="container">
+                    <div class="balance-info">
+                        <div class="balance-item">
+                            <div class="balance-label">年假余额</div>
+                            <div class="balance-value">{{ annualBalance }}天</div>
+                        </div>
+                        <div class="balance-item" style="border-left: 1px solid rgba(255,255,255,0.2); border-right: 1px solid rgba(255,255,255,0.2);">
+                            <div class="balance-label">调休余额</div>
+                            <div class="balance-value">{{ compensatoryBalance }}小时</div>
+                        </div>
+                        <div class="balance-item">
+                            <div class="balance-label">本年已请</div>
+                            <div class="balance-value">{{ usedDays }}天</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section-title">
+                        <van-icon name="apps-o" />
+                        请假类型
+                    </div>
+                    <div class="type-grid">
+                        <div 
+                            class="type-item" 
+                            :class="{ active: leaveForm.type === item.value }"
+                            v-for="item in leaveTypes"
+                            :key="item.value"
+                            @click="selectType(item.value)">
+                            <van-icon :name="item.icon" />
+                            <span class="type-name">{{ item.label }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section-title">
+                        <van-icon name="clock-o" />
+                        请假时间
+                    </div>
+                    <div class="quick-time">
+                        <div 
+                            class="quick-time-item"
+                            :class="{ active: quickTime === 'today' }"
+                            @click="selectQuickTime('today')">
+                            今天
+                        </div>
+                        <div 
+                            class="quick-time-item"
+                            :class="{ active: quickTime === 'tomorrow' }"
+                            @click="selectQuickTime('tomorrow')">
+                            明天
+                        </div>
+                        <div 
+                            class="quick-time-item"
+                            :class="{ active: quickTime === 'yesterday' }"
+                            @click="selectQuickTime('yesterday')">
+                            昨天
+                        </div>
+                        <div 
+                            class="quick-time-item"
+                            :class="{ active: quickTime === 'custom' }"
+                            @click="selectQuickTime('custom')">
+                            其它
+                        </div>
+                    </div>
+                    
+                    <div class="custom-time" v-if="quickTime === 'custom'">
+                        <div class="time-field" @click="showStartPicker = true">
+                            <div class="time-label">开始时间</div>
+                            <div class="time-value">
+                                <span :style="{ color: leaveForm.startTime ? '#323233' : '#c8c9cc' }">
+                                    {{ leaveForm.startTime || '请选择开始时间' }}
+                                </span>
+                                <van-icon name="arrow" />
+                            </div>
+                        </div>
+                        <div class="time-field" @click="showEndPicker = true">
+                            <div class="time-label">结束时间</div>
+                            <div class="time-value">
+                                <span :style="{ color: leaveForm.endTime ? '#323233' : '#c8c9cc' }">
+                                    {{ leaveForm.endTime || '请选择结束时间' }}
+                                </span>
+                                <van-icon name="arrow" />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="duration-field">
+                        <span class="duration-label">折合时长：</span>
+                        <span class="duration-value">{{ duration }}</span>
+                        <span class="duration-unit">天</span>
+                    </div>
+                    
+                    <div style="margin-top: 16px; border: 1px solid #edf2f7; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.01)">
+                        <van-field
+                            v-model="leaveForm.reason"
+                            label="请假原因"
+                            type="textarea"
+                            rows="3"
+                            autosize
+                            placeholder="请输入详细请假原因（必填）"
+                            maxlength="200"
+                            show-word-limit
+                            required>
+                        </van-field>
+                    </div>
+                    
+                    <div class="upload-area">
+                        <div class="form-section-title" style="margin: 0;">
+                            <van-icon name="photo-o" />
+                            附件上传
+                        </div>
+                        <div class="upload-list">
+                            <div class="upload-item" v-for="(img, index) in leaveForm.images" :key="index">
+                                <img :src="img" />
+                                <div class="delete-btn" @click="deleteImage(index)">
+                                    <van-icon name="cross" />
+                                </div>
+                            </div>
+                            <div class="upload-add" @click="uploadImage" v-if="leaveForm.images.length < 9">
+                                <van-icon name="plus" />
+                                <span>上传图片</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="policy-section">
+                        <div class="policy-title">
+                            <van-icon name="warning-o" />
+                            请假制度说明须知
+                        </div>
+                        <div class="policy-content">
+                            <div class="policy-item">年假：每年5-15天，根据工龄确定，需提前3天申请</div>
+                            <div class="policy-item">病假：需提供医院证明，全年累计不超过30天</div>
+                            <div class="policy-item">事假：需提前1天申请，全年累计不超过20天</div>
+                            <div class="policy-item">调休：需先有加班记录，按1:1比例抵扣</div>
+                            <div class="policy-item">产假：女员工享有98天产假，需提前15天申请</div>
+                            <div class="policy-item">婚假：依法登记结婚享有3天婚假</div>
+                        </div>
+                    </div>
+
+                    <div class="submit-btn-box">
+                        <van-button 
+                            round 
+                            block 
+                            type="primary" 
+                            style="background: #1989fa; border-color: #1989fa; font-weight: bold; height: 44px;"
+                            @click="submitLeave"
+                        >
+                            提交申请
+                        </van-button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        
+        <van-popup v-model:show="showStartPicker" position="bottom" round>
+            <van-date-picker
+                v-model="currentStartDate"
+                title="选择开始日期"
+                :min-date="minDate"
+                :max-date="maxDate"
+                @confirm="onStartDateConfirm"
+                @cancel="showStartPicker = false">
+            </van-date-picker>
+        </van-popup>
+        
+        <van-popup v-model:show="showEndPicker" position="bottom" round>
+            <van-date-picker
+                v-model="currentEndDate"
+                title="选择结束日期"
+                :min-date="minDate"
+                :max-date="maxDate"
+                @confirm="onEndDateConfirm"
+                @cancel="showEndPicker = false">
+            </van-date-picker>
+        </van-popup>
+        
+        <van-popup v-model:show="showStartTimePicker" position="bottom" round>
+            <van-picker
+                :columns="timeColumns"
+                @confirm="onStartTimeConfirm"
+                @cancel="showStartTimePicker = false">
+            </van-picker>
+        </van-popup>
+        
+        <van-popup v-model:show="showEndTimePicker" position="bottom" round>
+            <van-picker
+                :columns="timeColumns"
+                @confirm="onEndTimeConfirm"
+                @cancel="showEndTimePicker = false">
+            </van-picker>
+        </van-popup>
+    </div>
+    
+    <script type="module" src="../js/leave-apply.js"></script>
+</body>
+
+</html>

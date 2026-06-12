@@ -17,7 +17,7 @@ export const httpResult = async (path, body) => {
     //body: JSON.stringify(body)
   });
   if (!response.ok) {
-    ElementPlus.ElMessage({
+    showFailToast({
       message: '网络响应不正常.',
       type: 'error',
       plain: true,
@@ -26,7 +26,7 @@ export const httpResult = async (path, body) => {
   }
   const result = await response.json()
   if (result.code != '0') {
-    ElementPlus.ElMessage({
+    showFailToast({
       message: result.message,
       type: 'error',
       plain: true,

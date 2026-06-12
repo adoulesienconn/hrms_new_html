@@ -1,0 +1,417 @@
+/* ==========================================================================
+   1. 全局变量与基础重置 (Reset & Variables)
+   ========================================================================== */
+:root {
+    /* 恢复 Vant 主色调为原本的蓝色 */
+    --van-blue: #1a8cff;
+    --van-primary-color: #1a8cff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #f7f9fc;
+    color: #333;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+#app {
+    width: 100%;
+    height: 100%;
+    max-width: 540px; /* 兼容了后半段定义的 540px */
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+}
+
+::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Edge 隐藏滚动条 */
+}
+
+
+/* ==========================================================================
+   2. 移动端容器与布局 (Layout & Container)
+   ========================================================================== */
+.app-container {
+    width: 100vw;
+    max-width: 480px;
+    height: 100%;
+    background-color: #f7f9fc;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+/* 顶部渐变页眉 */
+.header {
+    background: linear-gradient(135deg, #409EFF 100%);
+    padding: 40px 20px 60px 20px;
+    text-align: center;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.header h1 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+}
+
+.header p {
+    font-size: 13px;
+    opacity: 0.85;
+    line-height: 1.5;
+}
+
+/* 绝对定位的返回按钮 */
+.back-btn {
+    position: absolute; 
+    top: 12px; 
+    left: 12px; 
+    z-index: 100; 
+    background: rgba(255,255,255,0.25); 
+    border: none; 
+    border-radius: 50%; 
+    width: 36px; 
+    height: 36px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    cursor: pointer; 
+    backdrop-filter: blur(4px);
+}
+
+/* 主体内容卡片 */
+.content-card {
+    background-color: #ffffff;
+    border-radius: 20px 20px 0 0;
+    margin-top: -25px;
+    flex: 1;
+    padding: 24px 16px 70px 16px !important; /* 合并了底部的 padding-bottom 避坑指南 */
+    box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.03);
+    overflow-y: auto;
+    min-height: 0;
+}
+
+
+/* ==========================================================================
+   3. 表单、步骤条与交互组件 (Forms & Steps)
+   ========================================================================== */
+.steps-wrapper {
+    margin-bottom: 20px;
+    padding: 0 4px;
+}
+
+.steps-wrapper .van-step--active .van-step__circle {
+    box-shadow: 0 0 10px rgba(26, 140, 255, 0.45);
+}
+
+.step-indicator { 
+    padding: 16px; 
+    background: #fff; 
+    margin-bottom: 12px; 
+}
+
+/* 表单分屏控制 */
+.form-screen {
+    display: none;
+}
+
+.form-screen.active {
+    display: block;
+    animation: fadeIn 0.35s ease;
+}
+
+.screen-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 18px;
+    padding-left: 10px;
+    border-left: 4px solid #1a8cff; 
+    line-height: 1.3;
+}
+
+/* 按钮组 */
+.btn-group {
+    margin: 24px 16px; 
+    display: flex; 
+    gap: 12px; 
+}
+
+.btn-group .van-button {
+    flex: 1;
+    border-radius: 50px !important;
+    font-size: 15px;
+    font-weight: 500;
+    height: 46px;
+}
+
+.btn-group.single-btn .van-button {
+    flex: none;
+    width: 100%;
+}
+
+/* Vant Field 样式微调 */
+.form-screen .van-field {
+    margin-bottom: 2px;
+    border-radius: 8px;
+}
+
+.form-screen .van-field__control {
+    font-size: 15px;
+}
+
+.form-screen .van-field__label {
+    font-weight: 500;
+    color: #475569;
+    font-size: 14px;
+}
+
+.form-screen .van-field--textarea .van-field__control {
+    min-height: 90px;
+}
+
+.van-field--clickable {
+    cursor: pointer;
+}
+
+/* 性别单选 */
+.gender-radio-group {
+    padding: 4px 0;
+}
+
+.gender-radio-group .van-radio {
+    margin-right: 24px;
+}
+
+
+/* ==========================================================================
+   4. 考勤与卡片组件 (Attendance & Custom Cards)
+   ========================================================================== */
+.attendance-card {
+    background: linear-gradient(135deg, #409EFF 0%, #1a8cff 100%);
+    border-radius: 12px;
+    padding: 18px;
+    color: white;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(26, 140, 255, 0.25);
+}
+
+.attendance-grid {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+    text-align: center;
+}
+
+.attendance-grid-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.grid-num {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 3px;
+}
+
+.grid-label {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+/* 通用列表/信息卡片容器 */
+.info-card-group, .cell-box {
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #edf2f7;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+    margin-bottom: 14px;
+}
+
+.info-card-group {
+    padding: 4px 0;
+}
+
+.cell-box {
+    transition: all 0.2s ease;
+}
+
+.cell-box:active {
+    background-color: #f2f3f5;
+}
+
+/* 卡片内部 Vant Cell 微调 */
+.info-card-group .van-cell {
+    align-items: flex-start;
+}
+
+.info-card-group .van-cell__title {
+    flex: 0 0 86px;
+    color: #475569;
+}
+
+.info-card-group .van-cell__value {
+    color: #323233;
+    word-break: break-all;
+    text-align: right;
+}
+
+/* 描述文本统一合并 (工作、教育、家庭描述) */
+.work-desc, .edu-desc, .fam-desc {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0 16px 14px 16px;
+    color: #646566;
+    font-size: 13px;
+    line-height: 1.6;
+    word-break: break-all;
+    text-align: justify;
+}
+
+/* 卡片分组头部与标题 */
+.group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 2px 14px 2px;
+}
+
+.header-title {
+    color: #a39da0;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.header-edit-btn, .header-add-btn {
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.header-edit-btn {
+    font-size: 14px;
+    color: #1989fa;
+}
+
+.header-add-btn {
+    font-size: 20px;
+    color: #1989fa;
+    display: inline-flex;
+}
+
+/* 表单容器标题栏 */
+.form-container {
+    padding-top: 8px;
+}
+
+.form-title-bar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 4px 2px;
+}
+
+.form-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #323233;
+}
+
+
+/* ==========================================================================
+   5. 弹出层、页脚与动画 (Popups, Footer & Animation)
+   ========================================================================== */
+/* Picker 顶部工具栏 */
+.picker-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: #fff;
+    border-bottom: 1px solid #f0f0f0;
+    user-select: none;
+}
+
+.picker-toolbar .cancel-btn, .picker-toolbar .confirm-btn {
+    font-size: 15px;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+
+.picker-toolbar .cancel-btn {
+    color: #969799;
+}
+
+.picker-toolbar .confirm-btn {
+    color: #1a8cff; 
+    font-weight: 600;
+}
+
+.picker-toolbar .title {
+    font-size: 15px;
+    font-weight: 500;
+    color: #323233;
+}
+
+/* 限制底边弹出层与遮罩层的宽度 */
+.van-popup--bottom, .van-overlay {
+    max-width: 480px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+}
+
+.van-popup--bottom {
+    width: 100% !important;
+    border-radius: 20px 20px 0 0 !important; 
+}
+
+/* 标签栏绝对定位在容器内 */
+.app-container .van-tabbar--fixed {
+    position: absolute;
+    width: 100%;
+    left: 0;
+    bottom: 0;
+}
+
+/* 页脚版权 */
+.footer {
+    text-align: center;
+    padding: 18px 0;
+    font-size: 12px;
+    color: #94a3b8;
+    background-color: #ffffff;
+    flex-shrink: 0;
+    border-top: 1px solid #f0f0f0;
+}
+
+/* 动画 */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

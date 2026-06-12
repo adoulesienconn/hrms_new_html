@@ -13,13 +13,10 @@
     <van-cell title="我的工作经历" is-link url="onboarding-work-my.html" />
     <van-cell title="我的教育经历" is-link url="onboarding-edu-my.html" />
     <van-cell title="我的家庭信息" is-link url="onboarding-fam-my.html" />
-    <van-cell title="我的考勤明细" is-link url="attendance.html" />
+    <van-cell title="我的考勤明细" is-link url="attendance-my.html" />
   </div>
 
   <van-tabbar v-model="active">
-    <van-tabbar-item icon="list-switching" url="index.html">首页</van-tabbar-item>
-    <van-tabbar-item icon="user-o" url="my.html">我的</van-tabbar-item>
-    <van-tabbar-item icon="chat-o" url="contacts.html">消息</van-tabbar-item>
-    <van-tabbar-item icon="setting-o" url="settings.html">设置</van-tabbar-item>
+    <van-tabbar-item v-for="item in tabbarItems" :key="item.text" :icon="item.icon" :url="item.url">{{ item.text }}</van-tabbar-item>
   </van-tabbar>
 </div>
