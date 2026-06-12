@@ -34,7 +34,7 @@ export const httpResult = async (path, body) => {
       plain: true,
     })
     if (result.code == 110) {
-      location.assign('login_views.html')
+      location.assign('login.html')
     }
     return false
   }
@@ -62,3 +62,10 @@ export const getSessionStorage = (key) => {
     return null
   }
 }
+
+export const tabbarItems = [
+  { icon: 'chat-o', url: 'index.html', text: '消息' },
+  { icon: 'wap-home-o', url: 'index.html', text: '主页' },
+  { icon: 'friends-o', text: '同事' },
+  { icon: 'user-o', url: 'my.html', text: '我的' }
+];
