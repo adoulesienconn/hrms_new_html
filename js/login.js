@@ -12,7 +12,7 @@ const app = createApp({
 		// 表单数据
 		const form = reactive({
 			username: localStorage.getItem('rememberUsername') || '',
-			password: sessionStorage.getItem('rememberUsername') || '',
+			password: sessionStorage.getItem('rememberPassword') || '',
 			remember: !!localStorage.getItem('rememberUsername') // !! 转换为布尔值
 
 			// localStorage：持久存储，关闭浏览器后仍存在，适合保存长期数据（如记住密码）
