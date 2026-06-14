@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作总结</title>
+    <script src="vant/vue3.js"></script>
+    <script src="vant/vant.min.js"></script>
+    <link rel="stylesheet" href="vant/index.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            min-height: 100vh;
+            background: #f5f7fa;
+        }
+        .van-nav-bar {
+            background: linear-gradient(135deg, #1677FF 0%, #40a9ff 100%);
+        }
+        .van-nav-bar__title,
+        .van-nav-bar .van-icon {
+            color: #fff;
+        }
+        .container {
+            padding: 12px;
+            padding-bottom: 80px;
+        }
+        .form-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(100, 101, 102, 0.08);
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-title .van-icon {
+            color: #1677FF;
+            font-size: 18px;
+        }
+        .balance-info {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: rgba(255, 151, 106, 0.1);
+            border-radius: 8px;
+        }
+        .balance-item {
+            text-align: center;
+            flex: 1;
+        }
+        .balance-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        .balance-value {
+            font-size: 16px;
+            color: #ff976a;
+            font-weight: 600;
+        }
+        .type-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        .type-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 8px;
+            border-radius: 8px;
+            background: #f5f7fa;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+            gap: 8px;
+        }
+        .type-item.active {
+            background: rgba(22, 119, 255, 0.1);
+            border-color: #1677FF;
+        }
+        .type-item .van-icon {
+            font-size: 20px;
+            color: #1677FF;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+        .type-item .type-name {
+            font-size: 13px;
+            color: #333;
+            display: flex;
+            align-items: center;
+        }
+        .type-item.active .type-name {
+            color: #1677FF;
+            font-weight: 500;
+        }
+        .quick-time {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .quick-time-item {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            border-radius: 8px;
+            background: #f5f7fa;
+            border: 2px solid transparent;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .quick-time-item.active {
+            background: rgba(22, 119, 255, 0.1);
+            border-color: #1677FF;
+            color: #1677FF;
+            font-weight: 500;
+        }
+        .date-field {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .date-label {
+            width: 80px;
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+        .date-value {
+            flex: 1;
+            padding: 10px 12px;
+            background: #f5f7fa;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .date-value .van-icon {
+            color: #999;
+        }
+        .content-item {
+            background: #f5f7fa;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .content-number {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1677FF;
+        }
+        .content-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .content-action-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #fff;
+            border: 1px solid #e8e8e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .content-action-btn:active {
+            opacity: 0.7;
+        }
+        .content-action-btn .van-icon {
+            font-size: 14px;
+            color: #666;
+        }
+        .content-action-btn.danger .van-icon {
+            color: #ee0a24;
+        }
+        .add-content-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(22, 119, 255, 0.05);
+            border: 2px dashed #1677FF;
+            color: #1677FF;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .add-content-btn:active {
+            opacity: 0.8;
+        }
+        .policy-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(100, 101, 102, 0.08);
+        }
+        .policy-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .policy-title .van-icon {
+            color: #ff976a;
+            font-size: 16px;
+        }
+        .policy-content {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.8;
+        }
+        .policy-item {
+            margin-bottom: 8px;
+            padding-left: 16px;
+            position: relative;
+        }
+        .policy-item::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #1677FF;
+        }
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            padding: 12px 16px;
+            box-shadow: 0 -2px 12px rgba(100, 101, 102, 0.08);
+            z-index: 100;
+        }
+        .submit-btn {
+            width: 100%;
+            height: 48px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #1677FF 0%, #40a9ff 100%);
+            border: none;
+            color: #fff;
+        }
+        .submit-btn:active {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app" v-cloak>
+        <van-nav-bar left-arrow title="工作总结" @click-left="goBack"></van-nav-bar>
+        
+        <div class="container">
+            <div class="form-card">
+                <div class="card-title">
+                    <van-icon name="apps-o" />
+                    总结类型
+                </div>
+                <div class="type-grid">
+                    <div 
+                        class="type-item" 
+                        :class="{ active: summaryForm.type === item.value }"
+                        v-for="item in summaryTypes"
+                        :key="item.value"
+                        @click="selectType(item.value)">
+                        <van-icon :name="item.icon" />
+                        <span class="type-name">{{ item.label }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <div class="card-title">
+                    <van-icon name="calendar-o" />
+                    总结周期
+                </div>
+                
+                <div v-if="summaryForm.type === 'daily'">
+                    <div class="quick-time">
+                        <div 
+                            class="quick-time-item"
+                            :class="{ active: quickPeriod === 'today' }"
+                            @click="selectQuickPeriod('today')">
+                            今天
+                        </div>
+                        <div 
+                            class="quick-time-item"
+                            :class="{ active: quickPeriod === 'yesterday' }"
+                            @click="selectQuickPeriod('yesterday')">
+                            昨天
+                        </div>
+                        <div 
+                            class="quick-time-item"
+                            :class="{ active: quickPeriod === 'custom' }"
+                            @click="selectQuickPeriod('custom')">
+                            自定义
+                        </div>
+                    </div>
+                    <div v-if="quickPeriod === 'custom'" class="date-field">
+                        <div class="date-label">选择日期</div>
+                        <div class="date-value" @click="showDatePicker = true">
+                            <span>{{ summaryForm.date || '请选择日期' }}</span>
+                            <van-icon name="arrow" />
+                        </div>
+                    </div>
+                </div>
+                
+                <div v-else-if="summaryForm.type === 'weekly'">
+                    <div class="quick-time">
+                        <div 
+                            class="quick-time-item"
+                            :class="{ active: quickPeriod === 'thisWeek' }"
+                            @click="selectQuickPeriod('thisWeek')">
+                            本周
+                        </div>
+                        <div 
+                            class="quick-time-item"
+                            :class="{ active: quickPeriod === 'lastWeek' }"
+                            @click="selectQuickPeriod('lastWeek')">
+                            上周
+                        </div>
+                        <div 
+                            class="quick-time-item"
+                            :class="{ active: quickPeriod === 'custom' }"
+                            @click="selectQuickPeriod('custom')">
+                            自定义
+                        </div>
+                    </div>
+                    <div v-if="quickPeriod === 'custom'" class="date-field">
+                        <div class="date-label">选择周</div>
+                        <div class="date-value" @click="showWeekPicker = true">
+                            <span>{{ weekDisplay || '请选择周' }}</span>
+                            <van-icon name="arrow" />
+                        </div>
+                    </div>
+                </div>
+                
+                <div v-else-if="summaryForm.type === 'monthly'">
+                    <div class="quick-time">
+                        <div 
+                            class="quick-time-item"
+                            :class="{ active: quickPeriod === 'thisMonth' }"
+                            @click="selectQuickPeriod('thisMonth')">
+                            本月
+                        </div>
+                        <div 
+                            class="quick-time-item"
+                            :class="{ active: quickPeriod === 'lastMonth' }"
+                            @click="selectQuickPeriod('lastMonth')">
+                            上月
+                        </div>
+                        <div 
+                            class="quick-time-item"
+                            :class="{ active: quickPeriod === 'custom' }"
+                            @click="selectQuickPeriod('custom')">
+                            自定义
+                        </div>
+                    </div>
+                    <div v-if="quickPeriod === 'custom'" class="date-field">
+                        <div class="date-label">选择月份</div>
+                        <div class="date-value" @click="showMonthPicker = true">
+                            <span>{{ monthDisplay || '请选择月份' }}</span>
+                            <van-icon name="arrow" />
+                        </div>
+                    </div>
+                </div>
+                
+                <div v-else>
+                    <div class="date-field">
+                        <div class="date-label">开始日期</div>
+                        <div class="date-value" @click="showStartDatePicker = true">
+                            <span>{{ summaryForm.startDate || '请选择开始日期' }}</span>
+                            <van-icon name="arrow" />
+                        </div>
+                    </div>
+                    <div class="date-field">
+                        <div class="date-label">结束日期</div>
+                        <div class="date-value" @click="showEndDatePicker = true">
+                            <span>{{ summaryForm.endDate || '请选择结束日期' }}</span>
+                            <van-icon name="arrow" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <div class="card-title">
+                    <van-icon name="todo-list-o" />
+                    工作内容
+                </div>
+                
+                <div v-for="(item, index) in summaryForm.contents" :key="index" class="content-item">
+                    <div class="content-header">
+                        <span class="content-number">{{ index + 1 }}.</span>
+                        <div class="content-actions">
+                            <div class="content-action-btn" @click="moveUpContent(index)" v-if="index > 0">
+                                <van-icon name="arrow-up" />
+                            </div>
+                            <div class="content-action-btn" @click="moveDownContent(index)" v-if="index < summaryForm.contents.length - 1">
+                                <van-icon name="arrow-down" />
+                            </div>
+                            <div class="content-action-btn" @click="insertContent(index)">
+                                <van-icon name="plus" />
+                            </div>
+                            <div class="content-action-btn danger" @click="deleteContent(index)">
+                                <van-icon name="delete-o" />
+                            </div>
+                        </div>
+                    </div>
+                    <van-field
+                        v-model="item.text"
+                        type="textarea"
+                        rows="2"
+                        autosize
+                        placeholder="请输入工作内容"
+                        maxlength="200"
+                        show-word-limit>
+                    </van-field>
+                </div>
+                
+                <div class="add-content-btn" @click="addContent">
+                    <van-icon name="plus" />
+                    添加工作内容
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <div class="card-title">
+                    <van-icon name="warning-o" />
+                    遇到的问题
+                </div>
+                <van-field
+                    v-model="summaryForm.problem"
+                    type="textarea"
+                    rows="3"
+                    autosize
+                    placeholder="请描述工作中遇到的问题和困难"
+                    maxlength="300"
+                    show-word-limit>
+                </van-field>
+            </div>
+            
+            <div class="policy-card">
+                <div class="policy-title">
+                    <van-icon name="info-o" />
+                    总结制度说明
+                </div>
+                <div class="policy-content">
+                    <div class="policy-item">日报：每日下班前提交，记录当日工作进展</div>
+                    <div class="policy-item">周报：每周五下班前提交，总结本周工作</div>
+                    <div class="policy-item">月报：每月最后一个工作日提交，需包含数据分析</div>
+                    <div class="policy-item">其它：专项工作总结，根据项目需要提交</div>
+                    <div class="policy-item">总结需经直属领导审阅后方可归档</div>
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <div class="card-title">
+                    <van-icon name="chart-o" />
+                    总结统计
+                </div>
+                <div class="balance-info">
+                    <div class="balance-item">
+                        <div class="balance-label">本月已写</div>
+                        <div class="balance-value">{{ monthCount }}篇</div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-label">待审阅</div>
+                        <div class="balance-value">{{ pendingCount }}篇</div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-label">本年已写</div>
+                        <div class="balance-value">{{ yearCount }}篇</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bottom-bar">
+            <button class="submit-btn" @click="submitSummary">
+                提交总结
+            </button>
+        </div>
+        
+        <van-popup v-model:show="showDatePicker" position="bottom" round>
+            <van-date-picker
+                v-model="currentDate"
+                title="选择日期"
+                :min-date="minDate"
+                :max-date="maxDate"
+                @confirm="onDateConfirm"
+                @cancel="showDatePicker = false">
+            </van-date-picker>
+        </van-popup>
+        
+        <van-popup v-model:show="showStartDatePicker" position="bottom" round>
+            <van-date-picker
+                v-model="currentStartDate"
+                title="选择开始日期"
+                :min-date="minDate"
+                :max-date="maxDate"
+                @confirm="onStartDateConfirm"
+                @cancel="showStartDatePicker = false">
+            </van-date-picker>
+        </van-popup>
+        
+        <van-popup v-model:show="showEndDatePicker" position="bottom" round>
+            <van-date-picker
+                v-model="currentEndDate"
+                title="选择结束日期"
+                :min-date="minDate"
+                :max-date="maxDate"
+                @confirm="onEndDateConfirm"
+                @cancel="showEndDatePicker = false">
+            </van-date-picker>
+        </van-popup>
+        
+        <van-popup v-model:show="showWeekPicker" position="bottom" round>
+            <van-picker-group
+                title="选择周"
+                next-step-text="下一步"
+                :tabs="['选择年月', '选择周']"
+                @confirm="onWeekConfirm"
+                @cancel="showWeekPicker = false">
+                <van-date-picker
+                    v-model="currentMonth"
+                    :columns-type="['year', 'month']"
+                    :min-date="minDate"
+                    :max-date="maxDate">
+                </van-date-picker>
+                <van-picker
+                    :columns="weekColumns"
+                    v-model="currentWeek">
+                </van-picker>
+            </van-picker-group>
+        </van-popup>
+        
+        <van-popup v-model:show="showMonthPicker" position="bottom" round>
+            <van-date-picker
+                v-model="currentSelectMonth"
+                title="选择月份"
+                :columns-type="['year', 'month']"
+                :min-date="minDate"
+                :max-date="maxDate"
+                @confirm="onMonthConfirm"
+                @cancel="showMonthPicker = false">
+            </van-date-picker>
+        </van-popup>
+    </div>
+    
+    <script type="module" src="js/summary-apply.js"></script>
+</body>
+
+</html>

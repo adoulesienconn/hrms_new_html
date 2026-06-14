@@ -3,6 +3,12 @@ const { showSuccessToast, showFailToast, showConfirmDialog } = vant;
 
 createApp({
     setup() {
+        const userInfo = ref({
+            name: '张三',
+            department: '华为集团/技术服务公司/研发中心/前端组',
+            position: '高级工程师'
+        });
+        
         const leaveTypes = ref([
             { label: '事假', value: 'personal', icon: 'user-o' },
             { label: '病假', value: 'sick', icon: 'shield-o' },
@@ -26,30 +32,32 @@ createApp({
             images: []
         });
         
-        const showStartPicker = ref(false);
-        const showEndPicker = ref(false);
         const showStartTimePicker = ref(false);
         const showEndTimePicker = ref(false);
         
         const currentStartDate = ref(['2024', '01', '15']);
         const currentEndDate = ref(['2024', '01', '15']);
+        const currentStartHour = ref(['09']);
+        const currentStartMinute = ref(['00']);
+        const currentEndHour = ref(['18']);
+        const currentEndMinute = ref(['00']);
         
         const minDate = new Date(2020, 0, 1);
         const maxDate = new Date(2030, 11, 31);
         
-        const timeColumns = ref([
-            { text: '08:00', value: '08:00' },
-            { text: '09:00', value: '09:00' },
-            { text: '10:00', value: '10:00' },
-            { text: '11:00', value: '11:00' },
-            { text: '12:00', value: '12:00' },
-            { text: '13:00', value: '13:00' },
-            { text: '14:00', value: '14:00' },
-            { text: '15:00', value: '15:00' },
-            { text: '16:00', value: '16:00' },
-            { text: '17:00', value: '17:00' },
-            { text: '18:00', value: '18:00' }
-        ]);
+        const hourColumns = ref(
+            Array.from({ length: 24 }, (_, i) => ({
+                text: String(i).padStart(2, '0') + '时',
+                value: String(i).padStart(2, '0')
+            }))
+        );
+        
+        const minuteColumns = ref(
+            Array.from({ length: 60 }, (_, i) => ({
+                text: String(i).padStart(2, '0') + '分',
+                value: String(i).padStart(2, '0')
+            }))
+        );
         
         const duration = computed(() => {
             if (quickTime.value === 'custom' && leaveForm.startTime && leaveForm.endTime) {
@@ -97,33 +105,41 @@ createApp({
             }
         };
         
-        const onStartDateConfirm = ({ selectedValues }) => {
-            const dateStr = selectedValues.join('-');
-            leaveForm.startTime = dateStr + ' 09:00';
-            showStartPicker.value = false;
+        const openStartTimePicker = () => {
+            const now = new Date();
+            currentStartDate.value = [
+                String(now.getFullYear()),
+                String(now.getMonth() + 1).padStart(2, '0'),
+                String(now.getDate()).padStart(2, '0')
+            ];
+            currentStartHour.value = ['09'];
+            currentStartMinute.value = ['00'];
+            showStartTimePicker.value = true;
         };
         
-        const onEndDateConfirm = ({ selectedValues }) => {
-            const dateStr = selectedValues.join('-');
-            leaveForm.endTime = dateStr + ' 18:00';
-            showEndPicker.value = false;
+        const openEndTimePicker = () => {
+            const now = new Date();
+            currentEndDate.value = [
+                String(now.getFullYear()),
+                String(now.getMonth() + 1).padStart(2, '0'),
+                String(now.getDate()).padStart(2, '0')
+            ];
+            currentEndHour.value = ['18'];
+            currentEndMinute.value = ['00'];
+            showEndTimePicker.value = true;
         };
         
-        const onStartTimeConfirm = ({ selectedOptions }) => {
-            const timeStr = selectedOptions[0].value;
-            if (leaveForm.startTime) {
-                const datePart = leaveForm.startTime.split(' ')[0];
-                leaveForm.startTime = datePart + ' ' + timeStr;
-            }
+        const onStartTimeConfirm = () => {
+            const dateStr = currentStartDate.value.join('-');
+            const timeStr = currentStartHour.value[0] + ':' + currentStartMinute.value[0];
+            leaveForm.startTime = dateStr + ' ' + timeStr;
             showStartTimePicker.value = false;
         };
         
-        const onEndTimeConfirm = ({ selectedOptions }) => {
-            const timeStr = selectedOptions[0].value;
-            if (leaveForm.endTime) {
-                const datePart = leaveForm.endTime.split(' ')[0];
-                leaveForm.endTime = datePart + ' ' + timeStr;
-            }
+        const onEndTimeConfirm = () => {
+            const dateStr = currentEndDate.value.join('-');
+            const timeStr = currentEndHour.value[0] + ':' + currentEndMinute.value[0];
+            leaveForm.endTime = dateStr + ' ' + timeStr;
             showEndTimePicker.value = false;
         };
         
@@ -147,7 +163,6 @@ createApp({
                 });
                 leaveForm.images.splice(index, 1);
             } catch (error) {
-                // 用户取消
             }
         };
         
@@ -176,7 +191,6 @@ createApp({
                     history.back();
                 }, 1500);
             } catch (error) {
-                // 用户取消
             }
         };
         
@@ -185,27 +199,31 @@ createApp({
         });
         
         return {
+            userInfo,
             leaveTypes,
             annualBalance,
             compensatoryBalance,
             usedDays,
             quickTime,
             leaveForm,
-            showStartPicker,
-            showEndPicker,
             showStartTimePicker,
             showEndTimePicker,
             currentStartDate,
             currentEndDate,
+            currentStartHour,
+            currentStartMinute,
+            currentEndHour,
+            currentEndMinute,
             minDate,
             maxDate,
-            timeColumns,
+            hourColumns,
+            minuteColumns,
             duration,
             goBack,
             selectType,
             selectQuickTime,
-            onStartDateConfirm,
-            onEndDateConfirm,
+            openStartTimePicker,
+            openEndTimePicker,
             onStartTimeConfirm,
             onEndTimeConfirm,
             uploadImage,
