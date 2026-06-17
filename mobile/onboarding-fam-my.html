@@ -134,30 +134,47 @@
     </div>
 
     <script type="module">
+        /**
+         * onboarding-fam-my.html — 我的家庭信息页
+         *
+         * 数据来源（只读 localStorage，不再读 sessionStorage）：
+         *   localStorage['hrms_my_family'] 由 onboarding-fam.js 在入职提交成功时写入
+         *   ⚠️ STORAGE_KEY 必须与 onboarding-fam.js 写入时的 key 保持完全一致
+         *
+         * 页面模式：
+         *   base_page — 列表展示所有家庭成员，可点击进入编辑，或点击"+"新增
+         *   open_page — 单条编辑/新增表单，保存后更新 localStorage 并回到列表页
+         */
         const { createApp, ref, reactive } = Vue;
 
         createApp({
             setup() {
-                const showPage = ref('base_page');
-                const openTitle = ref('');
-                const showRelationPicker = ref(false);
-                const activeIndex = ref(-1);
-                const pickerRelationValue = ref([]);
+                // ─── 页面状态 ────────────────────────────────────────────────────────
+                const showPage = ref('base_page');      // 'base_page'（列表）| 'open_page'（编辑）
+                const openTitle = ref('');              // 编辑页标题
+                const showRelationPicker = ref(false);  // 关系选择器显隐
+                const activeIndex = ref(-1);            // 当前编辑的列表索引，-1 表示新增
+                const pickerRelationValue = ref([]);    // 关系选择器当前回显值
+
+                // ─── 存储 key（必须与 onboarding-fam.js 写入时的 key 完全一致） ──────
+                // onboarding-fam.js 提交成功后写入：localStorage.setItem('hrms_my_family', ...)
                 const STORAGE_KEY = 'hrms_my_family';
 
-                const defaultFamilyList = [
-                    { name: '王梅', relation: '母子', phone: '13988888888', address: '广东省广州市天河区中山大道xx号' }
-                ];
-
+                // ─── 数据归一化：保证读出字段完整 ────────────────────────────────────
                 const normalizeFamily = (item = {}) => ({
-                    name: item.name || '',
+                    name:     item.name     || '',
                     relation: item.relation || '',
-                    phone: item.phone || '',
-                    address: item.address || ''
+                    phone:    item.phone    || '',
+                    address:  item.address  || ''
                 });
 
+                // ─── 数据加载 ──────────────────────────────────────────────────────────
+                // 【修改说明】只从 localStorage 读取，移除了原有的 sessionStorage 兜底逻辑。
+                // sessionStorage['familyData'] 是入职流程的临时数据，不应在"我的"页面展示。
+                // 入职提交后，onboarding-fam.js 已将数据写入 localStorage['hrms_my_family']。
+                // 若此 key 为空，返回空数组，列表页显示"目前有 0 位成员信息"。
                 const loadFamilyList = () => {
-                    const saved = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem('familyData');
+                    const saved = localStorage.getItem(STORAGE_KEY);
                     if (saved) {
                         try {
                             const data = JSON.parse(saved);
@@ -166,12 +183,16 @@
                             }
                         } catch (e) {}
                     }
-                    return defaultFamilyList.map(normalizeFamily);
+                    return []; // 未提交入职或数据损坏时，展示空列表
                 };
 
+                // familyList：列表展示数据，增删改后同步到 localStorage
                 const familyList = ref(loadFamilyList());
 
+                // formModel：编辑/新增表单的临时草稿
                 const formModel = reactive({ name: '', relation: '', phone: '', address: '' });
+
+                // 关系选项
                 const relationOptions = [
                     { text: '父子', value: '父子' },
                     { text: '母子', value: '母子' },
@@ -181,17 +202,23 @@
                     { text: '其他', value: '其他' }
                 ];
 
+                // ─── 持久化保存 ────────────────────────────────────────────────────────
+                // 每次列表发生变更（新增/编辑/删除）后调用，将最新列表写入 localStorage
                 const saveFamilyList = () => {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(familyList.value));
                 };
 
+                // ─── 关系选择器回显同步 ────────────────────────────────────────────────
+                // 进入编辑页时，将 formModel.relation 同步到选择器的回显状态
                 const syncRelationPicker = () => {
                     const matched = relationOptions.find(item => item.text === formModel.relation);
                     pickerRelationValue.value = matched ? [matched.value] : [];
                 };
 
+                // ─── 导航 ─────────────────────────────────────────────────────────────
                 const handleBack = () => {
                     if (showPage.value === 'open_page') {
+                        // 编辑页 → 返回列表页（放弃草稿，不保存）
                         showPage.value = 'base_page';
                     } else {
                         if (window.history.length > 1) {
@@ -202,6 +229,9 @@
                     }
                 };
 
+                // 进入编辑/新增页：
+                //   index > -1 → 编辑模式，将对应列表项拷贝到 formModel
+                //   index = -1 → 新增模式，formModel 置空
                 const goToOpenPage = (title, index = -1) => {
                     openTitle.value = title;
                     activeIndex.value = index;
@@ -214,23 +244,28 @@
                     showPage.value = 'open_page';
                 };
 
+                // ─── 关系选择器操作 ────────────────────────────────────────────────────
                 const openRelationPicker = () => {
                     syncRelationPicker();
                     showRelationPicker.value = true;
                 };
 
+                // 兼容 Vant3 / Vant4 两种事件参数格式
                 const onRelationConfirm = (value) => {
-                    const selectedText = value?.selectedOptions?.[0]?.text || value?.selectedValues?.[0] || value?.text || value;
+                    const selectedText  = value?.selectedOptions?.[0]?.text || value?.selectedValues?.[0] || value?.text || value;
                     const selectedValue = value?.selectedValues || [selectedText];
                     pickerRelationValue.value = selectedValue;
                     formModel.relation = selectedText;
                     showRelationPicker.value = false;
                 };
 
+                // ─── 表单保存（新增 or 编辑） ──────────────────────────────────────────
                 const onSubmit = () => {
                     if (activeIndex.value > -1) {
+                        // 编辑：覆盖对应索引的列表项
                         familyList.value[activeIndex.value] = { ...formModel };
                     } else {
+                        // 新增：追加到列表末尾
                         familyList.value.push({ ...formModel });
                     }
                     saveFamilyList();
@@ -241,6 +276,7 @@
                     });
                 };
 
+                // ─── 删除（仅编辑模式可用） ────────────────────────────────────────────
                 const onDelete = () => {
                     vant.showDialog({
                         title: '确认删除',
@@ -260,19 +296,19 @@
                 };
 
                 return {
-                    showPage, 
-                    openTitle, 
-                    showRelationPicker, 
-                    pickerRelationValue, 
-                    familyList, 
-                    formModel, 
-                    relationOptions, 
+                    showPage,
+                    openTitle,
+                    showRelationPicker,
+                    pickerRelationValue,
+                    familyList,
+                    formModel,
+                    relationOptions,
                     activeIndex,
-                    handleBack, 
-                    goToOpenPage, 
-                    openRelationPicker, 
-                    onRelationConfirm, 
-                    onSubmit, 
+                    handleBack,
+                    goToOpenPage,
+                    openRelationPicker,
+                    onRelationConfirm,
+                    onSubmit,
                     onDelete
                 }
             }

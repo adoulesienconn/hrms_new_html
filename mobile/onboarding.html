@@ -66,9 +66,9 @@
                             is-link
                             readonly
                             label="部门"
-                            placeholder="请选择加入的部门"
+                            :placeholder="deptLoading ? '部门加载中...' : '请选择加入的部门'"
                             :rules="[{ required: true, message: '请选择加入的部门' }]"
-                            @click="showDepartmentCascader = true"
+                            @click="!deptLoading && (showDepartmentCascader = true)"
                             required
                         ></van-field>
                         <van-popup v-model:show="showDepartmentCascader" round position="bottom">

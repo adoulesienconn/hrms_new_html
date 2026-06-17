@@ -140,55 +140,45 @@
     </div>
 
     <script type="module">
+        /**
+         * onboarding-work-my.html — 我的工作经历页
+         *
+         * 数据来源（只读 localStorage）：
+         *   localStorage['hrms_my_work'] 由 onboarding-fam.js 在入职提交成功时写入
+         *   ⚠️ STORAGE_KEY 必须与 onboarding-fam.js 写入时的 key 保持完全一致
+         *
+         * 页面模式：
+         *   base_page — 列表展示所有工作经历，可点击进入编辑，或点击"+"新增
+         *   open_page — 单条编辑/新增表单，保存后更新 localStorage 并回到列表页
+         */
         const { createApp, ref, reactive } = Vue;
 
         createApp({
             setup() {
-                const showPage = ref('base_page');
-                const openTitle = ref('');
-                const activeIndex = ref(-1);
+                // ─── 页面状态 ────────────────────────────────────────────────────────
+                const showPage = ref('base_page');  // 'base_page'（列表）| 'open_page'（编辑）
+                const openTitle = ref('');          // 编辑页标题
+                const activeIndex = ref(-1);        // 当前编辑的列表索引，-1 表示新增
+
+                // ─── 存储 key（必须与 onboarding-fam.js 写入时的 key 完全一致） ──────
+                // onboarding-fam.js 提交成功后写入：localStorage.setItem('hrms_my_work', ...)
                 const STORAGE_KEY = 'hrms_my_work';
 
-                const defaultWorkList = [
-                    {
-                        company: '广州xxx文化创意有限公司',
-                        period: '2024.11 - 2025.12',
-                        position: '前端工程师',
-                        salary: '15000',
-                        witness: '',
-                        witnessContact: '',
-                        content: '负责公司官网及内部管理系统前端开发，使用 Vue3 + Vant 完成移动端适配，推动核心页面性能提升30%。'
-                    },
-                    {
-                        company: '广州xxx网络科技有限公司',
-                        period: '2022.06 - 2024.10',
-                        position: '前端工程师',
-                        salary: '12000',
-                        witness: '',
-                        witnessContact: '',
-                        content: '参与电商平台前端迭代开发，负责活动页面搭建与组件封装，协同后端完成多个业务模块上线。'
-                    },
-                    {
-                        company: '广州xxx信息技术有限公司',
-                        period: '2020.07 - 2022.05',
-                        position: '初级前端工程师',
-                        salary: '8000',
-                        witness: '',
-                        witnessContact: '',
-                        content: '参与企业内部 OA 系统的前端开发与维护，熟悉基础业务流程，完成多个功能模块的独立交付。'
-                    }
-                ];
-
+                // ─── 数据归一化：保证读出字段完整 ────────────────────────────────────
                 const normalizeWork = (item = {}) => ({
-                    company: item.company || '',
-                    period: item.period || '',
-                    position: item.position || '',
-                    salary: item.salary || '',
-                    witness: item.witness || '',
+                    company:        item.company        || '',
+                    period:         item.period         || '',
+                    position:       item.position       || '',
+                    salary:         item.salary         || '',
+                    witness:        item.witness        || '',
                     witnessContact: item.witnessContact || '',
-                    content: item.content || ''
+                    content:        item.content        || ''
                 });
 
+                // ─── 数据加载 ──────────────────────────────────────────────────────────
+                // 只从 localStorage 读取（本页从未依赖 sessionStorage，无需修改）。
+                // 入职提交后，onboarding-fam.js 已将数据写入 localStorage['hrms_my_work']。
+                // 若此 key 为空，返回空数组，列表页显示"目前有 0 条工作经历"。
                 const loadWorkList = () => {
                     const saved = localStorage.getItem(STORAGE_KEY);
                     if (saved) {
@@ -199,39 +189,41 @@
                             }
                         } catch (e) {}
                     }
-                    return defaultWorkList.map(normalizeWork);
+                    return []; // 未提交入职或数据损坏时，展示空列表
                 };
 
+                // workList：列表展示数据，增删改后同步到 localStorage
                 const workList = ref(loadWorkList());
 
+                // workForm：编辑/新增表单的临时草稿
                 const workForm = reactive({
-                    company: '',
-                    period: '',
-                    position: '',
-                    salary: '',
-                    witness: '',
+                    company:        '',
+                    period:         '',
+                    position:       '',
+                    salary:         '',
+                    witness:        '',
                     witnessContact: '',
-                    content: ''
+                    content:        ''
                 });
 
+                // ─── 持久化保存 ────────────────────────────────────────────────────────
+                // 每次列表发生变更（新增/编辑/删除）后调用，将最新列表写入 localStorage
                 const saveWorkList = () => {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(workList.value));
                 };
 
+                // ─── 表单重置（切换到新增模式或离开编辑页时清空草稿） ─────────────────
                 const resetForm = () => {
                     Object.assign(workForm, {
-                        company: '',
-                        period: '',
-                        position: '',
-                        salary: '',
-                        witness: '',
-                        witnessContact: '',
-                        content: ''
+                        company: '', period: '', position: '',
+                        salary: '', witness: '', witnessContact: '', content: ''
                     });
                 };
 
+                // ─── 导航 ─────────────────────────────────────────────────────────────
                 const handleBack = () => {
                     if (showPage.value === 'open_page') {
+                        // 编辑页 → 返回列表页（放弃草稿，不保存）
                         showPage.value = 'base_page';
                         resetForm();
                     } else {
@@ -243,6 +235,9 @@
                     }
                 };
 
+                // 进入编辑/新增页：
+                //   index > -1 → 编辑模式，将对应列表项拷贝到 workForm
+                //   index = -1 → 新增模式，workForm 置空
                 const goToOpenPage = (title, index = -1) => {
                     openTitle.value = title;
                     activeIndex.value = index;
@@ -254,10 +249,13 @@
                     showPage.value = 'open_page';
                 };
 
+                // ─── 表单保存（新增 or 编辑） ──────────────────────────────────────────
                 const onSubmit = () => {
                     if (activeIndex.value > -1) {
+                        // 编辑：覆盖对应索引的列表项
                         workList.value[activeIndex.value] = { ...workForm };
                     } else {
+                        // 新增：追加到列表末尾
                         workList.value.push({ ...workForm });
                     }
                     saveWorkList();
@@ -271,6 +269,7 @@
                     });
                 };
 
+                // ─── 删除（仅编辑模式可用） ────────────────────────────────────────────
                 const onDelete = () => {
                     vant.showDialog({
                         title: '确认删除',

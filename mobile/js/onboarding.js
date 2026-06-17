@@ -1,3 +1,5 @@
+import { httpResult } from './myPub.js';
+
 const { createApp, ref, reactive, onMounted } = Vue;
 
 const app = createApp({
@@ -13,6 +15,7 @@ const app = createApp({
             education: '',
             department: '',      
             departmentValue: '', 
+            departmentId: null,  // 后端部门ID（数字），用于提交
             position: '',
             phone: '',
             idCard: '',
@@ -37,35 +40,77 @@ const app = createApp({
             formData.education = selectedOptions[0].text;
         };
 
-        // --- 部门级联选择器 ---
-        const departmentOptions = [
-            { text: '总经办', value: 'ZJB' },
-            { 
-                text: '技术中心', 
-                value: 'JSZX', 
-                children: [
-                    { text: '研发一部', value: 'YFYB' },
-                    { text: '研发二部', value: 'YFEB' },
-                    { text: '测试部', value: 'CSB' }
-                ] 
-            },
-            { 
-                text: '运营中心', 
-                value: 'YYZX', 
-                children: [
-                    { text: '市场部', value: 'SCB' },
-                    { text: '商务部', value: 'SWB' }
-                ] 
+        // --- 部门级联选择器（动态从后端加载） ---
+        const departmentOptions = ref([]); // 改为响应式，异步赋值
+        const deptLoading = ref(false);    // 加载中状态
+
+        /**
+         * 将后端返回的扁平部门数据转换为 van-cascader 所需的树形结构
+         * 与网页端 employee.html 的 convertToCascaderData 逻辑完全一致
+         * @param {Array} flatData - [{ id, name, pid }]
+         * @returns {Array} - [{ text, value, children }]
+         */
+        const convertToDeptTree = (flatData) => {
+            if (!Array.isArray(flatData)) return [];
+            const nodeMap = new Map();
+            const tree = [];
+            flatData.forEach(item => {
+                nodeMap.set(item.id, { text: item.name, value: item.id, children: [] });
+            });
+            flatData.forEach(item => {
+                const node = nodeMap.get(Number(item.id));
+                if (item.pid == 0 || item.pid == null) {
+                    tree.push(node);
+                } else {
+                    const parent = nodeMap.get(item.pid);
+                    if (parent) {
+                        parent.children.push(node);
+                    } else {
+                        tree.push(node);
+                    }
+                }
+            });
+            // 清理空 children，避免 van-cascader 显示无意义的箭头
+            const cleanEmpty = (list) => {
+                list.forEach(n => {
+                    if (n.children && n.children.length === 0) {
+                        delete n.children;
+                    } else if (n.children) {
+                        cleanEmpty(n.children);
+                    }
+                });
+            };
+            cleanEmpty(tree);
+            return tree;
+        };
+
+        /** 调用后端接口，加载部门树 */
+        const loadDeptTree = async () => {
+            deptLoading.value = true;
+            try {
+                const result = await httpResult('dept/depttree', {});
+                if (result && result.data) {
+                    departmentOptions.value = convertToDeptTree(result.data);
+                } else {
+                    vant.showToast({ message: '部门数据加载失败，请刷新重试', position: 'top' });
+                }
+            } catch (e) {
+                vant.showToast({ message: '网络异常，部门数据加载失败', position: 'top' });
+            } finally {
+                deptLoading.value = false;
             }
-        ];
+        };
+
         const showDepartmentCascader = ref(false);
         const fieldDepartmentValue = ref('');
         const cascaderDepartmentValue = ref('');
         const onDepartmentFinish = ({ selectedOptions }) => {
             showDepartmentCascader.value = false;
             fieldDepartmentValue.value = selectedOptions.map((option) => option.text).join('/');
-            formData.department = fieldDepartmentValue.value; 
-            formData.departmentValue = selectedOptions[selectedOptions.length - 1].value; 
+            formData.department = fieldDepartmentValue.value;
+            // value 现在是后端的数字 ID
+            formData.departmentId = selectedOptions[selectedOptions.length - 1].value;
+            formData.departmentValue = String(formData.departmentId);
         };
 
         // --- 职位选择器 ---
@@ -99,12 +144,15 @@ const app = createApp({
 
         // --- 自动填表工具 ---
         const fillTestData = () => {
+            // 注意：部门的 departmentId 需要填写真实后端 ID
+            // 这里仅演示文字回填，cascader 选中状态由 departmentId 驱动
             Object.assign(formData, {
                 name: '王枫',
                 gender: '男',
                 education: '硕士',
                 department: '技术中心/研发一部',
-                departmentValue: 'YFYB',
+                departmentValue: '',
+                departmentId: null, // 请填入真实部门 ID，如 3
                 position: '前端开发工程师',
                 phone: '13988889999',
                 idCard: '33010619950818231X',
@@ -113,19 +161,22 @@ const app = createApp({
 
             fieldEducationValue.value = '硕士';
             pickerEducationValue.value = ['Shuoshi'];
-            fieldDepartmentValue.value = '技术中心/研发一部';
-            cascaderDepartmentValue.value = 'YFYB';
+            fieldDepartmentValue.value = '';
+            cascaderDepartmentValue.value = ''; // 接口加载后可改为真实 ID
             fieldPositionValue.value = '前端开发工程师';
             pickerPositionValue.value = ['前端开发工程师'];
             vant.showToast({ message: '测试数据填充完毕', position: 'top' });
         };
 
         // --- 页面初始化：根据来源决定是否恢复数据 ---
-        onMounted(() => {
+        onMounted(async () => {
+            // 先加载部门树（无论哪种场景都需要）
+            await loadDeptTree();
+
             const urlParams = new URLSearchParams(window.location.search);
             const from = urlParams.get('from');
 
-            if (from === 'details') {
+            if (from === 'work') {
                 // 从详细信息页返回，恢复 sessionStorage 中的数据
                 const savedbasicsData = sessionStorage.getItem('basicsData');
                 if (savedbasicsData) {
@@ -136,6 +187,7 @@ const app = createApp({
                         formData.education = basicsData.education || '';
                         formData.department = basicsData.department || '';
                         formData.departmentValue = basicsData.departmentValue || '';
+                        formData.departmentId = basicsData.departmentId || null;
                         formData.position = basicsData.position || '';
                         formData.phone = basicsData.phone || '';
                         formData.idCard = basicsData.idCard || '';
@@ -145,8 +197,11 @@ const app = createApp({
                         const eduOption = educationOptions.find(opt => opt.text === basicsData.education);
                         pickerEducationValue.value = eduOption ? [eduOption.value] : [];
 
+                        // 恢复部门显示文字和级联选中值（使用后端 ID）
                         fieldDepartmentValue.value = basicsData.department || '';
-                        cascaderDepartmentValue.value = basicsData.departmentValue || '';
+                        cascaderDepartmentValue.value = basicsData.departmentId
+                            ? Number(basicsData.departmentId)
+                            : '';
 
                         fieldPositionValue.value = basicsData.position || '';
                         const posOption = positionOptions.find(opt => opt.text === basicsData.position);
@@ -168,7 +223,8 @@ const app = createApp({
             showEducationPicker,
             pickerEducationValue,
             onEducationConfirm,
-            departmentOptions,
+            departmentOptions,  // 现在是 ref([])，由接口动态填充
+            deptLoading,
             fieldDepartmentValue,
             showDepartmentCascader,
             cascaderDepartmentValue,

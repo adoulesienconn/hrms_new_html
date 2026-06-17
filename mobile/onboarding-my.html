@@ -66,7 +66,7 @@
 
                             <van-field v-model="formModel.education" is-link readonly label="学历" placeholder="请选择学历" :rules="[{ required: true, message: '请选择学历' }]" required @click="showEduPicker = true"></van-field>
 
-                            <van-field v-model="formModel.department" is-link readonly label="部门" placeholder="请选择加入的部门" :rules="[{ required: true, message: '请选择加入的部门' }]" required @click="showDepartmentCascader = true"></van-field>
+                            <van-field v-model="formModel.department" is-link readonly label="部门" :placeholder="deptLoading ? '部门加载中...' : '请选择加入的部门'" :rules="[{ required: true, message: '请选择加入的部门' }]" required @click="!deptLoading && (showDepartmentCascader = true)"></van-field>
 
                             <van-field v-model="formModel.position" is-link readonly label="职位" placeholder="请选择职位" :rules="[{ required: true, message: '请选择职位' }]" required @click="showPositionPicker = true"></van-field>
                             
@@ -107,34 +107,45 @@
     </div>
 
     <script type="module">
-        const { createApp, ref, reactive } = Vue;
+        /**
+         * onboarding-my.html — 我的基本信息页
+         *
+         * 数据来源（只读 localStorage，不再读 sessionStorage）：
+         *   localStorage['hrms_my_basics'] 由 onboarding-fam.js 在入职提交成功时写入
+         *   ⚠️ STORAGE_KEY 必须与 onboarding-fam.js 写入时的 key 保持完全一致
+         *
+         * 页面模式：
+         *   base_page — 只读展示当前基本信息
+         *   open_page — 编辑表单，保存后更新 localStorage 并回到展示页
+         */
+        import { httpResult } from './js/myPub.js';
+
+        const { createApp, ref, reactive, onMounted } = Vue;
 
         createApp({
             setup() {
-                const showPage = ref('base_page');
+                // ─── 页面状态 ────────────────────────────────────────────────────────
+                const showPage = ref('base_page');   // 'base_page'（展示）| 'open_page'（编辑）
                 const openTitle = ref('');
+                const passwordVisible = ref(false);
+
+                // 选择器显示状态
                 const showEduPicker = ref(false);
                 const showDepartmentCascader = ref(false);
                 const showPositionPicker = ref(false);
-                const passwordVisible = ref(false);
+
+                // 选择器回显值（双向绑定用）
                 const pickerEducationValue = ref([]);
                 const cascaderDepartmentValue = ref('');
                 const pickerPositionValue = ref([]);
 
+                const deptLoading = ref(false); // 部门树接口加载状态
+
+                // ─── 存储 key（必须与 onboarding-fam.js 写入时的 key 完全一致） ──────
+                // onboarding-fam.js 提交成功后写入：localStorage.setItem('hrms_my_basics', ...)
                 const STORAGE_KEY = 'hrms_my_basics';
 
-                const defaultInfo = {
-                    name: '张三',
-                    gender: '男',
-                    education: '本科',
-                    department: '技术中心/研发一部',
-                    departmentValue: 'YFYB',
-                    position: '前端开发工程师',
-                    phone: '13800138000',
-                    idCard: '440106199501011234',
-                    password: '123456'
-                };
-
+                // ─── 选项数据 ─────────────────────────────────────────────────────────
                 const educationOptions = [
                     { text: '初中及以下', value: '初中及以下' },
                     { text: '高中/中专', value: '高中/中专' },
@@ -144,26 +155,8 @@
                     { text: '博士', value: '博士' },
                 ];
 
-                const departmentOptions = [
-                    { text: '总经办', value: 'ZJB' },
-                    {
-                        text: '技术中心',
-                        value: 'JSZX',
-                        children: [
-                            { text: '研发一部', value: 'YFYB' },
-                            { text: '研发二部', value: 'YFEB' },
-                            { text: '测试部', value: 'CSB' }
-                        ]
-                    },
-                    {
-                        text: '运营中心',
-                        value: 'YYZX',
-                        children: [
-                            { text: '市场部', value: 'SCB' },
-                            { text: '商务部', value: 'SWB' }
-                        ]
-                    }
-                ];
+                // 部门树由接口动态加载，初始为空数组
+                const departmentOptions = ref([]);
 
                 const positionOptions = [
                     { text: '前端开发工程师', value: '前端开发工程师' },
@@ -174,40 +167,120 @@
                     { text: '销售经理', value: '销售经理' }
                 ];
 
+                // ─── 部门树转换（与 onboarding.js 逻辑完全一致） ─────────────────────
+                // 将后端返回的扁平数组 [{id, name, pid}] 转换为 van-cascader 所需的树形结构
+                const convertToDeptTree = (flatData) => {
+                    if (!Array.isArray(flatData)) return [];
+                    const nodeMap = new Map();
+                    const tree = [];
+                    flatData.forEach(item => {
+                        nodeMap.set(item.id, { text: item.name, value: item.id, children: [] });
+                    });
+                    flatData.forEach(item => {
+                        const node = nodeMap.get(Number(item.id));
+                        if (item.pid == 0 || item.pid == null) {
+                            tree.push(node);
+                        } else {
+                            const parent = nodeMap.get(item.pid);
+                            if (parent) {
+                                parent.children.push(node);
+                            } else {
+                                tree.push(node); // 孤立节点直接挂根
+                            }
+                        }
+                    });
+                    // 删除空 children，防止 van-cascader 显示多余箭头
+                    const cleanEmpty = (list) => {
+                        list.forEach(n => {
+                            if (n.children && n.children.length === 0) {
+                                delete n.children;
+                            } else if (n.children) {
+                                cleanEmpty(n.children);
+                            }
+                        });
+                    };
+                    cleanEmpty(tree);
+                    return tree;
+                };
+
+                // 调用后端接口加载部门树
+                const loadDeptTree = async () => {
+                    deptLoading.value = true;
+                    try {
+                        const result = await httpResult('dept/depttree', {});
+                        if (result && result.data) {
+                            departmentOptions.value = convertToDeptTree(result.data);
+                        } else {
+                            vant.showToast({ message: '部门数据加载失败，请刷新重试', position: 'top' });
+                        }
+                    } catch (e) {
+                        vant.showToast({ message: '网络异常，部门数据加载失败', position: 'top' });
+                    } finally {
+                        deptLoading.value = false;
+                    }
+                };
+
+                // ─── 数据归一化 ────────────────────────────────────────────────────────
+                // 保证从 localStorage 读出的对象字段完整，缺失字段补空字符串
                 const normalizeBasics = (data = {}) => ({
-                    ...defaultInfo,
-                    ...data,
-                    departmentValue: data.departmentValue || defaultInfo.departmentValue,
-                    password: data.password || defaultInfo.password
+                    name:            data.name            || '',
+                    gender:          data.gender          || '',
+                    education:       data.education       || '',
+                    department:      data.department      || '',
+                    departmentId:    data.departmentId    || null,
+                    departmentValue: data.departmentValue || '',
+                    position:        data.position        || '',
+                    phone:           data.phone           || '',
+                    idCard:          data.idCard          || '',
+                    password:        data.password        || '',
                 });
 
+                // ─── 数据加载 ──────────────────────────────────────────────────────────
+                // 【修改说明】只从 localStorage 读取，不再兜底读 sessionStorage。
+                // sessionStorage['basicsData'] 是入职流程的临时数据，不应在"我的"页面展示。
+                // 入职提交后，onboarding-fam.js 已将数据写入 localStorage['hrms_my_basics']，
+                // 若此 key 为空说明用户尚未完成入职，展示全空状态即可。
                 const loadBasics = () => {
-                    const saved = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem('basicsData');
+                    const saved = localStorage.getItem(STORAGE_KEY);
                     if (saved) {
                         try {
                             return normalizeBasics(JSON.parse(saved));
                         } catch (e) {}
                     }
-                    return normalizeBasics(defaultInfo);
+                    // 未提交入职或数据损坏时，返回全空对象，页面显示为空
+                    return normalizeBasics({});
                 };
 
+                // infoData：展示层数据，始终与 localStorage 同步
                 const infoData = reactive(loadBasics());
+                // formModel：编辑表单的临时草稿，保存时才同步回 infoData
                 const formModel = reactive({ ...infoData });
 
+                // ─── 选择器回显同步 ────────────────────────────────────────────────────
+                // 进入编辑页时，将 formModel 当前值同步到各选择器的回显状态
                 const syncPickerState = () => {
                     const education = educationOptions.find(item => item.text === formModel.education);
                     pickerEducationValue.value = education ? [education.value] : [];
-                    cascaderDepartmentValue.value = formModel.departmentValue || '';
+
+                    // 用 departmentId（后端数字 ID）驱动级联选择器的选中状态
+                    cascaderDepartmentValue.value = formModel.departmentId
+                        ? Number(formModel.departmentId)
+                        : '';
+
                     const position = positionOptions.find(item => item.text === formModel.position);
                     pickerPositionValue.value = position ? [position.value] : [];
                 };
 
+                // ─── 持久化保存 ────────────────────────────────────────────────────────
+                // 将最新的 infoData 写回 localStorage，供下次打开页面时读取
                 const saveBasics = () => {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...infoData }));
                 };
 
+                // ─── 导航 ──────────────────────────────────────────────────────────────
                 const handleBack = () => {
                     if (showPage.value === 'open_page') {
+                        // 编辑页 → 返回展示页（放弃草稿，不保存）
                         showPage.value = 'base_page';
                     } else {
                         if (window.history.length > 1) {
@@ -218,14 +291,16 @@
                     }
                 };
 
+                // 进入编辑页：将 infoData 拷贝到 formModel，并同步选择器回显
                 const goToOpenPage = (title) => {
                     openTitle.value = title;
-                    Object.assign(formModel, infoData); // 同步数据到表单
+                    Object.assign(formModel, infoData);
                     syncPickerState();
                     passwordVisible.value = false;
                     showPage.value = 'open_page';
                 };
 
+                // ─── 选择器确认回调 ────────────────────────────────────────────────────
                 const onEduConfirm = ({ selectedValues, selectedOptions }) => {
                     pickerEducationValue.value = selectedValues;
                     formModel.education = selectedOptions[0].text;
@@ -233,9 +308,12 @@
                 };
 
                 const onDepartmentFinish = ({ selectedOptions }) => {
+                    // 拼接多级部门名称，如"技术中心/研发一部"
                     formModel.department = selectedOptions.map(option => option.text).join('/');
-                    formModel.departmentValue = selectedOptions[selectedOptions.length - 1].value;
-                    cascaderDepartmentValue.value = formModel.departmentValue;
+                    // 取最末级节点的后端数字 ID
+                    formModel.departmentId = selectedOptions[selectedOptions.length - 1].value;
+                    formModel.departmentValue = String(formModel.departmentId);
+                    cascaderDepartmentValue.value = formModel.departmentId;
                     showDepartmentCascader.value = false;
                 };
 
@@ -245,8 +323,10 @@
                     showPositionPicker.value = false;
                 };
 
+                // ─── 表单保存 ──────────────────────────────────────────────────────────
+                // 将编辑草稿（formModel）合并回展示数据（infoData），并持久化到 localStorage
                 const onSubmit = () => {
-                    Object.assign(infoData, formModel); // 保存数据
+                    Object.assign(infoData, formModel);
                     saveBasics();
                     vant.showToast({
                         type: 'success',
@@ -255,26 +335,33 @@
                     });
                 };
 
+                // ─── 页面初始化 ────────────────────────────────────────────────────────
+                onMounted(() => {
+                    // 异步加载部门树，供编辑时的部门级联选择器使用
+                    loadDeptTree();
+                });
+
                 return {
-                    showPage, 
-                    openTitle, 
-                    showEduPicker, 
-                    showDepartmentCascader, 
+                    showPage,
+                    openTitle,
+                    showEduPicker,
+                    showDepartmentCascader,
                     showPositionPicker,
-                    passwordVisible, 
-                    pickerEducationValue, 
-                    cascaderDepartmentValue, 
+                    passwordVisible,
+                    pickerEducationValue,
+                    cascaderDepartmentValue,
                     pickerPositionValue,
-                    infoData, 
-                    formModel, 
-                    educationOptions, 
-                    departmentOptions, 
+                    deptLoading,
+                    infoData,
+                    formModel,
+                    educationOptions,
+                    departmentOptions,
                     positionOptions,
-                    handleBack, 
-                    goToOpenPage, 
-                    onEduConfirm, 
-                    onDepartmentFinish, 
-                    onPositionConfirm, 
+                    handleBack,
+                    goToOpenPage,
+                    onEduConfirm,
+                    onDepartmentFinish,
+                    onPositionConfirm,
                     onSubmit
                 }
             }
