@@ -2,7 +2,7 @@ import { httpResult, setSessionStorage, tabbarItems } from './myPub.js';
 
 const { createApp, ref } = Vue;
 
-const response = await fetch('views/contacts_views.html');
+const response = await fetch('views/chat_views.html');
 const template = await response.text();
 
 const app = createApp({
@@ -12,7 +12,7 @@ const app = createApp({
 
     // 底部标签栏跳转控制
     const onChangeTab = (index) => {
-      const urls = ['index.html', 'my.html', 'contacts.html', 'settings.html'];
+      const urls = ['index.html', 'my.html', 'chat.html', 'setting.html'];
       if (urls[index]) {
         location.assign(urls[index]);
       }

@@ -66,6 +66,6 @@ export const getSessionStorage = (key) => {
 export const tabbarItems = [
   { icon: 'wap-home-o', url: 'index.html', text: '首页' },
   { icon: 'user-o', url: 'my.html', text: '我的' },
-  { icon: 'chat-o', url:"contacts.html", text: '消息' },
-  { icon: 'setting-o', url: 'settings.html', text: '设置' },
+  { icon: 'chat-o', url:"chat.html", text: '消息' },
+  { icon: 'setting-o', url: 'setting.html', text: '设置' },
 ];

@@ -61,22 +61,27 @@
                         </div>
                     </div>
 
-                    <van-empty v-if="attendanceList.length === 0" description="暂无打卡明细" />
-                    <van-cell-group v-else inset style="margin: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-                        <van-cell 
-                            v-for="(item, index) in attendanceList" 
-                            :key="index"
-                            :title="item.dateStr" 
-                            :label="item.timeDesc" 
-                            center
-                        >
-                            <template #value>
-                                <van-tag :type="getTagType(item.status)" size="medium">
-                                    {{ item.statusText }}
-                                </van-tag>
-                            </template>
-                        </van-cell>
-                    </van-cell-group>
+                    <!-- ✅ 修复：用 template 包裹 v-if/v-else，确保两者在同一父级下直接相邻，消除 Vue v-else 警告 -->
+                    <template v-if="attendanceList.length === 0">
+                        <van-empty description="暂无打卡明细" />
+                    </template>
+                    <template v-else>
+                        <van-cell-group inset style="margin: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                            <van-cell 
+                                v-for="(item, index) in attendanceList" 
+                                :key="index"
+                                :title="item.dateStr" 
+                                :label="item.timeDesc" 
+                                center
+                            >
+                                <template #value>
+                                    <van-tag :type="getTagType(item.status)" size="medium">
+                                        {{ item.statusText }}
+                                    </van-tag>
+                                </template>
+                            </van-cell>
+                        </van-cell-group>
+                    </template>
 
                 </van-skeleton>
 
@@ -98,4 +103,134 @@
     </div>
 </body>
 </html>
-<script type="module" src="js/attendance.js"></script>
+<script type="module">
+  import { httpResult } from './js/myPub.js';
+
+  const { createApp, ref, reactive, onMounted } = Vue;
+
+  // ✅ 确保 app 实例正确定义
+  const app = createApp({
+    setup() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const scene = ref(urlParams.get('scene') || 'edit');
+    
+      // 状态控制
+      const loading = ref(true);
+      const showMonthPicker = ref(false);
+    
+      // 动态获取当前年月
+      const now = new Date();
+      const currentYear = String(now.getFullYear());
+      const currentMonthStr = String(now.getMonth() + 1).padStart(2, '0');
+    
+      // 页面顶部的文字展示（如：2026年06月）
+      const currentMonth = ref(`${currentYear}年${currentMonthStr}月`); 
+    
+      // ✅ 【Vant 4 专享修改】配置时间选择器的 v-model
+      // Vant 4 的 DatePicker 组件要求传入一个字符串数组，例如 ['2026', '06']
+      const pickerDate = ref([currentYear, currentMonthStr]);
+    
+      const minDate = new Date(2020, 0, 1);
+      const maxDate = new Date();
+
+      // 1. 月度考勤宏观汇总对象数据结构
+      const summary = reactive({
+        dutyDays: 0,       // 出勤天数
+        exceptionDays: 0,  // 迟到早退次数
+        absentDays: 0,     // 旷工天数
+        leaveDays: 0       // 请假天数
+      });
+
+      // 2. 考勤流水列表数组数据结构
+      const attendanceList = ref([]);
+
+      // 异步获取后端考勤数据
+      // ✅ 修复：使用与 attendance.html 一致的调用约定：httpResult(相对路由, 参数对象)
+      // 后端路由与 attendance.html 保持同一 baseUrl 前缀，参数以 POST body 传入
+      const fetchAttendanceData = async (month) => {
+        loading.value = true;
+        try {
+          // ✅ 修复：路由 key 对应后端 check/checks，参数对象 { month } 替代查询字符串
+          const res = await httpResult('check/checks', { month });
+
+          // ✅ 修复：与 attendance.html 对齐，后端成功码为 0（非 200）
+          if (res && res.code === 0) {
+            const data = res.data || {};
+            const s = data.summary || {};
+            summary.dutyDays      = s.dutyDays      ?? s.normalDays    ?? 0;
+            summary.exceptionDays = s.exceptionDays ?? s.lateDays       ?? 0;
+            summary.absentDays    = s.absentDays    ?? s.absentCount    ?? 0;
+            summary.leaveDays     = s.leaveDays     ?? s.leaveCount     ?? 0;
+
+            // ✅ 后端返回的流水列表，兼容 list / records / checks 三种字段名
+            attendanceList.value = data.list ?? data.records ?? data.checks ?? [];
+          } else {
+            vant.showFailToast((res && res.msg) || '获取考勤数据失败');
+          }
+        } catch (error) {
+          console.error('网络请求异常:', error);
+          vant.showFailToast('服务器网络异常，请稍后再试');
+        } finally {
+          loading.value = false;
+        }
+      };
+
+      // ✅ 【Vant 4 专享修改】月份确认切换回调
+      // Vant 4 点击确认时，传回的是一个包含 selectedValues 等属性的对象
+      const onMonthConfirm = (result) => {
+        const { selectedValues } = result; 
+  
+        if (selectedValues && selectedValues.length >= 2) {
+          const year = selectedValues[0];
+          const month = selectedValues[1];
+
+          // ✅ 修复：同步更新 pickerDate，保证下次打开选择器时滚轮位置正确
+          pickerDate.value = [year, month];
+        
+          // 更新界面顶部的月份文字
+          currentMonth.value = `${year}年${month}月`;
+          // 关闭弹窗
+          showMonthPicker.value = false;
+
+          // 携带新选择的月份重新异步加载后端数据
+          fetchAttendanceData(`${year}-${month}`);
+        }
+      };
+
+      const getTagType = (status) => {
+        const typeMap = {
+          'NORMAL': 'success',     // 正常
+          'LATE': 'danger',        // 迟到/早退
+          'UNCLOCKED': 'warning',   // 未下班
+          'LEAVE': 'primary',      // 请假/出差
+          'REST': 'default'        // 休息
+        };
+        return typeMap[status] || 'default';
+      };
+
+      // 页面初始化生命周期
+      onMounted(() => {
+        // 初始化加载当前月份的后端数据
+        fetchAttendanceData(`${currentYear}-${currentMonthStr}`);
+      });
+
+      return {
+        scene,
+        loading,
+        showMonthPicker,
+        currentMonth,
+        pickerDate,
+        minDate,
+        maxDate,
+        summary,
+        attendanceList,
+        onMonthConfirm,
+        getTagType,
+      };
+    }
+  });
+
+  // 注册组件并挂载
+  app.use(vant);
+  app.mount('#app');
+</script>

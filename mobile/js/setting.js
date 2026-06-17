@@ -2,7 +2,7 @@ import { httpResult, setSessionStorage, tabbarItems } from './myPub.js';
 
 const { createApp, ref } = Vue;
 
-const response = await fetch('views/settings_views.html');
+const response = await fetch('views/setting_views.html');
 const template = await response.text();
 
 const app = createApp({

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>招聘管理</title>
+    <script src="../vant/vue3.js"></script>
+    <script src="../vant/vant.min.js"></script>
+    <link rel="stylesheet" href="../vant/index.css">
+    <link rel="stylesheet" href="../css/onboarding.css">
+    <style>
+        .recruit-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .recruit-item:last-child { border-bottom: none; }
+        .recruit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .recruit-name {
+            font-size: 15px;
+            color: #323233;
+            font-weight: 500;
+        }
+        .recruit-status {
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        .status-open { background: #e8f5e9; color: #27ae60; }
+        .status-closed { background: #fce4ec; color: #e74c3c; }
+        .status-pending { background: #fff3e0; color: #e67e22; }
+        .recruit-meta {
+            font-size: 13px;
+            color: #969799;
+            margin-top: 4px;
+        }
+        .add-btn-fixed {
+            position: sticky;
+            bottom: 20px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" v-cloak>
+        <div class="app-container">
+            <div style="position: relative; height: 0; z-index: 100;">
+                <button @click="goBack" class="back-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <h3 style="text-align: center; padding-top: 16px; color: white; margin: 0; font-weight: bold;">招聘管理</h3>
+            </div>
+            <div class="header"></div>
+            <div class="content-card">
+                <div class="screen-title" style="margin-bottom: 4px;">招聘岗位</div>
+                <p style="color: #999; font-size: 14px; margin-bottom: 16px;">管理企业招聘需求</p>
+
+                <van-list v-model:loading="loading" :finished="finished" finished-text="没有更多岗位了" @load="onLoad">
+                    <div v-for="(item, index) in recruitList" :key="index" class="recruit-item">
+                        <div class="recruit-header">
+                            <span class="recruit-name">{{ item.name }}</span>
+                            <span class="recruit-status" :class="'status-' + item.status">{{ item.statusText }}</span>
+                        </div>
+                        <div class="recruit-meta">
+                            <span>部门：{{ item.department }}</span>
+                            <span style="margin-left: 12px;">人数：{{ item.count }}人</span>
+                        </div>
+                    </div>
+                </van-list>
+
+                <div class="add-btn-fixed">
+                    <van-button round block type="primary" icon="plus" @click="showAddDialog = true">
+                        发布岗位
+                    </van-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 新增岗位弹窗 -->
+        <van-dialog v-model:show="showAddDialog" title="发布招聘岗位" confirm-button-text="确认发布" @confirm="addRecruit">
+            <van-form ref="formRef">
+                <van-field v-model="newRecruit.name" label="岗位名称" placeholder="请输入岗位名称" required></van-field>
+                <van-field v-model="newRecruit.department" label="所属部门" placeholder="请输入部门" required></van-field>
+                <van-field v-model="newRecruit.count" label="招聘人数" placeholder="请输入人数" type="number" required></van-field>
+                <van-field v-model="newRecruit.status" label="状态" placeholder="请选择" is-link readonly @click="showStatusPicker = true" required></van-field>
+            </van-form>
+        </van-dialog>
+
+        <!-- 状态选择器 -->
+        <van-popup v-model:show="showStatusPicker" position="bottom" round>
+            <van-picker
+                :columns="statusOptions"
+                @confirm="onStatusConfirm"
+                @cancel="showStatusPicker = false"
+            ></van-picker>
+        </van-popup>
+    </div>
+    <script type="module" src="../js-index/recruitment.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>客户管理</title>
+    <script src="../vant/vue3.js"></script>
+    <script src="../vant/vant.min.js"></script>
+    <link rel="stylesheet" href="../vant/index.css">
+    <link rel="stylesheet" href="../css/onboarding.css">
+    <style>
+        .customer-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .customer-item:last-child { border-bottom: none; }
+        .customer-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e8f0fe;
+            color: #1989fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        .customer-info { flex: 1; }
+        .customer-name { font-size: 15px; color: #323233; font-weight: 500; }
+        .customer-company { font-size: 13px; color: #969799; }
+        .customer-phone { font-size: 13px; color: #969799; margin-left: 8px; }
+        .add-btn-fixed {
+            position: sticky;
+            bottom: 20px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" v-cloak>
+        <div class="app-container">
+            <div style="position: relative; height: 0; z-index: 100;">
+                <button @click="goBack" class="back-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <h3 style="text-align: center; padding-top: 16px; color: white; margin: 0; font-weight: bold;">客户管理</h3>
+            </div>
+            <div class="header"></div>
+            <div class="content-card">
+                <div class="screen-title" style="margin-bottom: 4px;">客户列表</div>
+                <p style="color: #999; font-size: 14px; margin-bottom: 16px;">管理您的客户信息</p>
+
+                <van-list v-model:loading="loading" :finished="finished" finished-text="没有更多客户了" @load="onLoad">
+                    <div v-for="(item, index) in customerList" :key="index" class="customer-item">
+                        <div class="customer-avatar">{{ item.name.charAt(0) }}</div>
+                        <div class="customer-info">
+                            <div class="customer-name">{{ item.name }}</div>
+                            <div>
+                                <span class="customer-company">{{ item.company }}</span>
+                                <span class="customer-phone">{{ item.phone }}</span>
+                            </div>
+                        </div>
+                        <van-icon name="arrow" color="#c8c9cc" />
+                    </div>
+                </van-list>
+
+                <div class="add-btn-fixed">
+                    <van-button round block type="primary" icon="plus" @click="showAddDialog = true">
+                        添加客户
+                    </van-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 新增客户弹窗 -->
+        <van-dialog v-model:show="showAddDialog" title="添加客户" confirm-button-text="确认添加" @confirm="addCustomer">
+            <van-form ref="formRef">
+                <van-field v-model="newCustomer.name" label="客户姓名" placeholder="请输入姓名" required></van-field>
+                <van-field v-model="newCustomer.company" label="公司名称" placeholder="请输入公司名称" required></van-field>
+                <van-field v-model="newCustomer.phone" label="联系电话" placeholder="请输入手机号" required></van-field>
+            </van-form>
+        </van-dialog>
+    </div>
+    <script type="module" src="../js-index/customer.js"></script>
+</body>
+</html>

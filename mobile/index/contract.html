@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>合同管理</title>
+    <script src="../vant/vue3.js"></script>
+    <script src="../vant/vant.min.js"></script>
+    <link rel="stylesheet" href="../vant/index.css">
+    <link rel="stylesheet" href="../css/onboarding.css">
+    <style>
+        .contract-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .contract-item:last-child { border-bottom: none; }
+        .contract-name { font-size: 15px; color: #323233; font-weight: 500; }
+        .contract-meta {
+            font-size: 13px;
+            color: #969799;
+            margin-top: 4px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .contract-status {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        .status-active { background: #e8f5e9; color: #27ae60; }
+        .status-pending { background: #fff3e0; color: #e67e22; }
+        .status-expired { background: #fce4ec; color: #e74c3c; }
+        .add-btn-fixed {
+            position: sticky;
+            bottom: 20px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" v-cloak>
+        <div class="app-container">
+            <div style="position: relative; height: 0; z-index: 100;">
+                <button @click="goBack" class="back-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <h3 style="text-align: center; padding-top: 16px; color: white; margin: 0; font-weight: bold;">合同管理</h3>
+            </div>
+            <div class="header"></div>
+            <div class="content-card">
+                <div class="screen-title" style="margin-bottom: 4px;">我的合同</div>
+                <p style="color: #999; font-size: 14px; margin-bottom: 16px;">管理所有合同与协议</p>
+
+                <van-list v-model:loading="loading" :finished="finished" finished-text="没有更多合同了" @load="onLoad">
+                    <div v-for="(item, index) in contractList" :key="index" class="contract-item">
+                        <div class="contract-name">{{ item.name }}</div>
+                        <div class="contract-meta">
+                            <span>对方：{{ item.party }}</span>
+                            <span>签订：{{ item.date }}</span>
+                            <span>金额：¥{{ item.amount }}</span>
+                            <span class="contract-status" :class="'status-' + item.status">{{ item.statusText }}</span>
+                        </div>
+                    </div>
+                </van-list>
+
+                <div class="add-btn-fixed">
+                    <van-button round block type="primary" icon="plus" @click="showAddDialog = true">
+                        新建合同
+                    </van-button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 新增合同弹窗 -->
+        <van-dialog v-model:show="showAddDialog" title="新建合同" confirm-button-text="确认添加" @confirm="addContract">
+            <van-form ref="formRef">
+                <van-field v-model="newContract.name" label="合同名称" placeholder="请输入合同名称" required></van-field>
+                <van-field v-model="newContract.party" label="对方公司" placeholder="请输入对方公司名称" required></van-field>
+                <van-field v-model="newContract.date" label="签订日期" placeholder="请选择日期" is-link readonly @click="showDatePicker = true" required></van-field>
+                <van-field v-model="newContract.amount" label="合同金额" placeholder="请输入金额" type="number" required></van-field>
+            </van-form>
+        </van-dialog>
+
+        <van-popup v-model:show="showDatePicker" position="bottom" round>
+            <van-date-picker
+                v-model="selectedDate"
+                title="选择签订日期"
+                :min-date="minDate"
+                :max-date="maxDate"
+                @confirm="onDateConfirm"
+                @cancel="showDatePicker = false"
+            ></van-date-picker>
+        </van-popup>
+    </div>
+    <script type="module" src="../js-index/contract.js"></script>
+</body>
+</html>

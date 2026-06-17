@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>工资查询</title>
+    <script src="../vant/vue3.js"></script>
+    <script src="../vant/vant.min.js"></script>
+    <link rel="stylesheet" href="../vant/index.css">
+    <link rel="stylesheet" href="../css/onboarding.css">
+    <style>
+        .salary-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 16px;
+        }
+        .salary-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #323233;
+            margin-bottom: 12px;
+        }
+        .salary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .salary-row:last-child { border-bottom: none; }
+        .salary-label { color: #646566; font-size: 14px; }
+        .salary-value { color: #323233; font-size: 14px; font-weight: 500; }
+        .salary-total {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 2px solid #1989fa;
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: bold;
+            color: #1989fa;
+        }
+        .month-selector {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 16px;
+            border: 1px solid #edf2f7;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" v-cloak>
+        <div class="app-container">
+            <div style="position: relative; height: 0; z-index: 100;">
+                <button @click="goBack" class="back-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <h3 style="text-align: center; padding-top: 16px; color: white; margin: 0; font-weight: bold;">工资查询</h3>
+            </div>
+            <div class="header"></div>
+            <div class="content-card">
+                <div class="screen-title" style="margin-bottom: 4px;">我的工资</div>
+                <p style="color: #999; font-size: 14px; margin-bottom: 16px;">查看每月工资明细</p>
+
+                <!-- 月份选择 -->
+                <div class="month-selector" @click="showMonthPicker = true">
+                    <span style="color: #323233; font-weight: 500;">{{ currentMonthDisplay }}</span>
+                    <van-icon name="arrow-down" color="#969799" />
+                </div>
+
+                <!-- 工资详情 -->
+                <div class="salary-card" v-if="salaryData">
+                    <div class="salary-title">薪资明细</div>
+                    <div class="salary-row" v-for="(item, key) in salaryData" :key="key" v-if="key !== 'net'">
+                        <span class="salary-label">{{ item.label }}</span>
+                        <span class="salary-value">{{ item.value }} 元</span>
+                    </div>
+                    <div class="salary-total">
+                        <span>实发合计</span>
+                        <span>{{ salaryData.net.value }} 元</span>
+                    </div>
+                </div>
+                <van-empty v-else description="暂无工资数据" />
+
+                <!-- 历史工资列表 -->
+                <div style="margin-top: 24px;">
+                    <div style="font-size: 14px; font-weight: bold; color: #323233; margin-bottom: 8px;">历史工资</div>
+                    <van-cell v-for="(item, index) in historyList" :key="index" :title="item.month" :value="'¥' + item.net" is-link @click="selectHistory(item)" />
+                </div>
+            </div>
+        </div>
+
+        <!-- 月份选择器 -->
+        <van-popup v-model:show="showMonthPicker" position="bottom" round>
+            <van-date-picker
+                v-model="selectedMonth"
+                title="选择月份"
+                :columns-type="['year', 'month']"
+                :min-date="minDate"
+                :max-date="maxDate"
+                @confirm="onMonthConfirm"
+                @cancel="showMonthPicker = false"
+            ></van-date-picker>
+        </van-popup>
+    </div>
+    <script type="module" src="../js-index/salary.js"></script>
+</body>
+</html>
