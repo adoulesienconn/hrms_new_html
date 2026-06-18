@@ -12,6 +12,16 @@ const app = createApp({
         const salaryData = ref(null);
         const historyList = ref([]);
 
+        // ✨ 新增：动态计算并过滤掉 net 属性的薪资数据
+        const filteredSalaryData = computed(() => {
+            if (!salaryData.value) return null;
+            
+            // 浅拷贝一份数据，并移除其中的 net，防止在模板中产生循环与判断冲突
+            const data = { ...salaryData.value };
+            delete data.net; 
+            return data;
+        });
+
         // 模拟工资数据
         const generateSalary = (year, month) => {
             const base = 8000 + Math.floor(Math.random() * 2000);
@@ -72,6 +82,7 @@ const app = createApp({
             maxDate,
             currentMonthDisplay,
             salaryData,
+            filteredSalaryData, 
             historyList,
             goBack,
             onMonthConfirm,

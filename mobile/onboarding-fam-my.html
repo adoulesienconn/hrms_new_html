@@ -137,17 +137,17 @@
         /**
          * onboarding-fam-my.html — 我的家庭信息页
          *
-         * 数据来源（只读 localStorage，不再读 sessionStorage）：
-         *   localStorage['hrms_my_family'] 由 onboarding-fam.js 在入职提交成功时写入
-         *   ⚠️ STORAGE_KEY 必须与 onboarding-fam.js 写入时的 key 保持完全一致
+         * 数据来源（优先从后端 API 加载，localStorage 仅作离线缓存）：
+         *   进入页面时：从 sessionStorage 读取 token + empId，调用后端接口获取最新数据
+         *   localStorage['hrms_my_family'] 作为离线缓存，仅在 API 请求失败时兜底展示
          *
          * 页面模式：
          *   base_page — 列表展示所有家庭成员，可点击进入编辑，或点击"+"新增
          *   open_page — 单条编辑/新增表单，保存后更新 localStorage 并回到列表页
          */
-        const { createApp, ref, reactive } = Vue;
+        const { createApp, ref, reactive, onMounted } = Vue;
 
-        createApp({
+        const app = createApp({
             setup() {
                 // ─── 页面状态 ────────────────────────────────────────────────────────
                 const showPage = ref('base_page');      // 'base_page'（列表）| 'open_page'（编辑）
@@ -163,30 +163,55 @@
                 // ─── 数据归一化：保证读出字段完整 ────────────────────────────────────
                 const normalizeFamily = (item = {}) => ({
                     name:     item.name     || '',
-                    relation: item.relation || '',
+                    relation: item.relation || item.guanxi || '',
                     phone:    item.phone    || '',
                     address:  item.address  || ''
                 });
 
-                // ─── 数据加载 ──────────────────────────────────────────────────────────
-                // 【修改说明】只从 localStorage 读取，移除了原有的 sessionStorage 兜底逻辑。
-                // sessionStorage['familyData'] 是入职流程的临时数据，不应在"我的"页面展示。
-                // 入职提交后，onboarding-fam.js 已将数据写入 localStorage['hrms_my_family']。
-                // 若此 key 为空，返回空数组，列表页显示"目前有 0 位成员信息"。
-                const loadFamilyList = () => {
+                // ─── 从 sessionStorage 读取登录凭证 ───────────────────────────────────
+                const getAuthInfo = () => {
+                    try {
+                        const token = sessionStorage.getItem('token') || '';
+                        const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
+                        return { token, empId: userInfo.empId || null };
+                    } catch (e) {
+                        return { token: '', empId: null };
+                    }
+                };
+
+                // ─── 数据加载（优先 API，失败时回退到 localStorage 缓存） ─────────────
+                const loadFromCache = () => {
                     const saved = localStorage.getItem(STORAGE_KEY);
                     if (saved) {
                         try {
                             const data = JSON.parse(saved);
-                            if (Array.isArray(data) && data.length > 0) {
-                                return data.map(normalizeFamily);
-                            }
+                            if (Array.isArray(data) && data.length > 0) return data.map(normalizeFamily);
                         } catch (e) {}
                     }
-                    return []; // 未提交入职或数据损坏时，展示空列表
+                    return [];
                 };
 
-                // familyList：列表展示数据，增删改后同步到 localStorage
+                const loadFromAPI = async () => {
+                    const { token, empId } = getAuthInfo();
+                    if (!token || !empId) return null;
+                    try {
+                        const result = await fetch('/background/familly/list', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ token, employeeId: empId, pageSize: 100, page: 1 })
+                        }).then(r => r.json());
+                        if (result && result.code === 200 && Array.isArray(result.data)) {
+                            return result.data.map(normalizeFamily);
+                        }
+                    } catch (e) {}
+                    return null;
+                };
+
+                const loadFamilyList = () => {
+                    return loadFromCache();
+                };
+
+                // familyList：先从缓存初始化（保证渲染不闪空），再异步更新
                 const familyList = ref(loadFamilyList());
 
                 // formModel：编辑/新增表单的临时草稿
@@ -202,8 +227,7 @@
                     { text: '其他', value: '其他' }
                 ];
 
-                // ─── 持久化保存 ────────────────────────────────────────────────────────
-                // 每次列表发生变更（新增/编辑/删除）后调用，将最新列表写入 localStorage
+                // ─── 持久化保存（同步更新 localStorage 缓存） ────────────────────────
                 const saveFamilyList = () => {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(familyList.value));
                 };
@@ -295,6 +319,16 @@
                     }).catch(() => {});
                 };
 
+                // ─── 页面初始化：从 API 加载最新家庭信息 ──────────────────────────────
+                onMounted(async () => {
+                    const apiData = await loadFromAPI();
+                    if (apiData) {
+                        familyList.value = apiData;
+                        saveFamilyList(); // 同步更新缓存
+                    }
+                    // 若 API 失败，familyList 保持初始化时从缓存加载的数据
+                });
+
                 return {
                     showPage,
                     openTitle,
@@ -312,7 +346,9 @@
                     onDelete
                 }
             }
-        }).use(vant).mount('#app')
+        });
+        app.use(vant);
+        app.mount('#app');
     </script>
 </body>
 </html>

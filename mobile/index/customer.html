@@ -30,14 +30,44 @@
             margin-right: 12px;
             flex-shrink: 0;
         }
-        .customer-info { flex: 1; }
-        .customer-name { font-size: 15px; color: #323233; font-weight: 500; }
-        .customer-company { font-size: 13px; color: #969799; }
-        .customer-phone { font-size: 13px; color: #969799; margin-left: 8px; }
+        .customer-info { 
+            flex: 1; 
+        }
+        .customer-name { 
+            font-size: 15px; 
+            color: #323233; 
+            font-weight: 500; 
+        }
+        .customer-company { 
+            font-size: 13px; 
+            color: #969799; 
+        }
+        .customer-phone { 
+            font-size: 13px; 
+            color: #969799; 
+            margin-left: 8px; 
+        }
         .add-btn-fixed {
             position: sticky;
             bottom: 20px;
             margin-top: 20px;
+        }
+        /* 右上角删除图标样式 */
+        .dialog-header {
+            position: relative;
+            padding-bottom: 15px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 16px;
+        }
+        .delete-icon-wrapper {
+            position: absolute;
+            right: 14px; 
+            top: -3px; 
+            cursor: pointer;
+            color: #ee0a24;
+            font-size: 18px; 
+            padding: 4px; 
         }
     </style>
 </head>
@@ -58,7 +88,7 @@
                 <p style="color: #999; font-size: 14px; margin-bottom: 16px;">管理您的客户信息</p>
 
                 <van-list v-model:loading="loading" :finished="finished" finished-text="没有更多客户了" @load="onLoad">
-                    <div v-for="(item, index) in customerList" :key="index" class="customer-item">
+                    <div v-for="(item, index) in customerList" :key="index" class="customer-item" @click="editCustomer(item, index)">
                         <div class="customer-avatar">{{ item.name.charAt(0) }}</div>
                         <div class="customer-info">
                             <div class="customer-name">{{ item.name }}</div>
@@ -79,12 +109,42 @@
             </div>
         </div>
 
-        <!-- 新增客户弹窗 -->
-        <van-dialog v-model:show="showAddDialog" title="添加客户" confirm-button-text="确认添加" @confirm="addCustomer">
-            <van-form ref="formRef">
+        <van-dialog 
+            v-model:show="showAddDialog" 
+            confirm-button-text="确认添加" 
+            @confirm="addCustomer"
+            :show-cancel-button="showCancel"
+            >
+            <template #title>
+                <div class="dialog-header">
+                    添加客户
+                </div>
+            </template>
+            <van-form>
                 <van-field v-model="newCustomer.name" label="客户姓名" placeholder="请输入姓名" required></van-field>
                 <van-field v-model="newCustomer.company" label="公司名称" placeholder="请输入公司名称" required></van-field>
                 <van-field v-model="newCustomer.phone" label="联系电话" placeholder="请输入手机号" required></van-field>
+            </van-form>
+        </van-dialog>
+
+        <van-dialog 
+            v-model:show="showEditDialog" 
+            confirm-button-text="保存修改" 
+            @confirm="saveEdit"
+            :show-cancel-button="showCancel"
+            >
+            <template #title>
+                <div class="dialog-header">
+                    编辑客户
+                    <div class="delete-icon-wrapper" @click="deleteCustomer">
+                        <van-icon name="delete-o" />
+                    </div>
+                </div>
+            </template>
+            <van-form>
+                <van-field v-model="editCustomerData.name" label="客户姓名" placeholder="请输入姓名" required></van-field>
+                <van-field v-model="editCustomerData.company" label="公司名称" placeholder="请输入公司名称" required></van-field>
+                <van-field v-model="editCustomerData.phone" label="联系电话" placeholder="请输入手机号" required></van-field>
             </van-form>
         </van-dialog>
     </div>

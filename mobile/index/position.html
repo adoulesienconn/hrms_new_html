@@ -12,8 +12,11 @@
         .position-item {
             padding: 12px 0;
             border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
         }
-        .position-item:last-child { border-bottom: none; }
+        .position-item:last-child { 
+            border-bottom: none; 
+        }
         .position-name {
             font-size: 15px;
             color: #323233;
@@ -26,13 +29,30 @@
         }
         .position-desc {
             font-size: 13px;
-            color: #646566;
+            color: #969799;
             margin-top: 2px;
         }
         .add-btn-fixed {
             position: sticky;
             bottom: 20px;
             margin-top: 20px;
+        }
+        /* 右上角删除图标样式 */
+        .dialog-header {
+            position: relative;
+            padding-bottom: 15px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 16px;
+        }
+        .delete-icon-wrapper {
+            position: absolute;
+            right: 14px; 
+            top: -3px; 
+            cursor: pointer;
+            color: #ee0a24;
+            font-size: 18px; 
+            padding: 4px; 
         }
     </style>
 </head>
@@ -53,10 +73,10 @@
                 <p style="color: #999; font-size: 14px; margin-bottom: 16px;">查看和管理公司所有职位</p>
 
                 <van-list v-model:loading="loading" :finished="finished" finished-text="没有更多职位了" @load="onLoad">
-                    <div v-for="(item, index) in positionList" :key="index" class="position-item">
+                    <div v-for="(item, index) in positionList" :key="index" class="position-item" @click="editPosition(item, index)">
                         <div class="position-name">{{ item.name }}</div>
                         <div class="position-dept">部门：{{ item.department }}</div>
-                        <div class="position-desc">{{ item.description }}</div>
+                        <div class="position-desc">职位概述：{{ item.description }}</div>
                     </div>
                 </van-list>
 
@@ -69,11 +89,43 @@
         </div>
 
         <!-- 新增职位弹窗 -->
-        <van-dialog v-model:show="showAddDialog" title="新增职位" confirm-button-text="确认添加" @confirm="addPosition">
-            <van-form ref="formRef">
-                <van-field v-model="newPosition.name" label="职位名称" placeholder="请输入职位名称" required />
-                <van-field v-model="newPosition.department" label="所属部门" placeholder="请输入部门名称" required />
-                <van-field v-model="newPosition.description" label="职位描述" type="textarea" rows="2" placeholder="请输入职位描述" />
+        <van-dialog 
+            v-model:show="showAddDialog" 
+            confirm-button-text="确认添加" 
+            @confirm="addPosition"
+            :show-cancel-button="showCancel"
+            >
+            <template #title>
+                <div class="dialog-header">
+                    新增职位
+                </div>
+            </template>
+            <van-form>
+                <van-field v-model="newPosition.name" label="职位名称" placeholder="请输入职位名称" required></van-field>
+                <van-field v-model="newPosition.department" label="所属部门" placeholder="请输入部门名称" required></van-field>
+                <van-field v-model="newPosition.description" label="职位概述" type="textarea" rows="2" placeholder="请输入职位概述" required></van-field>
+            </van-form>
+        </van-dialog>
+
+        <!-- 编辑职位弹窗 -->
+        <van-dialog 
+            v-model:show="showEditDialog" 
+            confirm-button-text="保存修改" 
+            @confirm="saveEdit"
+            :show-cancel-button="showCancel"
+            >
+            <template #title>
+                <div class="dialog-header">
+                    编辑职位
+                    <div class="delete-icon-wrapper" @click="deletePosition">
+                        <van-icon name="delete-o" />
+                    </div>
+                </div>
+            </template>
+            <van-form>
+                <van-field v-model="editPositionData.name" label="职位名称" placeholder="请输入职位名称" required></van-field>
+                <van-field v-model="editPositionData.department" label="所属部门" placeholder="请输入部门名称" required></van-field>
+                <van-field v-model="editPositionData.description" label="职位描述" type="textarea" rows="2" placeholder="请输入职位描述" required></van-field>
             </van-form>
         </van-dialog>
     </div>

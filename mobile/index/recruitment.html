@@ -12,8 +12,11 @@
         .recruit-item {
             padding: 12px 0;
             border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
         }
-        .recruit-item:last-child { border-bottom: none; }
+        .recruit-item:last-child { 
+            border-bottom: none; 
+        }
         .recruit-header {
             display: flex;
             justify-content: space-between;
@@ -29,9 +32,18 @@
             border-radius: 12px;
             font-size: 12px;
         }
-        .status-open { background: #e8f5e9; color: #27ae60; }
-        .status-closed { background: #fce4ec; color: #e74c3c; }
-        .status-pending { background: #fff3e0; color: #e67e22; }
+        .status-open { 
+            background: #e8f5e9; 
+            color: #27ae60; 
+        }
+        .status-closed { 
+            background: #fce4ec; 
+            color: #e74c3c; 
+        }
+        .status-pending { 
+            background: #fff3e0; 
+            color: #e67e22; 
+        }
         .recruit-meta {
             font-size: 13px;
             color: #969799;
@@ -41,6 +53,23 @@
             position: sticky;
             bottom: 20px;
             margin-top: 20px;
+        }
+        /* 右上角删除图标样式 */
+        .dialog-header {
+            position: relative;
+            padding-bottom: 15px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 16px;
+        }
+        .delete-icon-wrapper {
+            position: absolute;
+            right: 14px; 
+            top: -3px; 
+            cursor: pointer;
+            color: #ee0a24;
+            font-size: 18px; 
+            padding: 4px; 
         }
     </style>
 </head>
@@ -61,7 +90,7 @@
                 <p style="color: #999; font-size: 14px; margin-bottom: 16px;">管理企业招聘需求</p>
 
                 <van-list v-model:loading="loading" :finished="finished" finished-text="没有更多岗位了" @load="onLoad">
-                    <div v-for="(item, index) in recruitList" :key="index" class="recruit-item">
+                    <div v-for="(item, index) in recruitList" :key="index" class="recruit-item" @click="editRecruit(item, index)">
                         <div class="recruit-header">
                             <span class="recruit-name">{{ item.name }}</span>
                             <span class="recruit-status" :class="'status-' + item.status">{{ item.statusText }}</span>
@@ -82,12 +111,45 @@
         </div>
 
         <!-- 新增岗位弹窗 -->
-        <van-dialog v-model:show="showAddDialog" title="发布招聘岗位" confirm-button-text="确认发布" @confirm="addRecruit">
+        <van-dialog 
+            v-model:show="showAddDialog" 
+            confirm-button-text="确认发布" 
+            @confirm="addRecruit"
+            :show-cancel-button="showCancel"
+            >
+            <template #title>
+                <div class="dialog-header">
+                    发布招聘岗位
+                </div>
+            </template>
             <van-form ref="formRef">
                 <van-field v-model="newRecruit.name" label="岗位名称" placeholder="请输入岗位名称" required></van-field>
                 <van-field v-model="newRecruit.department" label="所属部门" placeholder="请输入部门" required></van-field>
                 <van-field v-model="newRecruit.count" label="招聘人数" placeholder="请输入人数" type="number" required></van-field>
-                <van-field v-model="newRecruit.status" label="状态" placeholder="请选择" is-link readonly @click="showStatusPicker = true" required></van-field>
+                <van-field v-model="newRecruit.statusText" label="状态" placeholder="请选择" is-link readonly @click="showStatusPicker = true" required></van-field>
+            </van-form>
+        </van-dialog>
+
+        <!-- 编辑岗位弹窗 -->
+        <van-dialog 
+            v-model:show="showEditDialog" 
+            confirm-button-text="保存修改" 
+            @confirm="saveEdit"
+            :show-cancel-button="showCancel"
+            >
+            <template #title>
+                <div class="dialog-header">
+                    编辑招聘岗位
+                    <div class="delete-icon-wrapper" @click="deleteRecruit">
+                        <van-icon name="delete-o" />
+                    </div>
+                </div>
+            </template>
+            <van-form ref="editFormRef">
+                <van-field v-model="editRecruitData.name" label="岗位名称" placeholder="请输入岗位名称" required></van-field>
+                <van-field v-model="editRecruitData.department" label="所属部门" placeholder="请输入部门" required></van-field>
+                <van-field v-model="editRecruitData.count" label="招聘人数" placeholder="请输入人数" type="number" required></van-field>
+                <van-field v-model="editRecruitData.statusText" label="状态" placeholder="请选择" is-link readonly @click="showEditStatusPicker = true" required></van-field>
             </van-form>
         </van-dialog>
 
@@ -97,6 +159,15 @@
                 :columns="statusOptions"
                 @confirm="onStatusConfirm"
                 @cancel="showStatusPicker = false"
+            ></van-picker>
+        </van-popup>
+
+        <!-- 编辑状态选择器 -->
+        <van-popup v-model:show="showEditStatusPicker" position="bottom" round>
+            <van-picker
+                :columns="statusOptions"
+                @confirm="onEditStatusConfirm"
+                @cancel="showEditStatusPicker = false"
             ></van-picker>
         </van-popup>
     </div>

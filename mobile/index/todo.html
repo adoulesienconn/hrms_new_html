@@ -12,8 +12,14 @@
         .todo-item {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             padding: 12px 0;
             border-bottom: 1px solid #f0f0f0;
+        }
+        .todo-main {
+            display: flex;
+            align-items: center;
+            flex: 1;
         }
         .todo-item:last-child { border-bottom: none; }
         .todo-check {
@@ -32,16 +38,17 @@
             text-decoration: line-through;
             color: #c8c9cc;
         }
-        .todo-meta {
+        .plan-meta {
             font-size: 12px;
             color: #969799;
             margin-top: 4px;
         }
-        .todo-priority {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 10px;
+        .priority-tag {
+            padding: 2px 6px;
+            border-radius: 4px;
             font-size: 11px;
+            font-weight: 500;
+            white-space: nowrap;
         }
         .priority-high { background: #fce4ec; color: #e74c3c; }
         .priority-medium { background: #fff3e0; color: #e67e22; }
@@ -71,17 +78,15 @@
 
                 <van-list v-model:loading="loading" :finished="finished" finished-text="没有更多待办了" @load="onLoad">
                     <div v-for="(item, index) in todoList" :key="index" class="todo-item">
-                        <div class="todo-check" @click="toggleTodo(index)">
-                            <van-icon :name="item.done ? 'success' : 'circle'" :color="item.done ? '#1989fa' : '#c8c9cc'" size="22" />
-                        </div>
-                        <div class="todo-content">
-                            <div class="todo-title" :class="{ done: item.done }">{{ item.title }}</div>
-                            <div class="todo-meta">
-                                <span>截止：{{ item.deadline }}</span>
-                                <span class="todo-priority" :class="'priority-' + item.priority">{{ item.priorityText }}</span>
+                        <div class="todo-main">
+                            <van-radio v-model="item.status" :name="'status-' + index" :checked="item.done" @click.stop="toggleTodo(index)" />
+                            <div class="todo-check"></div>
+                            <div class="todo-content">
+                                <div class="todo-title" :class="{ done: item.done }">{{ item.title }}</div>
+                                <div class="plan-meta">截止：{{ item.deadline }} <span class="priority-tag" :class="'priority-' + getPriorityClass(item.priority)">{{ item.priority }}</span></div>
                             </div>
                         </div>
-                        <van-icon name="delete-o" color="#ee0a24" @click.stop="deleteTodo(index)" />
+                        <van-icon name="delete-o" color="#ee0a24" @click.stop="deleteTodo(index)" style="cursor: pointer;" />
                     </div>
                 </van-list>
 
@@ -94,7 +99,13 @@
         </div>
 
         <!-- 新建待办弹窗 -->
-        <van-dialog v-model:show="showAddDialog" title="新建待办" confirm-button-text="确认添加" @confirm="addTodo">
+        <van-dialog 
+            v-model:show="showAddDialog" 
+            title="新建待办" 
+            confirm-button-text="确认添加" 
+            @confirm="addTodo"
+            :show-cancel-button="showCancel"
+        >
             <van-form ref="formRef">
                 <van-field v-model="newTodo.title" label="任务标题" placeholder="请输入任务标题" required></van-field>
                 <van-field v-model="newTodo.deadline" label="截止日期" placeholder="请选择日期" is-link readonly @click="showDatePicker = true" required></van-field>

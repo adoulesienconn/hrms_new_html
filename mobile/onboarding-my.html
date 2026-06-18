@@ -110,9 +110,9 @@
         /**
          * onboarding-my.html — 我的基本信息页
          *
-         * 数据来源（只读 localStorage，不再读 sessionStorage）：
-         *   localStorage['hrms_my_basics'] 由 onboarding-fam.js 在入职提交成功时写入
-         *   ⚠️ STORAGE_KEY 必须与 onboarding-fam.js 写入时的 key 保持完全一致
+         * 数据来源（优先从后端 API 加载，localStorage 仅作离线缓存）：
+         *   进入页面时：从 sessionStorage 读取 token + empId，调用后端接口获取最新数据
+         *   localStorage['hrms_my_basics'] 作为离线缓存，仅在 API 请求失败时兜底展示
          *
          * 页面模式：
          *   base_page — 只读展示当前基本信息
@@ -122,7 +122,7 @@
 
         const { createApp, ref, reactive, onMounted } = Vue;
 
-        createApp({
+        const app = createApp({
             setup() {
                 // ─── 页面状态 ────────────────────────────────────────────────────────
                 const showPage = ref('base_page');   // 'base_page'（展示）| 'open_page'（编辑）
@@ -221,7 +221,7 @@
                 };
 
                 // ─── 数据归一化 ────────────────────────────────────────────────────────
-                // 保证从 localStorage 读出的对象字段完整，缺失字段补空字符串
+                // 保证字段完整，缺失字段补空字符串
                 const normalizeBasics = (data = {}) => ({
                     name:            data.name            || '',
                     gender:          data.gender          || '',
@@ -235,24 +235,53 @@
                     password:        data.password        || '',
                 });
 
-                // ─── 数据加载 ──────────────────────────────────────────────────────────
-                // 【修改说明】只从 localStorage 读取，不再兜底读 sessionStorage。
-                // sessionStorage['basicsData'] 是入职流程的临时数据，不应在"我的"页面展示。
-                // 入职提交后，onboarding-fam.js 已将数据写入 localStorage['hrms_my_basics']，
-                // 若此 key 为空说明用户尚未完成入职，展示全空状态即可。
-                const loadBasics = () => {
+                // ─── 从 sessionStorage 读取登录凭证 ───────────────────────────────────
+                const getAuthInfo = () => {
+                    try {
+                        const token = sessionStorage.getItem('token') || '';
+                        const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
+                        return { token, empId: userInfo.empId || null };
+                    } catch (e) {
+                        return { token: '', empId: null };
+                    }
+                };
+
+                // ─── 数据加载（优先 API，失败时回退到 localStorage 缓存） ─────────────
+                const loadFromCache = () => {
                     const saved = localStorage.getItem(STORAGE_KEY);
                     if (saved) {
-                        try {
-                            return normalizeBasics(JSON.parse(saved));
-                        } catch (e) {}
+                        try { return normalizeBasics(JSON.parse(saved)); } catch (e) {}
                     }
-                    // 未提交入职或数据损坏时，返回全空对象，页面显示为空
                     return normalizeBasics({});
                 };
 
-                // infoData：展示层数据，始终与 localStorage 同步
-                const infoData = reactive(loadBasics());
+                const loadBasicsFromAPI = async () => {
+                    const { token, empId } = getAuthInfo();
+                    if (!token || !empId) return null;
+                    try {
+                        // 个人资料接口：复用 httpResult，path 根据实际接口文档调整
+                        const result = await httpResult('user/userInfo', { token, employeeId: empId });
+                        if (result && result.data) {
+                            const d = result.data;
+                            return normalizeBasics({
+                                name:     d.name,
+                                gender:   d.gender,
+                                education: d.education,
+                                department: d.deptName || d.department,
+                                departmentId: d.deptId || d.departmentId,
+                                departmentValue: String(d.deptId || d.departmentId || ''),
+                                position: d.position,
+                                phone:    d.phone,
+                                idCard:   d.idCard,
+                                password: d.password,
+                            });
+                        }
+                    } catch (e) {}
+                    return null;
+                };
+
+                // infoData：展示层数据
+                const infoData = reactive(loadFromCache());
                 // formModel：编辑表单的临时草稿，保存时才同步回 infoData
                 const formModel = reactive({ ...infoData });
 
@@ -271,8 +300,7 @@
                     pickerPositionValue.value = position ? [position.value] : [];
                 };
 
-                // ─── 持久化保存 ────────────────────────────────────────────────────────
-                // 将最新的 infoData 写回 localStorage，供下次打开页面时读取
+                // ─── 持久化保存（同时写入 localStorage 作为缓存） ────────────────────
                 const saveBasics = () => {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...infoData }));
                 };
@@ -336,9 +364,18 @@
                 };
 
                 // ─── 页面初始化 ────────────────────────────────────────────────────────
-                onMounted(() => {
-                    // 异步加载部门树，供编辑时的部门级联选择器使用
+                onMounted(async () => {
+                    // 1. 异步加载部门树，供编辑时的部门级联选择器使用
                     loadDeptTree();
+
+                    // 2. 从后端 API 加载最新基本信息（不依赖 localStorage）
+                    const apiData = await loadBasicsFromAPI();
+                    if (apiData) {
+                        Object.assign(infoData, apiData);
+                        // 同步更新 localStorage 缓存，保证离线时也能看到上次的数据
+                        saveBasics();
+                    }
+                    // 若 API 失败，infoData 已在初始化时从 localStorage 缓存读取，保持不变
                 });
 
                 return {
@@ -365,7 +402,9 @@
                     onSubmit
                 }
             }
-        }).use(vant).mount('#app')
+        });
+        app.use(vant);
+        app.mount('#app')
     </script>
 </body>
 </html>

@@ -6,6 +6,7 @@ const app = createApp({
         const loading = ref(false);
         const finished = ref(false);
         const todoList = ref([]);
+        const showCancel = ref(true);
         const showAddDialog = ref(false);
         const showDatePicker = ref(false);
         const showPriorityPicker = ref(false);
@@ -21,16 +22,21 @@ const app = createApp({
         const newTodo = reactive({
             title: '',
             deadline: '',
-            priority: 'medium'
+            priority: ''
         });
 
         const mockData = [
-            { title: '完成季度汇报PPT', deadline: '2026-06-25', priority: 'high', priorityText: '高', done: false },
-            { title: '整理客户反馈数据', deadline: '2026-06-20', priority: 'medium', priorityText: '中', done: false },
-            { title: '提交月度报销', deadline: '2026-06-15', priority: 'low', priorityText: '低', done: true }
+            { title: '完成季度汇报PPT', deadline: '2026-06-25', priority: '高', done: false, status: '' },
+            { title: '整理客户反馈数据', deadline: '2026-06-20', priority: '中', done: false, status: '' },
+            { title: '提交月度报销', deadline: '2026-06-15', priority: '低', done: true, status: 'done' }
         ];
 
         const goBack = () => history.back();
+
+        const getPriorityClass = (priority) => {
+            const classMap = { '高': 'high', '中': 'medium', '低': 'low' };
+            return classMap[priority] || 'medium';
+        };
 
         const onLoad = () => {
             if (todoList.value.length === 0) {
@@ -41,8 +47,10 @@ const app = createApp({
         };
 
         const toggleTodo = (index) => {
-            todoList.value[index].done = !todoList.value[index].done;
-            showSuccessToast(todoList.value[index].done ? '任务已完成' : '任务已恢复');
+            const todo = todoList.value[index];
+            todo.done = !todo.done;
+            todo.status = todo.done ? 'done' : '';
+            showSuccessToast(todo.done ? '任务已完成' : '任务已恢复');
         };
 
         const deleteTodo = async (index) => {
@@ -65,8 +73,7 @@ const app = createApp({
         };
 
         const onPriorityConfirm = ({ selectedOptions }) => {
-            const val = selectedOptions[0].value;
-            newTodo.priority = val;
+            newTodo.priority = selectedOptions[0].text;
             showPriorityPicker.value = false;
         };
 
@@ -79,18 +86,21 @@ const app = createApp({
                 showFailToast('请选择截止日期');
                 return false;
             }
-            const priorityMap = { high: '高', medium: '中', low: '低' };
+            if (!newTodo.priority) {
+                showFailToast('请选择优先级');
+                return false;
+            }
             todoList.value.unshift({
                 title: newTodo.title,
                 deadline: newTodo.deadline,
                 priority: newTodo.priority,
-                priorityText: priorityMap[newTodo.priority],
-                done: false
+                done: false,
+                status: ''
             });
             showSuccessToast('待办添加成功');
             newTodo.title = '';
             newTodo.deadline = '';
-            newTodo.priority = 'medium';
+            newTodo.priority = '';
             return true;
         };
 
@@ -107,6 +117,7 @@ const app = createApp({
             loading,
             finished,
             todoList,
+            showCancel,
             showAddDialog,
             showDatePicker,
             showPriorityPicker,
@@ -116,6 +127,7 @@ const app = createApp({
             priorityOptions,
             newTodo,
             goBack,
+            getPriorityClass,
             onLoad,
             toggleTodo,
             deleteTodo,

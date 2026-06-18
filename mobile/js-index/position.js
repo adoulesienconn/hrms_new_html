@@ -1,14 +1,23 @@
 const { createApp, ref, reactive } = Vue;
-const { showSuccessToast, showFailToast } = vant;
+const { showSuccessToast, showFailToast, showConfirmDialog } = vant;
 
 const app = createApp({
     setup() {
         const loading = ref(false);
         const finished = ref(false);
         const positionList = ref([]);
+        const showCancel = ref(true);
         const showAddDialog = ref(false);
+        const showEditDialog = ref(false);
+        const editIndex = ref(-1);
 
         const newPosition = reactive({
+            name: '',
+            department: '',
+            description: ''
+        });
+
+        const editPositionData = reactive({
             name: '',
             department: '',
             description: ''
@@ -51,15 +60,56 @@ const app = createApp({
             return true;
         };
 
+        const editPosition = (item, index) => {
+            editIndex.value = index;
+            Object.assign(editPositionData, item);
+            showEditDialog.value = true;
+        };
+
+        const saveEdit = () => {
+            if (!editPositionData.name.trim()) {
+                showFailToast('请输入职位名称');
+                return false;
+            }
+            if (!editPositionData.department.trim()) {
+                showFailToast('请输入所属部门');
+                return false;
+            }
+            positionList.value[editIndex.value] = { ...editPositionData };
+            showSuccessToast('职位修改成功');
+            return true;
+        };
+
+        const deletePosition = () => {
+            showConfirmDialog({
+                title: '确认删除',
+                message: '确定要删除该职位吗？',
+                confirmButtonText: '删除',
+                cancelButtonText: '取消',
+            }).then(() => {
+                positionList.value.splice(editIndex.value, 1);
+                showEditDialog.value = false;
+                showSuccessToast('职位删除成功');
+            }).catch(() => {
+                
+            });
+        };
+
         return {
             loading,
             finished,
             positionList,
             showAddDialog,
+            showEditDialog,
+            showCancel,
             newPosition,
+            editPositionData,
             goBack,
             onLoad,
-            addPosition
+            addPosition,
+            editPosition,
+            saveEdit,
+            deletePosition
         };
     }
 });

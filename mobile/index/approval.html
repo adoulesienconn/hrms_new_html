@@ -13,7 +13,9 @@
             padding: 12px 0;
             border-bottom: 1px solid #f0f0f0;
         }
-        .approval-item:last-child { border-bottom: none; }
+        .approval-item:last-child { 
+            border-bottom: none; 
+        }
         .approval-title {
             font-size: 15px;
             color: #323233;
@@ -30,13 +32,142 @@
             border-radius: 12px;
             font-size: 12px;
         }
-        .status-approved { background: #e8f5e9; color: #27ae60; }
-        .status-rejected { background: #fce4ec; color: #e74c3c; }
-        .status-pending { background: #fff3e0; color: #e67e22; }
+        .status-approved { 
+            background: #e8f5e9; 
+            color: #27ae60; 
+        }
+        .status-rejected { 
+            background: #fce4ec; 
+            color: #e74c3c; 
+        }
+        .status-pending { 
+            background: #fff3e0; 
+            color: #e67e22; 
+        }
         .add-btn-fixed {
             position: sticky;
             bottom: 20px;
             margin-top: 20px;
+        }
+        .dialog-header {
+            position: relative;
+            padding-bottom: 15px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 16px;
+        }
+        .delete-icon-wrapper {
+            position: absolute;
+            right: 14px; 
+            top: -3px; 
+            cursor: pointer;
+            color: #ee0a24;
+            font-size: 18px; 
+            padding: 4px; 
+        }
+        .uploader-container {
+            margin-top: 10px;
+        }
+        .uploader-title {
+            font-size: 13px;
+            color: #646566;
+            margin-bottom: 8px;
+            padding-left: 15px;
+        }
+        /* 附件与图片上传布局 */
+        .upload-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .upload-item {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            margin-left: 15px;
+            margin-bottom: -15px;
+        }
+        .upload-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border: 1px solid #dcdee0;
+        }
+        .upload-item .delete-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 20px;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .upload-add {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: #fff;
+            border: 1px dashed #dcdee0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .upload-add .van-icon {
+            font-size: 20px;
+            color: #969799;
+        }
+        .upload-add span {
+            display: none;
+        }
+        .upload-card {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            background: #fff;
+            width: 100%;
+            box-sizing: border-box;
+            padding-left: 15px;
+        }
+        .upload-card .upload-add {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: #f7f8fa;
+            border: 1px dashed #dcdee0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .upload-card .upload-add .van-icon {
+            font-size: 20px;
+            color: #969799;
+        }
+        .upload-desc {
+            display: flex;
+            flex-direction: column;
+            margin-left: 12px;
+        }
+        .upload-desc span:first-child {
+            font-size: 13px;
+            color: #323233;
+            font-weight: 500;
+        }
+        .upload-hint {
+            font-size: 12px;
+            color: #969799;
+            margin-top: 4px;
+            margin-left: 5px;
         }
     </style>
 </head>
@@ -62,7 +193,7 @@
                 </van-tabs>
 
                 <van-list v-model:loading="loading" :finished="finished" finished-text="没有更多记录了" @load="onLoad">
-                    <div v-for="(item, index) in filteredList" :key="index" class="approval-item">
+                    <div v-for="(item, index) in filteredList" :key="index" class="approval-item" @click="editApproval(item, index)">
                         <div class="approval-title">{{ item.title }}</div>
                         <div class="approval-meta">
                             <span>类型：{{ item.type }}</span>
@@ -82,11 +213,77 @@
         </div>
 
         <!-- 发起审批弹窗 -->
-        <van-dialog v-model:show="showAddDialog" title="发起审批" confirm-button-text="确认提交" @confirm="addApproval">
+        <van-dialog 
+            v-model:show="showAddDialog" 
+            confirm-button-text="确认提交" 
+            @confirm="addApproval"
+            :show-cancel-button="showCancel"
+            >
+            <template #title>
+                <div class="dialog-header">
+                    发起审批
+                </div>
+            </template>
             <van-form ref="formRef">
-                <van-field v-model="newApproval.type" label="审批类型" placeholder="请选择" is-link readonly @click="showTypePicker = true" required></van-field>
+                <van-field v-model="newApproval.typeText" label="审批类型" placeholder="请选择" is-link readonly @click="showTypePicker = true" required></van-field>
                 <van-field v-model="newApproval.title" label="事由" placeholder="请输入审批事由" required></van-field>
                 <van-field v-model="newApproval.amount" label="金额" placeholder="请输入金额" type="number" required></van-field>
+                <div class="uploader-container">
+                    <div class="uploader-title">上传附件（发票照片等）</div>
+                    <div class="upload-area">
+                        <div class="upload-item" v-for="(img, index) in newApproval.files" :key="index">
+                            <img :src="img" />
+                            <div class="delete-btn" @click="deleteImage('new', index)">
+                                <van-icon name="cross" />
+                            </div>
+                        </div>
+                        <div class="upload-card" v-if="newApproval.files && newApproval.files.length < 9">
+                            <div class="upload-add" @click="uploadImage('new')">
+                                <van-icon name="plus" />
+                            </div>
+                            <span class="upload-hint">仅支持 JPG，大小不超过 2MB</span>
+                        </div>
+                    </div>
+                </div>
+            </van-form>
+        </van-dialog>
+
+        <!-- 编辑审批弹窗 -->
+        <van-dialog 
+            v-model:show="showEditDialog" 
+            confirm-button-text="保存修改" 
+            @confirm="saveEdit"
+            :show-cancel-button="showCancel"
+            >
+            <template #title>
+                <div class="dialog-header">
+                    {{ editApprovalData.status === 'pending' ? '编辑审批' : '重新提交审批' }}
+                    <div v-if="editApprovalData.status === 'pending'" class="delete-icon-wrapper" @click="deleteApproval">
+                        <van-icon name="delete-o" />
+                    </div>
+                </div>
+            </template>
+            <van-form ref="editFormRef">
+                <van-field v-model="editApprovalData.typeText" label="审批类型" placeholder="请选择" is-link readonly @click="showEditTypePicker = true" required></van-field>
+                <van-field v-model="editApprovalData.title" label="事由" placeholder="请输入审批事由" required></van-field>
+                <van-field v-model="editApprovalData.amount" label="金额" placeholder="请输入金额" type="number" required></van-field>
+                <div class="uploader-container">
+                    <div class="uploader-title">上传附件（发票照片等）</div>
+                    <div class="upload-area">
+                        <div class="upload-item" v-for="(img, index) in editApprovalData.files" :key="index">
+                            <img :src="img" />
+                            <div class="delete-btn" @click="deleteImage('edit', index)">
+                                <van-icon name="cross" />
+                            </div>
+                        </div>
+                        <div class="upload-card" v-if="editApprovalData.files && editApprovalData.files.length < 9">
+                            <div class="upload-add" @click="uploadImage('edit')">
+                                <van-icon name="plus" />
+                            </div>
+                            <span class="upload-hint">仅支持 JPG，大小不超过 2MB</span>
+                        </div>
+                    </div>
+                </div>
             </van-form>
         </van-dialog>
 
@@ -96,6 +293,15 @@
                 :columns="typeOptions"
                 @confirm="onTypeConfirm"
                 @cancel="showTypePicker = false"
+            ></van-picker>
+        </van-popup>
+
+        <!-- 编辑类型选择器 -->
+        <van-popup v-model:show="showEditTypePicker" position="bottom" round>
+            <van-picker
+                :columns="typeOptions"
+                @confirm="onEditTypeConfirm"
+                @cancel="showEditTypePicker = false"
             ></van-picker>
         </van-popup>
     </div>

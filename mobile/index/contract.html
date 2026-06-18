@@ -10,11 +10,23 @@
     <link rel="stylesheet" href="../css/onboarding.css">
     <style>
         .contract-item {
+            display: flex;
+            align-items: center;
             padding: 12px 0;
             border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
         }
-        .contract-item:last-child { border-bottom: none; }
-        .contract-name { font-size: 15px; color: #323233; font-weight: 500; }
+        .contract-item:last-child { 
+            border-bottom: none; 
+        }
+        .contract-info { 
+            flex: 1; 
+        }
+        .contract-name { 
+            font-size: 15px; 
+            color: #323233; 
+            font-weight: 500; 
+        }
         .contract-meta {
             font-size: 13px;
             color: #969799;
@@ -29,13 +41,75 @@
             border-radius: 12px;
             font-size: 12px;
         }
-        .status-active { background: #e8f5e9; color: #27ae60; }
-        .status-pending { background: #fff3e0; color: #e67e22; }
-        .status-expired { background: #fce4ec; color: #e74c3c; }
+        .status-active { 
+            background: #e8f5e9; 
+            color: #27ae60; 
+        }
+        .status-pending { 
+            background: #fff3e0; 
+            color: #e67e22; 
+        }
+        .status-expired { 
+            background: #fce4ec; 
+            color: #e74c3c; 
+        }
         .add-btn-fixed {
             position: sticky;
             bottom: 20px;
             margin-top: 20px;
+        }
+        .dialog-header {
+            position: relative;
+            padding-bottom: 15px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 16px;
+        }
+        .delete-icon-wrapper {
+            position: absolute;
+            right: 14px;
+            top: -3px;
+            cursor: pointer;
+            color: #ee0a24;
+            font-size: 18px;
+            padding: 4px;
+        }
+        .policy-section {
+            margin-top: 24px;
+            background: #fffbe8;
+            border: 1px solid #feebd0;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        .policy-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #ed6a0c;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .policy-title .van-icon {
+            color: #ed6a0c;
+            font-size: 16px;
+        }
+        .policy-content {
+            font-size: 13px;
+            color: #ed6a0c;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+        .policy-item {
+            margin-bottom: 6px;
+            padding-left: 14px;
+            position: relative;
+        }
+        .policy-item::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #ed6a0c;
         }
     </style>
 </head>
@@ -56,32 +130,75 @@
                 <p style="color: #999; font-size: 14px; margin-bottom: 16px;">管理所有合同与协议</p>
 
                 <van-list v-model:loading="loading" :finished="finished" finished-text="没有更多合同了" @load="onLoad">
-                    <div v-for="(item, index) in contractList" :key="index" class="contract-item">
-                        <div class="contract-name">{{ item.name }}</div>
-                        <div class="contract-meta">
-                            <span>对方：{{ item.party }}</span>
-                            <span>签订：{{ item.date }}</span>
-                            <span>金额：¥{{ item.amount }}</span>
-                            <span class="contract-status" :class="'status-' + item.status">{{ item.statusText }}</span>
+                    <div v-for="(item, index) in contractList" :key="index" class="contract-item" @click="editContract(item, index)">
+                        <div class="contract-info">
+                            <div class="contract-name">{{ item.name }}</div>
+                            <div class="contract-meta">
+                                <span>对方：{{ item.party }}</span>
+                                <span>签订：{{ item.date }}</span>
+                                <span>金额：¥{{ item.amount }}</span>
+                                <span class="contract-status" :class="'status-' + item.status">{{ item.statusText }}</span>
+                            </div>
                         </div>
+                        <van-icon name="arrow" color="#c8c9cc" />
                     </div>
                 </van-list>
-
                 <div class="add-btn-fixed">
                     <van-button round block type="primary" icon="plus" @click="showAddDialog = true">
                         新建合同
                     </van-button>
                 </div>
+
+                <div class="policy-section">
+                    <div class="policy-title">
+                        <van-icon name="warning-o" />
+                        合同修改规则说明
+                    </div>
+                    <div class="policy-content">
+                        <div class="policy-item">选择过期状态必须同时修改日期</div>
+                        <div class="policy-item">从过期状态改为其他状态将自动更新日期为当前日期</div>
+                        <div class="policy-item">已过期合同修改时必须更新日期才能保存</div>
+                        <div class="policy-item">合同状态变更会同步更新相关记录</div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <!-- 新增合同弹窗 -->
-        <van-dialog v-model:show="showAddDialog" title="新建合同" confirm-button-text="确认添加" @confirm="addContract">
+        <van-dialog 
+            v-model:show="showAddDialog" 
+            title="新建合同" 
+            confirm-button-text="确认添加" 
+            @confirm="addContract"
+            :show-cancel-button="showCancel"
+            >
             <van-form ref="formRef">
                 <van-field v-model="newContract.name" label="合同名称" placeholder="请输入合同名称" required></van-field>
                 <van-field v-model="newContract.party" label="对方公司" placeholder="请输入对方公司名称" required></van-field>
                 <van-field v-model="newContract.date" label="签订日期" placeholder="请选择日期" is-link readonly @click="showDatePicker = true" required></van-field>
                 <van-field v-model="newContract.amount" label="合同金额" placeholder="请输入金额" type="number" required></van-field>
+            </van-form>
+        </van-dialog>
+
+        <van-dialog 
+            v-model:show="showEditDialog" 
+            confirm-button-text="保存修改" 
+            @confirm="saveEdit"
+            :show-cancel-button="showCancel"
+            >
+            <template #title>
+                <div class="dialog-header">
+                    编辑合同
+                    <div class="delete-icon-wrapper" @click="deleteContract">
+                        <van-icon name="delete-o" />
+                    </div>
+                </div>
+            </template>
+            <van-form>
+                <van-field v-model="editContractData.name" label="合同名称" placeholder="请输入合同名称" required></van-field>
+                <van-field v-model="editContractData.party" label="对方公司" placeholder="请输入对方公司名称" required></van-field>
+                <van-field v-model="editContractData.date" label="签订日期" placeholder="请选择日期" is-link readonly @click="showEditDatePicker = true" required></van-field>
+                <van-field v-model="editContractData.amount" label="合同金额" placeholder="请输入金额" type="number" required></van-field>
+                <van-field v-model="editContractData.statusText" label="合同状态" placeholder="请选择状态" is-link readonly @click="showStatusPicker = true" required></van-field>
             </van-form>
         </van-dialog>
 
@@ -94,6 +211,26 @@
                 @confirm="onDateConfirm"
                 @cancel="showDatePicker = false"
             ></van-date-picker>
+        </van-popup>
+
+        <van-popup v-model:show="showEditDatePicker" position="bottom" round>
+            <van-date-picker
+                v-model="editSelectedDate"
+                title="选择签订日期"
+                :min-date="minDate"
+                :max-date="maxDate"
+                @confirm="onEditDateConfirm"
+                @cancel="showEditDatePicker = false"
+            ></van-date-picker>
+        </van-popup>
+
+        <van-popup v-model:show="showStatusPicker" position="bottom" round>
+            <van-picker
+                :columns="statusOptions"
+                title="选择合同状态"
+                @confirm="onStatusConfirm"
+                @cancel="showStatusPicker = false"
+            ></van-picker>
         </van-popup>
     </div>
     <script type="module" src="../js-index/contract.js"></script>

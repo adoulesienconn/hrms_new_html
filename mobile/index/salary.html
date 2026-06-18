@@ -50,6 +50,7 @@
             padding: 10px 16px;
             margin-bottom: 16px;
             border: 1px solid #edf2f7;
+            cursor: pointer;
         }
     </style>
 </head>
@@ -69,19 +70,19 @@
                 <div class="screen-title" style="margin-bottom: 4px;">我的工资</div>
                 <p style="color: #999; font-size: 14px; margin-bottom: 16px;">查看每月工资明细</p>
 
-                <!-- 月份选择 -->
                 <div class="month-selector" @click="showMonthPicker = true">
                     <span style="color: #323233; font-weight: 500;">{{ currentMonthDisplay }}</span>
                     <van-icon name="arrow-down" color="#969799" />
                 </div>
 
-                <!-- 工资详情 -->
                 <div class="salary-card" v-if="salaryData">
                     <div class="salary-title">薪资明细</div>
-                    <div class="salary-row" v-for="(item, key) in salaryData" :key="key" v-if="key !== 'net'">
+                    
+                    <div class="salary-row" v-for="(item, key) in filteredSalaryData" :key="key">
                         <span class="salary-label">{{ item.label }}</span>
                         <span class="salary-value">{{ item.value }} 元</span>
                     </div>
+                    
                     <div class="salary-total">
                         <span>实发合计</span>
                         <span>{{ salaryData.net.value }} 元</span>
@@ -89,7 +90,6 @@
                 </div>
                 <van-empty v-else description="暂无工资数据" />
 
-                <!-- 历史工资列表 -->
                 <div style="margin-top: 24px;">
                     <div style="font-size: 14px; font-weight: bold; color: #323233; margin-bottom: 8px;">历史工资</div>
                     <van-cell v-for="(item, index) in historyList" :key="index" :title="item.month" :value="'¥' + item.net" is-link @click="selectHistory(item)" />
@@ -97,7 +97,6 @@
             </div>
         </div>
 
-        <!-- 月份选择器 -->
         <van-popup v-model:show="showMonthPicker" position="bottom" round>
             <van-date-picker
                 v-model="selectedMonth"

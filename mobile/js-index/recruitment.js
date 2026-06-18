@@ -1,13 +1,17 @@
 const { createApp, ref, reactive } = Vue;
-const { showSuccessToast, showFailToast } = vant;
+const { showSuccessToast, showFailToast, showConfirmDialog } = vant;
 
 const app = createApp({
     setup() {
         const loading = ref(false);
         const finished = ref(false);
         const recruitList = ref([]);
+        const showCancel = ref(true);
         const showAddDialog = ref(false);
+        const showEditDialog = ref(false);
         const showStatusPicker = ref(false);
+        const showEditStatusPicker = ref(false);
+        const editIndex = ref(-1);
         const statusOptions = ref([
             { text: '招聘中', value: 'open' },
             { text: '已关闭', value: 'closed' },
@@ -18,7 +22,16 @@ const app = createApp({
             name: '',
             department: '',
             count: '',
-            status: 'open'
+            status: 'open',
+            statusText: '招聘中'
+        });
+
+        const editRecruitData = reactive({
+            name: '',
+            department: '',
+            count: '',
+            status: 'open',
+            statusText: ''
         });
 
         const mockData = [
@@ -39,7 +52,14 @@ const app = createApp({
 
         const onStatusConfirm = ({ selectedOptions }) => {
             newRecruit.status = selectedOptions[0].value;
+            newRecruit.statusText = selectedOptions[0].text;
             showStatusPicker.value = false;
+        };
+
+        const onEditStatusConfirm = ({ selectedOptions }) => {
+            editRecruitData.status = selectedOptions[0].value;
+            editRecruitData.statusText = selectedOptions[0].text;
+            showEditStatusPicker.value = false;
         };
 
         const addRecruit = () => {
@@ -71,18 +91,69 @@ const app = createApp({
             return true;
         };
 
+        const editRecruit = (item, index) => {
+            editIndex.value = index;
+            Object.assign(editRecruitData, item);
+            showEditDialog.value = true;
+        };
+
+        const saveEdit = () => {
+            if (!editRecruitData.name.trim()) {
+                showFailToast('请输入岗位名称');
+                return false;
+            }
+            if (!editRecruitData.department.trim()) {
+                showFailToast('请输入所属部门');
+                return false;
+            }
+            if (!editRecruitData.count || parseInt(editRecruitData.count) <= 0) {
+                showFailToast('请输入有效招聘人数');
+                return false;
+            }
+            recruitList.value[editIndex.value] = { 
+                ...editRecruitData,
+                count: parseInt(editRecruitData.count)
+            };
+            showSuccessToast('岗位修改成功');
+            return true;
+        };
+
+        const deleteRecruit = () => {
+            showConfirmDialog({
+                title: '确认删除',
+                message: '确定要删除该招聘岗位吗？',
+                confirmButtonText: '删除',
+                cancelButtonText: '取消',
+            }).then(() => {
+                recruitList.value.splice(editIndex.value, 1);
+                showEditDialog.value = false;
+                showSuccessToast('岗位删除成功');
+            }).catch(() => {
+                
+            });
+        };
+
         return {
             loading,
             finished,
             recruitList,
             showAddDialog,
+            showEditDialog,
+            showCancel,
             showStatusPicker,
+            showEditStatusPicker,
             statusOptions,
             newRecruit,
+            editRecruitData,
+            editIndex,
             goBack,
             onLoad,
             onStatusConfirm,
-            addRecruit
+            onEditStatusConfirm,
+            addRecruit,
+            editRecruit,
+            saveEdit,
+            deleteRecruit
         };
     }
 });
