@@ -172,10 +172,33 @@
             :show-cancel-button="showCancel"
             >
             <van-form ref="formRef">
-                <van-field v-model="newContract.name" label="合同名称" placeholder="请输入合同名称" required></van-field>
-                <van-field v-model="newContract.party" label="对方公司" placeholder="请输入对方公司名称" required></van-field>
-                <van-field v-model="newContract.date" label="签订日期" placeholder="请选择日期" is-link readonly @click="showDatePicker = true" required></van-field>
-                <van-field v-model="newContract.amount" label="合同金额" placeholder="请输入金额" type="number" required></van-field>
+                <van-field 
+                    v-model="newContract.name" 
+                    label="合同名称" 
+                    placeholder="请输入合同名称" 
+                    required>
+                </van-field>
+                <van-field 
+                    v-model="newContract.party" 
+                    label="对方公司" 
+                    placeholder="请输入对方公司名称" 
+                    required>
+                </van-field>
+                <van-field 
+                    v-model="newContract.date" 
+                    label="签订日期" 
+                    placeholder="请选择日期" 
+                    is-link readonly 
+                    @click="showDatePicker = true" 
+                    required>
+                </van-field>
+                <van-field 
+                    v-model="newContract.amount" 
+                    label="合同金额" 
+                    placeholder="请输入金额" 
+                    type="number" 
+                    required>
+                </van-field>
             </van-form>
         </van-dialog>
 
@@ -194,11 +217,41 @@
                 </div>
             </template>
             <van-form>
-                <van-field v-model="editContractData.name" label="合同名称" placeholder="请输入合同名称" required></van-field>
-                <van-field v-model="editContractData.party" label="对方公司" placeholder="请输入对方公司名称" required></van-field>
-                <van-field v-model="editContractData.date" label="签订日期" placeholder="请选择日期" is-link readonly @click="showEditDatePicker = true" required></van-field>
-                <van-field v-model="editContractData.amount" label="合同金额" placeholder="请输入金额" type="number" required></van-field>
-                <van-field v-model="editContractData.statusText" label="合同状态" placeholder="请选择状态" is-link readonly @click="showStatusPicker = true" required></van-field>
+                <van-field 
+                    v-model="editContractData.name" 
+                    label="合同名称" 
+                    placeholder="请输入合同名称" 
+                    required>
+                </van-field>
+                <van-field 
+                    v-model="editContractData.party" 
+                    label="对方公司" 
+                    placeholder="请输入对方公司名称" 
+                    required>
+                </van-field>
+                <van-field 
+                    v-model="editContractData.date" 
+                    label="签订日期" 
+                    placeholder="请选择日期" 
+                    is-link readonly 
+                    @click="showEditDatePicker = true" 
+                    required>
+                </van-field>
+                <van-field 
+                    v-model="editContractData.amount" 
+                    label="合同金额" 
+                    placeholder="请输入金额" 
+                    type="number" 
+                    required>
+                </van-field>
+                <van-field 
+                    v-model="editContractData.statusText" 
+                    label="合同状态" 
+                    placeholder="请选择状态" 
+                    is-link readonly 
+                    @click="showStatusPicker = true" 
+                    required>
+                </van-field>
             </van-form>
         </van-dialog>
 

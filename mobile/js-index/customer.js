@@ -11,13 +11,13 @@ const app = createApp({
         const showEditDialog = ref(false);
         const editIndex = ref(-1);
 
-        const newCustomer = reactive({ name: '', company: '', phone: '' });
-        const editCustomerData = reactive({ name: '', company: '', phone: '' });
+        const newCustomer = reactive({ name: '', company: '', phone: '', remark: '' });
+        const editCustomerData = reactive({ name: '', company: '', phone: '', remark: '' });
 
         const mockData = [
-            { name: '王强', company: '云创科技', phone: '13800138001' },
-            { name: '李丽', company: '智汇数据', phone: '13800138002' },
-            { name: '赵岩', company: '开源软件', phone: '13800138003' }
+            { name: '王强', company: '云创科技', phone: '13800138001', remark: 'VIP客户' },
+            { name: '李丽', company: '智汇数据', phone: '13800138002', remark: '长期合作' },
+            { name: '赵岩', company: '开源软件', phone: '13800138003', remark: '' }
         ];
 
         const goBack = () => history.back();

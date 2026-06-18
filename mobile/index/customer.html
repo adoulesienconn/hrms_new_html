@@ -47,6 +47,11 @@
             color: #969799; 
             margin-left: 8px; 
         }
+        .customer-remark { 
+            font-size: 12px; 
+            color: #1989fa; 
+            margin-top: 4px; 
+        }
         .add-btn-fixed {
             position: sticky;
             bottom: 20px;
@@ -96,6 +101,7 @@
                                 <span class="customer-company">{{ item.company }}</span>
                                 <span class="customer-phone">{{ item.phone }}</span>
                             </div>
+                            <div v-if="item.remark" class="customer-remark">备注: {{ item.remark }}</div>
                         </div>
                         <van-icon name="arrow" color="#c8c9cc" />
                     </div>
@@ -124,6 +130,7 @@
                 <van-field v-model="newCustomer.name" label="客户姓名" placeholder="请输入姓名" required></van-field>
                 <van-field v-model="newCustomer.company" label="公司名称" placeholder="请输入公司名称" required></van-field>
                 <van-field v-model="newCustomer.phone" label="联系电话" placeholder="请输入手机号" required></van-field>
+                <van-field v-model="newCustomer.remark" label="备注" placeholder="请输入备注信息"></van-field>
             </van-form>
         </van-dialog>
 
@@ -145,6 +152,7 @@
                 <van-field v-model="editCustomerData.name" label="客户姓名" placeholder="请输入姓名" required></van-field>
                 <van-field v-model="editCustomerData.company" label="公司名称" placeholder="请输入公司名称" required></van-field>
                 <van-field v-model="editCustomerData.phone" label="联系电话" placeholder="请输入手机号" required></van-field>
+                <van-field v-model="editCustomerData.remark" label="备注" placeholder="请输入备注信息"></van-field>
             </van-form>
         </van-dialog>
     </div>

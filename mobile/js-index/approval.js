@@ -1,5 +1,5 @@
 const { createApp, ref, reactive, computed, onMounted } = Vue;
-const { showSuccessToast, showFailToast, showConfirmDialog } = vant;
+const { showSuccessToast, showFailToast, showConfirmDialog, showDialog } = vant;
 
 const app = createApp({
     setup() {
@@ -11,36 +11,46 @@ const app = createApp({
         const showTypePicker = ref(false);
         const showEditDialog = ref(false);
         const showEditTypePicker = ref(false);
-        const showCancel = ref(true);
+        const showDatePicker = ref(false);
+        const showEditDatePicker = ref(false);
+        const selectedDate = ref([]);
+        const editSelectedDate = ref([]);
+        const minDate = new Date(2020, 0, 1);
+
         const typeOptions = ref([
             { text: '费用报销', value: '报销' },
-            { text: '请假申请', value: '请假' },
             { text: '采购申请', value: '采购' },
             { text: '其他', value: '其他' }
         ]);
 
         const newApproval = reactive({
             type: '',
+            typeText: '',
+            date: '',
             title: '',
             amount: '',
+            remark: '',
             files: []
         });
 
         const editApprovalData = reactive({
             type: '',
+            typeText: '',
+            date: '',
             title: '',
             amount: '',
+            remark: '',
             files: [],
             status: 'pending',
             statusText: '审批中',
-            index: -1
+            itemRef: null
         });
 
         const mockData = [
             { title: '出差费用报销', type: '报销', amount: '3200', date: '2026-06-16', status: 'pending', statusText: '审批中' },
-            { title: '年假申请', type: '请假', amount: '0', date: '2026-06-14', status: 'approved', statusText: '已通过' },
             { title: '办公设备采购', type: '采购', amount: '8500', date: '2026-06-10', status: 'rejected', statusText: '已驳回' },
-            { title: '项目加班餐补', type: '报销', amount: '600', date: '2026-06-08', status: 'pending', statusText: '审批中' }
+            { title: '项目加班餐补', type: '报销', amount: '600', date: '2026-06-08', status: 'pending', statusText: '审批中' },
+            { title: '办公用品采购', type: '采购', amount: '1200', date: '2026-06-05', status: 'approved', statusText: '已通过' }
         ];
 
         const filteredList = computed(() => {
@@ -50,6 +60,12 @@ const app = createApp({
                 return approvalList.value.filter(item => item.status !== 'pending');
             }
         });
+
+        // 工具函数：格式化今天日期
+        const formatToday = () => {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        };
 
         const goBack = () => history.back();
 
@@ -63,7 +79,19 @@ const app = createApp({
 
         const onTypeConfirm = ({ selectedOptions }) => {
             newApproval.type = selectedOptions[0].value;
+            newApproval.typeText = selectedOptions[0].text;
             showTypePicker.value = false;
+        };
+
+        // 参照合同实现：使用 selectedValues.join('-') 格式化日期
+        const onDateConfirm = ({ selectedValues }) => {
+            newApproval.date = selectedValues.join('-');
+            showDatePicker.value = false;
+        };
+
+        const onEditDateConfirm = ({ selectedValues }) => {
+            editApprovalData.date = selectedValues.join('-');
+            showEditDatePicker.value = false;
         };
 
         const addApproval = () => {
@@ -79,41 +107,53 @@ const app = createApp({
                 showFailToast('请输入有效金额');
                 return false;
             }
-            const now = new Date();
-            const dateStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
             approvalList.value.unshift({
                 title: newApproval.title,
                 type: newApproval.type,
                 amount: newApproval.amount,
-                date: dateStr,
+                remark: newApproval.remark,
+                date: newApproval.date || formatToday(),
                 status: 'pending',
                 statusText: '审批中'
             });
             showSuccessToast('审批已提交');
             newApproval.type = '';
+            newApproval.typeText = '';
             newApproval.title = '';
             newApproval.amount = '';
+            newApproval.remark = '';
             newApproval.files = [];
             return true;
         };
 
-        const editApproval = (item, index) => {
+        const editApproval = (item) => {
             editApprovalData.type = item.type;
+            const option = typeOptions.value.find(opt => opt.value === item.type);
+            editApprovalData.typeText = option ? option.text : '';
+            editApprovalData.date = item.date || '';
             editApprovalData.title = item.title;
             editApprovalData.amount = item.amount;
+            editApprovalData.remark = item.remark || '';
             editApprovalData.status = item.status;
             editApprovalData.statusText = item.statusText;
-            editApprovalData.index = index;
+            editApprovalData.itemRef = item;
             editApprovalData.files = [];
+            // 参照合同实现：将日期字符串转换为数组
+            editSelectedDate.value = item.date ? item.date.split('-') : [];
             showEditDialog.value = true;
         };
 
         const onEditTypeConfirm = ({ selectedOptions }) => {
             editApprovalData.type = selectedOptions[0].value;
+            editApprovalData.typeText = selectedOptions[0].text;
             showEditTypePicker.value = false;
         };
 
         const saveEdit = () => {
+            if (editApprovalData.status === 'approved') {
+                showFailToast('已通过的申请无法修改');
+                return false;
+            }
             if (!editApprovalData.type) {
                 showFailToast('请选择审批类型');
                 return false;
@@ -126,14 +166,20 @@ const app = createApp({
                 showFailToast('请输入有效金额');
                 return false;
             }
-            const item = approvalList.value.find((_, idx) => idx === editApprovalData.index);
-            if (item) {
-                item.type = editApprovalData.type;
-                item.title = editApprovalData.title;
-                item.amount = editApprovalData.amount;
-                if (item.status !== 'pending') {
-                    item.status = 'pending';
-                    item.statusText = '审批中';
+            if (editApprovalData.itemRef) {
+                editApprovalData.itemRef.type = editApprovalData.type;
+                editApprovalData.itemRef.title = editApprovalData.title;
+                editApprovalData.itemRef.amount = editApprovalData.amount;
+                editApprovalData.itemRef.remark = editApprovalData.remark;
+                if (editApprovalData.itemRef.status !== 'pending') {
+                    const actualIndex = approvalList.value.indexOf(editApprovalData.itemRef);
+                    if (actualIndex >= 0) {
+                        approvalList.value.splice(actualIndex, 1);
+                    }
+                    editApprovalData.itemRef.date = formatToday();
+                    editApprovalData.itemRef.status = 'pending';
+                    editApprovalData.itemRef.statusText = '审批中';
+                    approvalList.value.push(editApprovalData.itemRef);
                 }
             }
             showSuccessToast('修改成功');
@@ -141,11 +187,24 @@ const app = createApp({
             return true;
         };
 
-        const deleteApproval = () => {
-            if (editApprovalData.index >= 0) {
-                approvalList.value.splice(editApprovalData.index, 1);
-                showSuccessToast('删除成功');
+        // 修复：补上返回值，供 before-close 使用
+        const handleEditConfirm = () => {
+            if (editApprovalData.status === 'approved') {
                 showEditDialog.value = false;
+                return true;
+            } else {
+                return saveEdit();
+            }
+        };
+
+        const deleteApproval = () => {
+            if (editApprovalData.itemRef) {
+                const actualIndex = approvalList.value.indexOf(editApprovalData.itemRef);
+                if (actualIndex >= 0) {
+                    approvalList.value.splice(actualIndex, 1);
+                    showSuccessToast('删除成功');
+                    showEditDialog.value = false;
+                }
             }
         };
 
@@ -180,6 +239,16 @@ const app = createApp({
             }
         };
 
+        // 参照合同实现：在 onMounted 中初始化日期
+        onMounted(() => {
+            const now = new Date();
+            selectedDate.value = [
+                String(now.getFullYear()),
+                String(now.getMonth() + 1).padStart(2, '0'),
+                String(now.getDate()).padStart(2, '0')
+            ];
+        });
+
         return {
             activeTab,
             loading,
@@ -190,17 +259,24 @@ const app = createApp({
             showTypePicker,
             showEditDialog,
             showEditTypePicker,
-            showCancel,
+            showDatePicker,
+            showEditDatePicker,
+            selectedDate,
+            editSelectedDate,
+            minDate,
             typeOptions,
             newApproval,
             editApprovalData,
             goBack,
             onLoad,
             onTypeConfirm,
+            onDateConfirm,
+            onEditDateConfirm,
             addApproval,
             editApproval,
             onEditTypeConfirm,
             saveEdit,
+            handleEditConfirm,
             deleteApproval,
             uploadImage,
             deleteImage

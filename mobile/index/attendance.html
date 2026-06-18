@@ -215,62 +215,63 @@
             color: #646566;
         }
 
-        /* 9. 快捷菜单网格 - 强化垂直布局与视觉优化 */
-#app .menu-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px; /* 从 10px 降到 6px，给每个格子省出更多横向空间 */
-    margin-top: 16px;
-    box-sizing: border-box;
-}
+        /* 9. 快捷菜单网格 - 图标与文字横排居中 */
+        .menu-grid {
+            display: grid;
+            /* 如果横排字数较多，可以考虑改成 2 列 (repeat(2, 1fr)) 避免拥挤，这里保留原有的 4 列 */
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 6px;
+            margin-top: 16px;
+            box-sizing: border-box;
+        }
 
-#app .menu-item {
-    background: #ffffff;
-    border: 1px solid #eef2f6;
-    border-radius: 12px;
-    padding: 12px 4px;
-    cursor: pointer;
-    box-shadow: 0 4px 10px rgba(25, 137, 250, 0.02);
-    transition: all 0.2s ease;
-    
-    /* 核心：强制触发严格的上下垂直居中布局 */
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-}
+        .menu-item {
+            background: #ffffff;
+            border: 1px solid #eef2f6;
+            border-radius: 12px;
+            padding: 12px 4px; /* 调整上下内边距 */
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(25, 137, 250, 0.02);
+            transition: all 0.2s ease;
+            
+            /* 改为横排（行）布局并居中对齐 */
+            display: flex;
+            flex-direction: row;      /* 核心：改为横排 */
+            align-items: center;      /* 垂直居中 */
+            justify-content: center;   /* 水平居中 */
+            gap: 4px;                             /* 图标和文字之间的间距 */
+            flex-wrap: nowrap;
+        }
 
-#app .menu-item:active {
-    background: #f0f7ff;
-    transform: scale(0.95);
-}
+        .content-card .menu-item:active {
+            background: #f0f7ff;
+            transform: scale(0.95);
+        }
 
-#app .menu-item .van-icon {
-    font-size: 22px;
-    color: #1989fa;
-    margin-bottom: 8px !important; /* 确保底部有间距拉开文字 */
-    background: rgba(25, 137, 250, 0.06);
-    padding: 8px;
-    border-radius: 50%;
-    width: 22px;
-    height: 22px;
-    
-    /* 消除可能存在的行内或浮动干扰 */
-    display: flex !important;
-    float: none !important;
-    align-items: center;
-    justify-content: center;
-}
+        .content-card .menu-item .van-icon {
+            font-size: 16px; /* 横排时稍微缩小图标 */
+            color: #1989fa;
+            margin: 0;       /* 清除原有上下边距 */
+            background: rgba(25, 137, 250, 0.06);
+            padding: 6px;    /* 缩小背景圆圈 */
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            
+            display: inline-flex; /* 改为弹性行内块 */
+            align-items: center;
+            justify-content: center;
+        }
 
-#app .menu-item span {
-    font-size: 11px; /* 从 12px 微调到 11px */
-    color: #45494d;
-    font-weight: 500;
-    line-height: 1.4;
-    display: block !important;
-    text-align: center;
-    white-space: nowrap !important; /* 配合不换行保底 */
-}
+        .content-card .menu-item span {
+            font-size: 12px;
+            color: #45494d;
+            font-weight: 500;
+            line-height: 1;
+            display: inline-block;
+            white-space: nowrap;
+            padding-left: 5px;
+        }
     </style>
 </head>
 
