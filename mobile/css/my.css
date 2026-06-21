@@ -403,3 +403,12 @@ body {
     flex-shrink: 0;
     border-top: 1px solid #f0f0f0;
 }
+
+/* 加载容器样式 */
+.loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 20px;
+    min-height: 300px;
+}

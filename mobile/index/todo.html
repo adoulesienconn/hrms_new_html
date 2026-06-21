@@ -8,57 +8,7 @@
     <script src="../vant/vant.min.js"></script>
     <link rel="stylesheet" href="../vant/index.css">
     <link rel="stylesheet" href="../css/onboarding.css">
-    <style>
-        .todo-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 0;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        .todo-main {
-            display: flex;
-            align-items: center;
-            flex: 1;
-        }
-        .todo-item:last-child { border-bottom: none; }
-        .todo-check {
-            margin-right: 12px;
-            cursor: pointer;
-        }
-        .todo-content {
-            flex: 1;
-        }
-        .todo-title {
-            font-size: 15px;
-            color: #323233;
-            font-weight: 500;
-        }
-        .todo-title.done {
-            text-decoration: line-through;
-            color: #c8c9cc;
-        }
-        .plan-meta {
-            font-size: 12px;
-            color: #969799;
-            margin-top: 4px;
-        }
-        .priority-tag {
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-weight: 500;
-            white-space: nowrap;
-        }
-        .priority-high { background: #fce4ec; color: #e74c3c; }
-        .priority-medium { background: #fff3e0; color: #e67e22; }
-        .priority-low { background: #e8f5e9; color: #27ae60; }
-        .add-btn-fixed {
-            position: sticky;
-            bottom: 20px;
-            margin-top: 20px;
-        }
-    </style>
+    <link rel="stylesheet" href="../css-index/todo.css">
 </head>
 <body>
     <div id="app" v-cloak>
@@ -77,6 +27,9 @@
                 <p style="color: #999; font-size: 14px; margin-bottom: 16px;">管理您的工作任务</p>
 
                 <van-list v-model:loading="loading" :finished="finished" finished-text="没有更多待办了" @load="onLoad">
+                    <template #loading>
+                        <van-loading type="dots" color="#1a8cff" size="24px">加载中...</van-loading>
+                    </template>
                     <div v-for="(item, index) in todoList" :key="index" class="todo-item">
                         <div class="todo-main">
                             <van-radio v-model="item.status" :name="'status-' + index" :checked="item.done" @click.stop="toggleTodo(index)" />

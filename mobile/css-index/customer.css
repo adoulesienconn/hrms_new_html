@@ -1,0 +1,193 @@
+.customer-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    border-radius: 8px;
+    position: relative;
+}
+
+.customer-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 0;
+    background: linear-gradient(180deg, #1989fa 0%, #4489fe 100%);
+    border-radius: 0 2px 2px 0;
+    transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.customer-item:hover {
+    background: rgba(25, 137, 250, 0.02);
+    padding-left: 12px;
+    box-shadow: 0 2px 8px rgba(25, 137, 250, 0.08);
+}
+
+.customer-item:hover::before {
+    height: 60%;
+}
+
+.customer-item:active {
+    transform: scale(0.98);
+}
+
+.customer-item:last-child { border-bottom: none; }
+.customer-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e8f0fe 0%, #d4e4fd 100%);
+    color: #1989fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: bold;
+    margin-right: 12px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(25, 137, 250, 0.15);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.customer-item:hover .customer-avatar {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(25, 137, 250, 0.25);
+}
+.customer-info { 
+    flex: 1; 
+}
+.customer-name { 
+    font-size: 15px; 
+    color: #323233; 
+    font-weight: 500; 
+}
+.customer-company { 
+    font-size: 13px; 
+    color: #969799; 
+}
+.customer-phone { 
+    font-size: 13px; 
+    color: #969799; 
+    margin-left: 8px; 
+}
+.customer-remark { 
+    font-size: 12px; 
+    color: #1989fa; 
+    margin-top: 4px; 
+}
+.search-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.search-row .van-search {
+    flex: 1;
+    padding: 0;
+}
+.filter-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #f5f6f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1989fa;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+.filter-btn:active {
+    transform: scale(0.94);
+    background: #e8f0fe;
+}
+.add-btn-fixed {
+    margin-top: 20px;
+    padding-bottom: 16px;
+}
+
+.add-btn-fixed .van-button {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.add-btn-fixed .van-button:hover {
+    box-shadow: 0 4px 16px rgba(25, 137, 250, 0.35);
+    transform: translateY(-2px);
+}
+
+.add-btn-fixed .van-button:active {
+    transform: scale(0.98);
+}
+
+/* 全屏表单弹层 */
+.form-popup { display: flex; flex-direction: column; height: 100%; }
+.popup-header {
+    position: relative;
+    padding: 16px 14px;
+    text-align: center;
+    font-weight: 500;
+    font-size: 16px;
+    border-bottom: 1px solid #f0f0f0;
+}
+.popup-close {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    color: #969799;
+    cursor: pointer;
+}
+.form-popup-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+}
+.filter-footer {
+    display: flex;
+    gap: 10px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid #f0f0f0;
+}
+.filter-footer .van-button { flex: 1; }
+
+/* 右上角删除图标样式 */
+.dialog-header {
+    position: relative;
+    padding-bottom: 15px;
+    text-align: center;
+    font-weight: 500;
+    font-size: 16px;
+}
+.delete-icon-wrapper {
+    position: absolute;
+    right: 14px; 
+    top: -3px; 
+    cursor: pointer;
+    color: #ee0a24;
+    font-size: 18px; 
+    padding: 4px; 
+    transition: transform 0.2s ease;
+}
+
+.delete-icon-wrapper:hover {
+    transform: scale(1.2);
+}
+
+/* 动画定义 */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

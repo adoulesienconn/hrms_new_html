@@ -8,73 +8,7 @@
     <script src="../vant/vant.min.js"></script>
     <link rel="stylesheet" href="../vant/index.css">
     <link rel="stylesheet" href="../css/onboarding.css">
-    <style>
-        .customer-item {
-            display: flex;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        .customer-item:last-child { border-bottom: none; }
-        .customer-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: #e8f0fe;
-            color: #1989fa;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            font-weight: bold;
-            margin-right: 12px;
-            flex-shrink: 0;
-        }
-        .customer-info { 
-            flex: 1; 
-        }
-        .customer-name { 
-            font-size: 15px; 
-            color: #323233; 
-            font-weight: 500; 
-        }
-        .customer-company { 
-            font-size: 13px; 
-            color: #969799; 
-        }
-        .customer-phone { 
-            font-size: 13px; 
-            color: #969799; 
-            margin-left: 8px; 
-        }
-        .customer-remark { 
-            font-size: 12px; 
-            color: #1989fa; 
-            margin-top: 4px; 
-        }
-        .add-btn-fixed {
-            position: sticky;
-            bottom: 20px;
-            margin-top: 20px;
-        }
-        /* 右上角删除图标样式 */
-        .dialog-header {
-            position: relative;
-            padding-bottom: 15px;
-            text-align: center;
-            font-weight: 500;
-            font-size: 16px;
-        }
-        .delete-icon-wrapper {
-            position: absolute;
-            right: 14px; 
-            top: -3px; 
-            cursor: pointer;
-            color: #ee0a24;
-            font-size: 18px; 
-            padding: 4px; 
-        }
-    </style>
+    <link rel="stylesheet" href="../css-index/customer.css">
 </head>
 <body>
     <div id="app" v-cloak>
@@ -92,7 +26,23 @@
                 <div class="screen-title" style="margin-bottom: 4px;">客户列表</div>
                 <p style="color: #999; font-size: 14px; margin-bottom: 16px;">管理您的客户信息</p>
 
+                <div class="search-row">
+                    <van-search
+                        v-model="searchForm.name"
+                        placeholder="搜索客户姓名"
+                        shape="round"
+                        @search="applyFilter"
+                        @clear="applyFilter"
+                    ></van-search>
+                    <div class="filter-btn" @click="showFilterPopup = true">
+                        <van-icon name="filter-o" size="20"></van-icon>
+                    </div>
+                </div>
+
                 <van-list v-model:loading="loading" :finished="finished" finished-text="没有更多客户了" @load="onLoad">
+                    <template #loading>
+                        <van-loading type="dots" color="#1a8cff" size="24px">加载中...</van-loading>
+                    </template>
                     <div v-for="(item, index) in customerList" :key="index" class="customer-item" @click="editCustomer(item, index)">
                         <div class="customer-avatar">{{ item.name.charAt(0) }}</div>
                         <div class="customer-info">
@@ -155,6 +105,27 @@
                 <van-field v-model="editCustomerData.remark" label="备注" placeholder="请输入备注信息"></van-field>
             </van-form>
         </van-dialog>
+
+        <!-- 筛选弹层 -->
+        <van-popup v-model:show="showFilterPopup" position="bottom" round style="max-height: 80%;">
+            <div class="form-popup">
+                <div class="popup-header">
+                    筛选条件
+                    <van-icon name="cross" class="popup-close" @click="showFilterPopup = false"></van-icon>
+                </div>
+                <div class="form-popup-body">
+                    <van-form>
+                        <van-field v-model="searchForm.name" label="客户姓名" placeholder="请输入客户姓名" clearable></van-field>
+                        <van-field v-model="searchForm.company" label="公司名称" placeholder="请输入公司名称" clearable></van-field>
+                        <van-field v-model="searchForm.phone" label="联系电话" placeholder="请输入联系电话" clearable></van-field>
+                    </van-form>
+                </div>
+                <div class="filter-footer">
+                    <van-button @click="resetFilter">重置</van-button>
+                    <van-button type="primary" @click="applyFilter">查询</van-button>
+                </div>
+            </div>
+        </van-popup>
     </div>
     <script type="module" src="../js-index/customer.js"></script>
 </body>

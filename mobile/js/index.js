@@ -27,7 +27,8 @@ const app = createApp({
 
       const hours = String(now.getHours()).padStart(2, '0');
       const minutes = String(now.getMinutes()).padStart(2, '0');
-      currentTime.value = `${hours}:${minutes}`;
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      currentTime.value = `${hours}:${minutes}:${seconds}`;
 
       const hour = now.getHours();
       if (hour < 9) {
@@ -44,7 +45,7 @@ const app = createApp({
     };
 
     updateDateTime();
-    setInterval(updateDateTime, 60000);
+    setInterval(updateDateTime, 1000);
 
     return {
       active,

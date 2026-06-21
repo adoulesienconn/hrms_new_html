@@ -1,0 +1,190 @@
+.search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.search-row .van-search {
+    flex: 1;
+    padding: 0;
+}
+.filter-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #f5f6f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1989fa;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+.filter-btn:active {
+    transform: scale(0.94);
+    background: #e8f0fe;
+}
+
+.recruit-item {
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 8px;
+    position: relative;
+}
+.recruit-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 0;
+    background: linear-gradient(180deg, #1989fa 0%, #4489fe 100%);
+    border-radius: 0 2px 2px 0;
+    transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.recruit-item:hover {
+    background: rgba(25, 137, 250, 0.02);
+    padding-left: 12px;
+    box-shadow: 0 2px 8px rgba(25, 137, 250, 0.08);
+}
+.recruit-item:hover::before { height: 60%; }
+.recruit-item:active { transform: scale(0.98); }
+.recruit-item:last-child { border-bottom: none; }
+
+.recruit-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.recruit-name-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.recruit-name {
+    font-size: 15px;
+    color: #323233;
+    font-weight: 500;
+}
+.tag-pill {
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+.tag-pill:hover { transform: scale(1.05); }
+.sex-male { background: #e3f2fd; color: #1989fa; box-shadow: 0 2px 4px rgba(25, 137, 250, 0.15); }
+.sex-female { background: #fce4ec; color: #eb2f96; box-shadow: 0 2px 4px rgba(235, 47, 150, 0.15); }
+.edu-tag { background: #f0f0f5; color: #646566; }
+
+.recruit-meta {
+    font-size: 13px;
+    color: #969799;
+    margin-top: 6px;
+    line-height: 1.6;
+}
+.recruit-meta span { margin-right: 12px; }
+
+.add-btn-fixed {
+    margin-top: 20px;
+    padding-bottom: 16px;
+}
+
+.add-btn-fixed .van-button {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.add-btn-fixed .van-button:hover {
+    box-shadow: 0 4px 16px rgba(25, 137, 250, 0.35);
+    transform: translateY(-2px);
+}
+
+.add-btn-fixed .van-button:active {
+    transform: scale(0.98);
+}
+
+/* 全屏表单弹层 */
+.form-popup { display: flex; flex-direction: column; height: 100%; }
+.popup-header {
+    position: relative;
+    padding: 16px 14px;
+    text-align: center;
+    font-weight: 500;
+    font-size: 16px;
+    border-bottom: 1px solid #f0f0f0;
+    flex-shrink: 0;
+}
+.popup-close {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #969799;
+    font-size: 20px;
+    padding: 4px;
+}
+.popup-delete {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #ee0a24;
+    font-size: 19px;
+    padding: 4px;
+    transition: transform 0.2s ease;
+}
+.popup-delete:hover { transform: translateY(-50%) scale(1.15); }
+.form-popup-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.form-popup-footer {
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid #f0f0f0;
+    flex-shrink: 0;
+}
+.radio-field-label {
+    padding: 10px 16px 0;
+    font-size: 14px;
+    color: #646566;
+}
+/* 自定义单选标签按钮，替代有渲染问题的 van-radio */
+.choice-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 16px 4px;
+}
+.choice-item {
+    padding: 6px 18px;
+    border-radius: 16px;
+    border: 1px solid #ebedf0;
+    font-size: 14px;
+    color: #646566;
+    background: #fff;
+    transition: all 0.2s ease;
+    user-select: none;
+    cursor: pointer;
+}
+.choice-item:active { transform: scale(0.95); }
+.choice-item.active {
+    background: #1989fa;
+    border-color: #1989fa;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(25, 137, 250, 0.3);
+}
+
+/* 筛选弹层 */
+.filter-footer {
+    display: flex;
+    gap: 10px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid #f0f0f0;
+}
+.filter-footer .van-button { flex: 1; }

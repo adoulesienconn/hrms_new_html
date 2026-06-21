@@ -10,161 +10,7 @@
     </script>
     <link rel="stylesheet" href="../vant/index.css" />
     <link rel="stylesheet" href="../css/onboarding.css" />
-    <style>
-        /* 计划列表项 */
-        .plan-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid #f0f0f0;
-            cursor: pointer;
-            transition: background 0.15s;
-        }
-        .plan-item:active {
-            background: #f5f6fa;
-        }
-        .plan-item:last-child {
-            border-bottom: none;
-        }
-        .plan-info {
-            flex: 1;
-            min-width: 0;
-        }
-        .plan-title {
-            font-size: 15px;
-            color: #323233;
-            font-weight: 500;
-        }
-        .plan-meta {
-            font-size: 12px;
-            color: #969799;
-            margin-top: 4px;
-        }
-        .plan-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
-            margin-left: 12px;
-        }
-        .plan-status {
-            padding: 2px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-            cursor: pointer;
-            user-select: none;
-            white-space: nowrap;
-        }
-        .plan-status:active {
-            opacity: 0.7;
-        }
-        .status-todo {
-            background: #fff3e0;
-            color: #e67e22;
-        }
-        .status-done {
-            background: #e8f5e9;
-            color: #27ae60;
-        }
-        .status-overdue {
-            background: #fce4ec;
-            color: #e74c3c;
-        }
-        
-        /* 优先级标签高亮样式 */
-        .priority-tag {
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-weight: 500;
-            white-space: nowrap;
-        }
-        .priority-high {
-            background: #ffeef0;
-            color: #ee0a24;
-        }
-        .priority-medium {
-            background: #fff7e6;
-            color: #ee9a49;
-        }
-        .priority-low {
-            background: #e8f5e9;
-            color: #67c23a;
-        }
-
-        /* 垃圾桶图标按钮 */
-        .delete-btn {
-            background: transparent;
-            border: none;
-            color: #e74c3c;
-            cursor: pointer;
-            padding: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            transition: background 0.2s, transform 0.1s;
-            flex-shrink: 0;
-            width: 36px;
-            height: 36px;
-        }
-        .delete-btn:active {
-            background: rgba(231, 76, 60, 0.12);
-            transform: scale(0.92);
-        }
-        .delete-btn svg {
-            display: block;
-            width: 20px;
-            height: 20px;
-        }
-
-        .add-btn-fixed {
-            position: sticky;
-            bottom: 20px;
-            margin-top: 20px;
-        }
-
-        /* 空状态提示 */
-        .empty-tip {
-            text-align: center;
-            color: #bbb;
-            font-size: 14px;
-            padding: 40px 0 20px;
-        }
-
-        /* 调整 content-card 内边距，让列表更舒适 */
-        .content-card .van-list {
-            min-height: 200px;
-        }
-
-        /* 响应式微调 */
-        @media (max-width: 480px) {
-            .plan-title {
-                font-size: 14px;
-            }
-            .plan-meta {
-                font-size: 11px;
-            }
-            .plan-status {
-                font-size: 11px;
-                padding: 1px 8px;
-            }
-            .delete-btn {
-                width: 32px;
-                height: 32px;
-                padding: 4px;
-            }
-            .delete-btn svg {
-                width: 18px;
-                height: 18px;
-            }
-            .plan-actions {
-                gap: 6px;
-                margin-left: 8px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="../css-index/plan.css" />
 </head>
 <body>
     <div id="app" v-cloak>
@@ -184,6 +30,9 @@
                 <p style="color: #999; font-size: 14px; margin-bottom: 16px;">管理您的工作任务与待办事项</p>
 
                 <van-list v-model:loading="loading" :finished="finished" finished-text="没有更多计划了" @load="onLoad">
+                    <template #loading>
+                        <van-loading type="dots" color="#1a8cff" size="24px">加载中...</van-loading>
+                    </template>
                     <div v-if="planList.length === 0 && !loading" class="empty-tip">
                         暂无计划，点击下方创建
                     </div>

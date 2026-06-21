@@ -54,6 +54,13 @@ html, body {
   /* 左右缩进 12px 与下方对齐，顶部开出优雅圆角，底部保持直角 */
   margin: 12px 12px 0 12px !important;
   border-radius: 12px 12px 0 0 !important;
+  
+  /* 新增动画 */
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.van-nav-bar:hover {
+  box-shadow: 0 6px 20px rgba(64, 158, 255, 0.3);
 }
 
 /* 彻底移除原生 Vant 下边框 */
@@ -81,6 +88,15 @@ html, body {
   /* 顶部直角完美承接标题栏，底部收出 12px 圆角，两者合为一体 */
   border-radius: 0 0 12px 12px !important; 
   box-shadow: 0 8px 20px rgba(64, 158, 255, 0.12);
+  
+  /* 新增动画 */
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: fadeInUp 0.6s ease;
+}
+
+.welcome-card:hover {
+  box-shadow: 0 12px 30px rgba(64, 158, 255, 0.2);
+  transform: translateY(-2px);
 }
 
 /* ✨ ✨ ✨ 新增：紧贴在标题下方的白色细分割线 */
@@ -107,6 +123,7 @@ html, body {
   font-size: 22px;
   font-weight: 600;
   letter-spacing: 0.5px;
+  animation: pulse 2s ease-in-out infinite;
 }
 
 /* 名字下方的白色细分割线 */
@@ -127,6 +144,7 @@ html, body {
 .welcome-time {
   font-size: 18px;
   font-weight: 600;
+  animation: float 2s ease-in-out infinite;
 }
 
 /* 🎯 打卡区：引入截图工作区的“白底面板美学”，极其现代且重点突出 */
@@ -135,6 +153,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 10px; 
+  animation: fadeInUp 1s ease;
 }
 
 .clock-item {
@@ -146,6 +165,19 @@ html, body {
   padding: 10px 12px;
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  
+  /* 新增微交互 */
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+.clock-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.15);
+}
+
+.clock-item:active {
+  transform: scale(0.98);
 }
 
 /* 隐藏老气的中间粗竖线 */
@@ -160,12 +192,14 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: all 0.3s ease;
 }
 
 /* 已打卡：通透的淡绿底色衬托翡翠绿图标 */
 .clock-icon.on {
   background: #e8f5e9;
   color: #2ecc71; 
+  animation: glow 2s ease-in-out infinite;
 }
 
 /* 未打卡：低调的浅灰底色 */
@@ -212,17 +246,59 @@ html, body {
   background: #fff;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
   border: 1px solid #edf2f7;
+  
+  /* 新增动画 */
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.van-grid:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
+}
+
+.van-grid-item {
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .van-grid-item__content {
-  padding: 16px 8px;
+    padding: 16px 8px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
+}
+
+.van-grid-item__content:hover {
+    background: rgba(64, 158, 255, 0.06);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(64, 158, 255, 0.15);
+}
+
+.van-grid-item__content:active {
+    background: rgba(64, 158, 255, 0.08);
+    transform: translateY(-2px) scale(0.98);
+    box-shadow: 0 4px 12px rgba(64, 158, 255, 0.1);
 }
 
 .van-grid-item__icon {
-  font-size: 26px;
+    font-size: 26px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
 }
 
-/* 完美平衡的商务大厂配饰色 */
+.van-grid-item:hover .van-grid-item__icon {
+    transform: translateY(-2px);
+    filter: drop-shadow(0 4px 8px rgba(64, 158, 255, 0.3));
+}
+
+.van-grid-item__text {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.van-grid-item:hover .van-grid-item__text {
+    color: #409EFF;
+    font-weight: 500;
+}
+
 .van-grid-item:nth-child(1) .van-grid-item__icon { color: #409EFF; } 
 .van-grid-item:nth-child(2) .van-grid-item__icon { color: #2ecc71; } 
 .van-grid-item:nth-child(3) .van-grid-item__icon { color: #1abc9c; } 
@@ -243,6 +319,15 @@ html, body {
   padding: 16px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
   border: 1px solid #edf2f7;
+  
+  /* 新增动画 */
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: fadeInUp 0.8s ease;
+}
+
+.notice-card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
 }
 
 .notice-header {
@@ -253,6 +338,11 @@ html, body {
   font-weight: 600;
   color: #303133;
   margin-bottom: 12px;
+  transition: all 0.2s ease;
+}
+
+.notice-header:hover {
+  color: #409EFF;
 }
 
 .notice-more {
@@ -261,6 +351,13 @@ html, body {
   font-weight: 400;
   color: #409EFF;
   text-decoration: none;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.notice-more:hover {
+  color: #66b1ff;
+  transform: translateX(2px);
 }
 
 .notice-list {
@@ -276,6 +373,13 @@ html, body {
   font-size: 13px;
   padding: 8px 0;
   border-bottom: 1px solid #f4f6f9;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.notice-item:hover {
+  background: rgba(64, 158, 255, 0.02);
+  padding-left: 8px;
 }
 
 .notice-item:last-child {
@@ -288,11 +392,17 @@ html, body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.notice-item:hover .notice-text {
+  color: #409EFF;
 }
 
 .notice-time {
   color: #909399;
   font-size: 12px;
+  transition: color 0.2s ease;
 }
 
 /* 底部标签栏完美锁定在容器内部并水平居中 */
@@ -304,8 +414,161 @@ html, body {
   max-width: 480px !important; /* 严格同步最大宽度 */
   border-top: 1px solid #edf2f7;
   background: #fff;
+  
+  /* 新增动画 */
+  transition: all 0.3s ease;
+}
+
+.van-tabbar:hover {
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
 }
 .van-grid-item__icon,
 .van-grid-item__text {
   cursor: pointer;
+}
+
+/* ==========================================================================
+   全局动画效果定义
+   ========================================================================== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(46, 204, 113, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 15px rgba(46, 204, 113, 0.6);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+
+/* 按钮涟漪效果基础 */
+.van-button {
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.van-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
+}
+
+.van-button:active {
+  transform: scale(0.96);
+}
+
+/* 输入框聚焦效果 */
+.van-field__control {
+  transition: all 0.2s ease;
+}
+
+.van-field__control:focus {
+  box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.1);
+}
+
+/* 标签页动画 */
+.van-tab {
+  transition: all 0.3s ease;
+}
+
+.van-tab:hover {
+  color: #409EFF;
+}
+
+/* 列表项动画 */
+.van-cell {
+  transition: all 0.2s ease;
+}
+
+.van-cell:hover {
+  background: rgba(64, 158, 255, 0.02);
+}
+
+.van-cell:active {
+  background: rgba(64, 158, 255, 0.05);
+}
+
+/* 弹出层动画 */
+.van-popup {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 空状态优化 */
+.van-empty__image {
+  opacity: 0.8;
+  animation: float 3s ease-in-out infinite;
+}
+
+.van-empty__description {
+  color: #969799;
+  font-size: 14px;
+}
+
+/* 卡片微交互 */
+.van-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.van-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.van-card:active {
+  transform: scale(0.98);
 }

@@ -1,0 +1,173 @@
+.contract-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 8px;
+    position: relative;
+}
+
+.contract-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 0;
+    background: linear-gradient(180deg, #1989fa 0%, #4489fe 100%);
+    border-radius: 0 2px 2px 0;
+    transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.contract-item:hover {
+    background: rgba(25, 137, 250, 0.02);
+    padding-left: 12px;
+    box-shadow: 0 2px 8px rgba(25, 137, 250, 0.08);
+}
+
+.contract-item:hover::before {
+    height: 60%;
+}
+
+.contract-item:active {
+    transform: scale(0.98);
+}
+
+.contract-item:last-child { 
+    border-bottom: none; 
+}
+.contract-info { 
+    flex: 1; 
+}
+.contract-name { 
+    font-size: 15px; 
+    color: #323233; 
+    font-weight: 500; 
+}
+.contract-meta {
+    font-size: 13px;
+    color: #969799;
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.contract-status {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    transition: all 0.2s ease;
+}
+
+.contract-status:hover {
+    transform: scale(1.05);
+}
+
+.status-active { 
+    background: #e8f5e9; 
+    color: #27ae60; 
+    box-shadow: 0 2px 4px rgba(39, 174, 96, 0.15);
+}
+.status-pending { 
+    background: #fff3e0; 
+    color: #e67e22; 
+    box-shadow: 0 2px 4px rgba(230, 126, 34, 0.15);
+}
+.status-expired { 
+    background: #fce4ec; 
+    color: #e74c3c; 
+    box-shadow: 0 2px 4px rgba(231, 76, 60, 0.15);
+}
+.add-btn-fixed {
+    margin-top: 20px;
+    padding-bottom: 16px;
+}
+
+.add-btn-fixed .van-button {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.add-btn-fixed .van-button:hover {
+    box-shadow: 0 4px 16px rgba(25, 137, 250, 0.35);
+    transform: translateY(-2px);
+}
+
+.add-btn-fixed .van-button:active {
+    transform: scale(0.98);
+}
+
+.dialog-header {
+    position: relative;
+    padding-bottom: 15px;
+    text-align: center;
+    font-weight: 500;
+    font-size: 16px;
+}
+.delete-icon-wrapper {
+    position: absolute;
+    right: 14px;
+    top: -3px;
+    cursor: pointer;
+    color: #ee0a24;
+    font-size: 18px;
+    padding: 4px;
+    transition: transform 0.2s ease;
+}
+
+.delete-icon-wrapper:hover {
+    transform: scale(1.2);
+}
+
+.policy-section {
+    margin-top: 24px;
+    background: #fffbe8;
+    border: 1px solid #feebd0;
+    border-radius: 8px;
+    padding: 16px;
+}
+.policy-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: #ed6a0c;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.policy-title .van-icon {
+    color: #ed6a0c;
+    font-size: 16px;
+}
+.policy-content {
+    font-size: 13px;
+    color: #ed6a0c;
+    line-height: 1.6;
+    opacity: 0.9;
+}
+.policy-item {
+    margin-bottom: 6px;
+    padding-left: 14px;
+    position: relative;
+}
+.policy-item::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: #ed6a0c;
+}
+
+/* 动画定义 */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

@@ -1,0 +1,230 @@
+/* 计划列表项 */
+.plan-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 8px;
+    position: relative;
+}
+
+.plan-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 0;
+    background: linear-gradient(180deg, #1989fa 0%, #4489fe 100%);
+    border-radius: 0 2px 2px 0;
+    transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.plan-item:hover {
+    background: rgba(25, 137, 250, 0.02);
+    padding-left: 12px;
+    box-shadow: 0 2px 8px rgba(25, 137, 250, 0.08);
+}
+
+.plan-item:hover::before {
+    height: 60%;
+}
+
+.plan-item:active {
+    transform: scale(0.98);
+}
+
+.plan-item:last-child {
+    border-bottom: none;
+}
+.plan-info {
+    flex: 1;
+    min-width: 0;
+}
+.plan-title {
+    font-size: 15px;
+    color: #323233;
+    font-weight: 500;
+}
+.plan-meta {
+    font-size: 12px;
+    color: #969799;
+    margin-top: 4px;
+}
+.plan-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-left: 12px;
+}
+.plan-status {
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.plan-status:hover {
+    transform: scale(1.05);
+}
+
+.plan-status:active {
+    opacity: 0.7;
+}
+
+.status-todo {
+    background: #fff3e0;
+    color: #e67e22;
+    box-shadow: 0 2px 4px rgba(230, 126, 34, 0.15);
+}
+.status-done {
+    background: #e8f5e9;
+    color: #27ae60;
+    box-shadow: 0 2px 4px rgba(39, 174, 96, 0.15);
+}
+.status-overdue {
+    background: #fce4ec;
+    color: #e74c3c;
+    box-shadow: 0 2px 4px rgba(231, 76, 60, 0.15);
+}
+
+/* 优先级标签高亮样式 */
+.priority-tag {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.priority-tag:hover {
+    transform: scale(1.05);
+}
+
+.priority-high {
+    background: #ffeef0;
+    color: #ee0a24;
+    animation: pulse 2s ease-in-out infinite;
+}
+.priority-medium {
+    background: #fff7e6;
+    color: #ee9a49;
+}
+.priority-low {
+    background: #e8f5e9;
+    color: #67c23a;
+}
+
+/* 垃圾桶图标按钮 */
+.delete-btn {
+    background: transparent;
+    border: none;
+    color: #e74c3c;
+    cursor: pointer;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background 0.2s, transform 0.1s;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+}
+.delete-btn:active {
+    background: rgba(231, 76, 60, 0.12);
+    transform: scale(0.92);
+}
+.delete-btn svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.add-btn-fixed {
+    margin-top: 20px;
+    padding-bottom: 16px;
+}
+
+.add-btn-fixed .van-button {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.add-btn-fixed .van-button:hover {
+    box-shadow: 0 4px 16px rgba(25, 137, 250, 0.35);
+    transform: translateY(-2px);
+}
+
+.add-btn-fixed .van-button:active {
+    transform: scale(0.98);
+}
+
+/* 空状态提示 */
+.empty-tip {
+    text-align: center;
+    color: #bbb;
+    font-size: 14px;
+    padding: 40px 0 20px;
+}
+
+/* 调整 content-card 内边距，让列表更舒适 */
+.content-card .van-list {
+    min-height: 200px;
+}
+
+/* 响应式微调 */
+@media (max-width: 480px) {
+    .plan-title {
+        font-size: 14px;
+    }
+    .plan-meta {
+        font-size: 11px;
+    }
+    .plan-status {
+        font-size: 11px;
+        padding: 1px 8px;
+    }
+    .delete-btn {
+        width: 32px;
+        height: 32px;
+        padding: 4px;
+    }
+    .delete-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+    .plan-actions {
+        gap: 6px;
+        margin-left: 8px;
+    }
+}
+
+/* 动画定义 */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}

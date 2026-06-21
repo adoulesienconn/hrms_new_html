@@ -1,28 +1,68 @@
 .van-nav-bar {
     background: #1989fa;
+    transition: all 0.3s ease;
 }
+
+.van-nav-bar:hover {
+    box-shadow: 0 4px 12px rgba(25, 137, 250, 0.3);
+}
+
 .van-nav-bar__title,
 .van-nav-bar .van-icon {
     color: #fff;
+    transition: all 0.2s ease;
 }
+
 .van-cell__title span{
     font-weight:bold;
+    transition: color 0.2s ease;
 }
+
 p.van-cell{
     text-indent:2em;
     padding-top:0;
     margin:0;
+    transition: all 0.2s ease;
 }
+
+p.van-cell:hover {
+    background: rgba(25, 137, 250, 0.02);
+}
+
 .right-add {
     font-size:1.1em;
     float: right;
     padding:8px;
+    transition: all 0.2s ease;
 }
+
+.right-add:hover {
+    color: #1989fa;
+    transform: rotate(90deg);
+}
+
+.right-add:active {
+    transform: rotate(90deg) scale(0.9);
+}
+
 .cell-box{
     margin-bottom:1em;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
+.cell-box:hover {
+    box-shadow: 0 4px 12px rgba(25, 137, 250, 0.1);
+    transform: translateY(-2px);
+}
+
+.cell-box:active {
+    transform: translateY(0) scale(0.98);
+}
+
 p{
-    border-bottom: 1px solid #ccc;
+    border-bottom: 1px solid #eee;
     box-sizing: border-box;
     width: 95%;
     margin:0 auto;
@@ -30,22 +70,248 @@ p{
     color: var(--van-cell-text-color);
     font-size: var(--van-cell-font-size);
     line-height: var(--van-cell-line-height);
+    transition: all 0.2s ease;
 }
+
+p:hover {
+    color: #1989fa;
+}
+
 .form-container{
     padding-bottom: 20px;
 }
+
 .btn-group{
     display: flex;
     gap: 12px;
     margin: 20px 16px;
 }
+
 .btn-group .delete-btn{
     flex: 0 0 auto;
     min-width: 80px;
+    transition: all 0.2s ease;
 }
+
+.btn-group .delete-btn:hover {
+    transform: scale(1.02);
+}
+
 .btn-group .submit-btn{
     flex: 1;
+    transition: all 0.2s ease;
 }
+
+.btn-group .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(25, 137, 250, 0.3);
+}
+
 .next-btn{
     margin: 20px 16px;
+    transition: all 0.3s ease;
+}
+
+/* 全局动画效果 */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.02);
+    }
+}
+
+@keyframes glow {
+    0%, 100% {
+        box-shadow: 0 0 5px rgba(25, 137, 250, 0.3);
+    }
+    50% {
+        box-shadow: 0 0 15px rgba(25, 137, 250, 0.6);
+    }
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+
+
+
+
+/* 卡片微交互 */
+.van-card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.van-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.van-card:active {
+    transform: scale(0.98);
+}
+
+/* 按钮涟漪效果基础 */
+.van-button {
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.van-button:hover {
+    transform: translateY(-1px);
+}
+
+.van-button:active {
+    transform: scale(0.96);
+}
+
+/* 输入框聚焦效果 */
+.van-field__control {
+    transition: all 0.2s ease;
+}
+
+.van-field__control:focus {
+    box-shadow: 0 0 0 2px rgba(25, 137, 250, 0.1);
+}
+
+/* 标签页动画 */
+.van-tab {
+    transition: all 0.3s ease;
+}
+
+.van-tab:hover {
+    color: #1989fa;
+}
+
+/* 列表项动画 */
+.van-cell {
+    transition: all 0.2s ease;
+}
+
+.van-cell:hover {
+    background: rgba(25, 137, 250, 0.02);
+}
+
+.van-cell:active {
+    background: rgba(25, 137, 250, 0.05);
+}
+
+/* 弹出层动画 */
+.van-popup {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 空状态优化 */
+.van-empty__image {
+    opacity: 0.8;
+}
+
+.van-empty__description {
+    color: #969799;
+    font-size: 14px;
+}
+
+/* 分隔线美化 */
+.van-hairline--top-bottom::after {
+    border-color: #ebedf0;
+}
+
+/* 滑块样式 */
+.van-slider__bar {
+    background: linear-gradient(90deg, #1989fa, #2c68ff);
+    transition: all 0.2s ease;
+}
+
+/* 复选框样式 */
+.van-checkbox__icon--checked .van-icon {
+    background: #1989fa;
+    border-color: #1989fa;
+}
+
+/* 开关样式 */
+.van-switch--on {
+    background: linear-gradient(90deg, #1989fa, #2c68ff);
+}
+
+/* 步进器样式 */
+.van-step__circle {
+    transition: all 0.3s ease;
+}
+
+.van-step--active .van-step__circle {
+    animation: glow 1.5s ease-in-out infinite;
+}
+
+/* 折叠面板 */
+.van-collapse-item__content {
+    transition: all 0.3s ease;
+}
+
+/* 动作面板 */
+.van-action-sheet__item {
+    transition: all 0.2s ease;
+}
+
+.van-action-sheet__item:active {
+    background: rgba(25, 137, 250, 0.05);
+}
+
+/* 全局禁用 loading spinner 旋转动画 */
+.van-loading__spinner {
+    animation: none !important;
+}
+
+/* 自定义点状跳动动画 */
+.van-loading__spinner--dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+}
+
+.van-loading__spinner--dots::before,
+.van-loading__spinner--dots::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: #1a8cff;
+    border-radius: 50%;
+    animation: dots-bounce 0.6s ease-in-out infinite;
+}
+
+.van-loading__spinner--dots::before {
+    animation-delay: 0s;
+}
+
+.van-loading__spinner--dots::after {
+    animation-delay: 0.2s;
+}
+
+@keyframes dots-bounce {
+    0%, 100% {
+        transform: translateY(0);
+        opacity: 0.6;
+    }
+    50% {
+        transform: translateY(-8px);
+        opacity: 1;
+    }
 }

@@ -1,0 +1,126 @@
+.position-item {
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 8px;
+    position: relative;
+}
+
+.position-item:hover {
+    background: rgba(25, 137, 250, 0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(25, 137, 250, 0.2);
+}
+
+.position-item:hover .position-name {
+    color: #1989fa;
+}
+
+.position-item:active {
+    transform: translateY(0) scale(0.98);
+    box-shadow: 0 2px 8px rgba(25, 137, 250, 0.15);
+}
+
+.position-item:last-child { 
+    border-bottom: none; 
+}
+.position-name {
+    font-size: 16px;
+    color: #323233;
+    font-weight: 600;
+    padding: 8px 0;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.position-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 4px 0;
+    min-height: 28px;
+}
+
+/* 自定义 tag 样式 */
+.position-tags .van-tag {
+    background: linear-gradient(135deg, #e8f4ff 0%, #d6eaff 100%) !important;
+    color: #1989fa !important;
+    border: 1px solid rgba(25, 137, 250, 0.2) !important;
+    border-radius: 12px !important;
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    transition: all 0.2s ease !important;
+    box-shadow: 0 1px 3px rgba(25, 137, 250, 0.1) !important;
+}
+
+.position-tags .van-tag:hover {
+    background: linear-gradient(135deg, #d6eaff 0%, #c4e0ff 100%) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(25, 137, 250, 0.15) !important;
+}
+/* 权限多选框组样式，弹窗内网格排列，避免横向溢出 */
+.qx-checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 4px 0;
+}
+.qx-checkbox-item {
+    margin: 0 !important;
+}
+.add-btn-fixed {
+    margin-top: 20px;
+    padding-bottom: 16px;
+}
+
+.add-btn-fixed .van-button {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.add-btn-fixed .van-button:hover {
+    box-shadow: 0 4px 16px rgba(25, 137, 250, 0.35);
+    transform: translateY(-2px);
+}
+
+.add-btn-fixed .van-button:active {
+    transform: scale(0.98);
+}
+
+/* 右上角删除图标样式 */
+.dialog-header {
+    position: relative;
+    padding-bottom: 15px;
+    text-align: center;
+    font-weight: 500;
+    font-size: 16px;
+}
+.delete-icon-wrapper {
+    position: absolute;
+    right: 14px; 
+    top: -3px; 
+    cursor: pointer;
+    color: #ee0a24;
+    font-size: 18px; 
+    padding: 4px; 
+    transition: transform 0.2s ease;
+}
+
+.delete-icon-wrapper:hover {
+    transform: scale(1.2);
+}
+
+/* 动画定义 */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

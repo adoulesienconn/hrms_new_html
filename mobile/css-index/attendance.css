@@ -1,0 +1,332 @@
+/* 统一步面基础背景与最大宽度限制 */
+html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #f7f8fa;
+    width: 100%;
+}
+
+#app {
+    max-width: 540px;
+    margin: 0 auto;
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+
+/* 页面容器规范化（去除多余的底部留白） */
+.container {
+    padding: 0;
+    padding-bottom: 24px;
+}
+
+/* 重写标签页样式以对齐系统蓝 */
+.van-tab--active {
+    color: #1989fa !important;
+}
+.van-tabs__line {
+    background: #1989fa !important;
+}
+
+/* 用户信息卡片：对齐系统的卡片边框与内阴影规范 */
+.user-info-card {
+    margin: 0 0 16px 0;
+    background: #fff;
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid #edf2f7;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.01);
+    display: flex;
+    align-items: center;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fadeInUp 0.6s ease;
+}
+
+.user-info-card:hover {
+    box-shadow: 0 4px 12px rgba(25, 137, 250, 0.1);
+    transform: translateY(-2px);
+}
+.user-avatar {
+    width: 48px;
+    height: 48px;
+    background: rgba(25, 137, 250, 0.1);
+    color: #1989fa;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: bold;
+    margin-right: 14px;
+}
+.user-details h3 {
+    margin: 0 0 4px 0;
+    font-size: 16px;
+    color: #323233;
+}
+.user-details p {
+    margin: 0;
+    font-size: 13px;
+    color: #969799;
+}
+
+/* 状态看板与打卡主体架构 */
+.status-board {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #edf2f7;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.01);
+    padding: 16px;
+    margin-bottom: 16px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fadeInUp 0.8s ease;
+}
+
+.status-board:hover {
+    box-shadow: 0 4px 20px rgba(25, 137, 250, 0.08);
+    transform: translateY(-2px);
+}
+.time-display {
+    text-align: center;
+    padding: 12px 0;
+}
+.current-date {
+    font-size: 14px;
+    color: #646566;
+    margin-bottom: 6px;
+}
+.current-time {
+    font-size: 32px;
+    font-weight: bold;
+    color: #323233;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+/* 统一标准的打卡圆圈视觉 */
+.clock-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 24px 0;
+}
+.clock-btn {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4489fe 0%, #1989fa 100%);
+    box-shadow: 0 6px 20px rgba(25, 137, 250, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    animation: pulse 2s ease-in-out infinite, glow 2s ease-in-out infinite;
+}
+
+.clock-btn:hover {
+    box-shadow: 0 8px 30px rgba(25, 137, 250, 0.5);
+    animation: pulse 1s ease-in-out infinite, glow 1s ease-in-out infinite;
+}
+
+.clock-btn:active {
+    transform: scale(0.96);
+    box-shadow: 0 4px 10px rgba(25, 137, 250, 0.2);
+}
+.clock-btn-text {
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+.clock-btn-time {
+    font-size: 12px;
+    opacity: 0.85;
+    margin-top: 4px;
+}
+
+/* 定位显示样式 */
+.location-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #646566;
+    background: #f7f8fa;
+    padding: 10px 14px;
+    border-radius: 6px;
+    width: 100%;
+    box-sizing: border-box;
+}
+.location-info .van-icon-location {
+    color: #1989fa;
+}
+
+/* 禁用定位加载时的旋转动画 */
+.location-info .van-loading {
+    animation: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* 打卡明细卡片组 */
+.record-section-title {
+    font-size: 15px;
+    font-weight: bold;
+    color: #323233;
+    margin: 20px 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.record-section-title .van-icon {
+    color: #1989fa;
+    font-size: 16px;
+}
+.timeline-box {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #edf2f7;
+    padding: 16px 16px 4px 16px;
+}
+.timeline-item {
+    position: relative;
+    padding-left: 24px;
+    padding-bottom: 16px;
+}
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 6px;
+    bottom: 0;
+    width: 1px;
+    background: #eef2f6;
+}
+.timeline-item:last-child::before {
+    display: none;
+}
+.timeline-dot {
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #c8c9cc;
+}
+.timeline-dot.active {
+    background: #1989fa;
+    box-shadow: 0 0 0 3px rgba(25, 137, 250, 0.2);
+    animation: glow 1.5s ease-in-out infinite alternate;
+}
+.timeline-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: #323233;
+    margin-bottom: 4px;
+}
+.timeline-time {
+    font-size: 13px;
+    color: #646566;
+}
+
+/* 快捷菜单网格 - 图标与文字横排居中 */
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); 
+    gap: 6px;
+    margin-top: 16px;
+    box-sizing: border-box;
+}
+
+.menu-item {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(25, 137, 250, 0.1);
+    border-radius: 16px;
+    padding: 12px 4px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(25, 137, 250, 0.05);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* 改为横排（行）布局并居中对齐 */
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-wrap: nowrap;
+}
+
+.menu-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(25, 137, 250, 0.15);
+    background: rgba(255, 255, 255, 1);
+}
+
+.content-card .menu-item:active {
+    background: #f0f7ff;
+    transform: scale(0.95);
+}
+
+.content-card .menu-item .van-icon {
+    font-size: 16px; /* 横排时稍微缩小图标 */
+    color: #1989fa;
+    margin: 0;       /* 清除原有上下边距 */
+    background: rgba(25, 137, 250, 0.06);
+    padding: 6px;    /* 缩小背景圆圈 */
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    
+    display: inline-flex; /* 改为弹性行内块 */
+    align-items: center;
+    justify-content: center;
+}
+
+.content-card .menu-item span {
+    font-size: 12px;
+    color: #45494d;
+    font-weight: 500;
+    line-height: 1;
+    display: inline-block;
+    white-space: nowrap;
+    padding-left: 5px;
+    transition: all 0.2s ease;
+}
+
+.content-card .menu-item:hover span {
+    color: #1989fa;
+}
+
+/* 全局动画定义 */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+@keyframes glow {
+    0%, 100% {
+        box-shadow: 0 0 5px rgba(25, 137, 250, 0.3);
+    }
+    50% {
+        box-shadow: 0 0 15px rgba(25, 137, 250, 0.6);
+    }
+}

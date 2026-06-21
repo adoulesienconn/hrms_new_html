@@ -8,53 +8,7 @@
     <script src="../vant/vant.min.js"></script>
     <link rel="stylesheet" href="../vant/index.css">
     <link rel="stylesheet" href="../css/onboarding.css">
-    <style>
-        .position-item {
-            padding: 12px 0;
-            border-bottom: 1px solid #f0f0f0;
-            cursor: pointer;
-        }
-        .position-item:last-child { 
-            border-bottom: none; 
-        }
-        .position-name {
-            font-size: 15px;
-            color: #323233;
-            font-weight: 500;
-        }
-        .position-dept {
-            font-size: 13px;
-            color: #969799;
-            margin-top: 4px;
-        }
-        .position-desc {
-            font-size: 13px;
-            color: #969799;
-            margin-top: 2px;
-        }
-        .add-btn-fixed {
-            position: sticky;
-            bottom: 20px;
-            margin-top: 20px;
-        }
-        /* 右上角删除图标样式 */
-        .dialog-header {
-            position: relative;
-            padding-bottom: 15px;
-            text-align: center;
-            font-weight: 500;
-            font-size: 16px;
-        }
-        .delete-icon-wrapper {
-            position: absolute;
-            right: 14px; 
-            top: -3px; 
-            cursor: pointer;
-            color: #ee0a24;
-            font-size: 18px; 
-            padding: 4px; 
-        }
-    </style>
+    <link rel="stylesheet" href="../css-index/position.css">
 </head>
 <body>
     <div id="app" v-cloak>
@@ -73,10 +27,16 @@
                 <p style="color: #999; font-size: 14px; margin-bottom: 16px;">查看和管理公司所有职位</p>
 
                 <van-list v-model:loading="loading" :finished="finished" finished-text="没有更多职位了" @load="onLoad">
-                    <div v-for="(item, index) in positionList" :key="index" class="position-item" @click="editPosition(item, index)">
+                    <div v-for="(item, index) in positionList" :key="item.id ?? index" class="position-item" @click="editPosition(item, index)">
                         <div class="position-name">{{ item.name }}</div>
-                        <div class="position-dept">部门：{{ item.department }}</div>
-                        <div class="position-desc">职位概述：{{ item.description }}</div>
+                        <div class="position-tags" v-if="item.quanxian && item.quanxian.length">
+                            <van-tag
+                                v-for="(qx, qIndex) in item.quanxian"
+                                :key="qIndex"
+                            >
+                                {{ qx }}
+                            </van-tag>
+                        </div>
                     </div>
                 </van-list>
 
@@ -102,8 +62,21 @@
             </template>
             <van-form>
                 <van-field v-model="newPosition.name" label="职位名称" placeholder="请输入职位名称" required></van-field>
-                <van-field v-model="newPosition.department" label="所属部门" placeholder="请输入部门名称" required></van-field>
-                <van-field v-model="newPosition.description" label="职位概述" type="textarea" rows="2" placeholder="请输入职位概述" required></van-field>
+                <van-field label="职位权限">
+                    <template #input>
+                        <van-checkbox-group v-model="newPosition.quanxian" class="qx-checkbox-group">
+                            <van-checkbox
+                                v-for="item in qxItems"
+                                :key="item"
+                                :name="item"
+                                shape="square"
+                                class="qx-checkbox-item"
+                            >
+                                {{ item }}
+                            </van-checkbox>
+                        </van-checkbox-group>
+                    </template>
+                </van-field>
             </van-form>
         </van-dialog>
 
@@ -124,8 +97,21 @@
             </template>
             <van-form>
                 <van-field v-model="editPositionData.name" label="职位名称" placeholder="请输入职位名称" required></van-field>
-                <van-field v-model="editPositionData.department" label="所属部门" placeholder="请输入部门名称" required></van-field>
-                <van-field v-model="editPositionData.description" label="职位描述" type="textarea" rows="2" placeholder="请输入职位描述" required></van-field>
+                <van-field label="职位权限">
+                    <template #input>
+                        <van-checkbox-group v-model="editPositionData.quanxian" class="qx-checkbox-group">
+                            <van-checkbox
+                                v-for="item in qxItems"
+                                :key="item"
+                                :name="item"
+                                shape="square"
+                                class="qx-checkbox-item"
+                            >
+                                {{ item }}
+                            </van-checkbox>
+                        </van-checkbox-group>
+                    </template>
+                </van-field>
             </van-form>
         </van-dialog>
     </div>

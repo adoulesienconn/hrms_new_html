@@ -32,8 +32,12 @@
                     <p style="color: #999; font-size: 14px; margin-bottom: 16px;">请核对您的考勤方案及本月考勤概览</p>
                 </div>
                 
-                <van-skeleton title avatar :row="3" :loading="loading">
+                <!-- 加载动画 -->
+                <div v-if="loading" class="loading-container">
+                    <van-loading type="dots" color="#1a8cff" size="32px">加载中...</van-loading>
+                </div>
 
+                <template v-else>
                     <div class="attendance-card">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <span style="font-size: 15px; font-weight: bold;">{{ currentMonth }} 考勤概览</span>
@@ -82,8 +86,7 @@
                             </van-cell>
                         </van-cell-group>
                     </template>
-
-                </van-skeleton>
+                </template>
 
             </div>
         </div>
@@ -106,7 +109,7 @@
 <script type="module">
   import { httpResult } from './js/myPub.js';
 
-  const { createApp, ref, reactive, onMounted } = Vue;
+  const { createApp, ref, reactive, onMounted, onUnmounted } = Vue;
 
   // ✅ 确保 app 实例正确定义
   const app = createApp({
@@ -120,15 +123,24 @@
     
       // 动态获取当前年月
       const now = new Date();
-      const currentYear = String(now.getFullYear());
-      const currentMonthStr = String(now.getMonth() + 1).padStart(2, '0');
+      const defaultYear = String(now.getFullYear());
+      const defaultMonthStr = String(now.getMonth() + 1).padStart(2, '0');
+
+      // ✅ 新增：支持从 URL 参数 ?month=YYYY-MM 初始化目标月份
+      // 例如手机端快捷查询跳转时携带 month 参数
+      const urlMonth = urlParams.get('month'); // 形如 "2026-06" 或 null
+      let initYear = defaultYear;
+      let initMonthStr = defaultMonthStr;
+      if (urlMonth && /^\d{4}-\d{2}$/.test(urlMonth)) {
+        [initYear, initMonthStr] = urlMonth.split('-');
+      }
     
       // 页面顶部的文字展示（如：2026年06月）
-      const currentMonth = ref(`${currentYear}年${currentMonthStr}月`); 
+      const currentMonth = ref(`${initYear}年${initMonthStr}月`); 
     
       // ✅ 【Vant 4 专享修改】配置时间选择器的 v-model
       // Vant 4 的 DatePicker 组件要求传入一个字符串数组，例如 ['2026', '06']
-      const pickerDate = ref([currentYear, currentMonthStr]);
+      const pickerDate = ref([initYear, initMonthStr]);
     
       const minDate = new Date(2020, 0, 1);
       const maxDate = new Date();
@@ -208,10 +220,36 @@
         return typeMap[status] || 'default';
       };
 
+      // ✅ 新增：BroadcastChannel 监听打卡事件，实现跨标签页实时刷新
+      let bc = null;
+
       // 页面初始化生命周期
       onMounted(() => {
-        // 初始化加载当前月份的后端数据
-        fetchAttendanceData(`${currentYear}-${currentMonthStr}`);
+        // 初始化加载目标月份的后端数据（支持 URL 参数传入月份）
+        fetchAttendanceData(`${initYear}-${initMonthStr}`);
+
+        // 监听来自打卡页的广播，若打卡月份与当前展示月份一致则自动刷新
+        try {
+          bc = new BroadcastChannel('attendance_update');
+          bc.onmessage = (event) => {
+            if (event.data && event.data.type === 'clock') {
+              const clockYM = event.data.checkTime
+                ? event.data.checkTime.substring(0, 7)   // "YYYY-MM"
+                : `${defaultYear}-${defaultMonthStr}`;
+              const displayYM = `${pickerDate.value[0]}-${pickerDate.value[1]}`;
+              if (clockYM === displayYM) {
+                fetchAttendanceData(displayYM);
+              }
+            }
+          };
+        } catch (_) {
+          // 不支持 BroadcastChannel 的环境静默忽略
+        }
+      });
+
+      // 组件卸载时关闭 BroadcastChannel，防止内存泄漏
+      onUnmounted(() => {
+        if (bc) { bc.close(); bc = null; }
       });
 
       return {

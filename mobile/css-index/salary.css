@@ -1,0 +1,88 @@
+.salary-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    margin-bottom: 16px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fadeInUp 0.6s ease;
+}
+
+.salary-card:hover {
+    box-shadow: 0 4px 16px rgba(25, 137, 250, 0.1);
+    transform: translateY(-2px);
+}
+
+.salary-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #323233;
+    margin-bottom: 12px;
+    transition: color 0.2s ease;
+}
+
+.salary-title:hover {
+    color: #1989fa;
+}
+.salary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #f5f5f5;
+    transition: all 0.2s ease;
+}
+
+.salary-row:hover {
+    background: rgba(25, 137, 250, 0.02);
+    padding-left: 8px;
+}
+
+.salary-row:last-child { 
+    border-bottom: none; 
+}
+.salary-label { color: #646566; font-size: 14px; }
+.salary-value { color: #323233; font-size: 14px; font-weight: 500; }
+.salary-total {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 2px solid #1989fa;
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: bold;
+    color: #1989fa;
+}
+.month-selector {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    border: 1px solid #edf2f7;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.month-selector:hover {
+    border-color: #1989fa;
+    box-shadow: 0 2px 8px rgba(25, 137, 250, 0.1);
+    transform: translateY(-2px);
+}
+
+.month-selector:active {
+    transform: scale(0.98);
+}
+
+/* 动画定义 */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

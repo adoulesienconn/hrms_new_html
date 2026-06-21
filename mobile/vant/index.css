@@ -176,6 +176,17 @@ ol,ul {
     }
 }
 
+@keyframes van-dots-bounce {
+    0%, 100% {
+        transform: translateY(0);
+        opacity: 0.6;
+    }
+    50% {
+        transform: translateY(-8px);
+        opacity: 1;
+    }
+}
+
 .van-fade-enter-active {
     animation: var(--van-duration-base) van-fade-in both var(--van-ease-out)
 }
@@ -2672,13 +2683,34 @@ ol,ul {
 
 .van-loading__spinner {
     position: relative;
-    display: inline-block;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
     width: var(--van-loading-spinner-size);
     max-width: 100%;
     height: var(--van-loading-spinner-size);
     max-height: 100%;
     vertical-align: middle;
-    animation: van-rotate var(--van-loading-spinner-duration) linear infinite
+    animation: none;
+    gap: 6px;
+}
+
+.van-loading__spinner::before,
+.van-loading__spinner::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background-color: currentColor;
+    border-radius: 50%;
+    animation: van-dots-bounce 0.6s ease-in-out infinite;
+}
+
+.van-loading__spinner::before {
+    animation-delay: 0s;
+}
+
+.van-loading__spinner::after {
+    animation-delay: 0.2s;
 }
 
 .van-loading__spinner--spinner {
