@@ -8,7 +8,7 @@ const template = await response.text();
 const app = createApp({
   template,
   setup() {
-    const active = ref(1);
+    const active = ref(0);
     const userName = ref('张三');
     const currentDate = ref('');
     const currentTime = ref('');
@@ -55,11 +55,7 @@ const app = createApp({
       greeting,
       clockInTime,
       clockOutTime,
-<<<<<<< HEAD
       tabbarItems,
-=======
-      tabbarItems
->>>>>>> a903e471f32881d7d67184add87f04d86e63eb33
     };
   }
 });

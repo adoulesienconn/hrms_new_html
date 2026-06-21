@@ -1,20 +1,51 @@
+/* ==========================================================================
+   布局全局复位 & 容器宽度同步 & 隐藏滚动条
+   ========================================================================== */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
-body {
-  min-height: 100vh;
-  background: #f5f7fa;
+
+/* 1. 针对 WebKit 内核浏览器（如 Chrome, Safari, 微信内置浏览器等） */
+::-webkit-scrollbar {
+  display: none; /* 彻底隐藏滚动条 */
+  width: 0 !important;
+  height: 0 !important;
 }
+
+html, body {
+  min-height: 100vh;
+  /* 采用与系统截图一致的清爽浅灰蓝底色 */
+  background: #f4f6f9; 
+  font-family: 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  display: flex;
+  justify-content: center;
+  
+  /* 2. 针对 Firefox 和 IE/Edge 浏览器的隐藏标准 */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE 和 Edge */
+}
+
 .login-container {
+  width: 100vw;
+  max-width: 480px; /* 完美同步 onboarding.css 的主容器宽度 */
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #f5f7fa;
+  background: #f4f6f9;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); /* 整体容器微阴影 */
+  position: relative;
+  
+  /* 如果你的局部容器也产生了滚动条，可以加上这两行 */
+  scrollbar-width: none; 
+  -ms-overflow-style: none;
 }
+
+/* ==========================================================================
+   🎯 一体化胶囊头部：顶部标题栏
+   ========================================================================== */
 .van-nav-bar {
-<<<<<<< HEAD
   /* 像素级致敬截图：纯正科技蓝 */
   background: #409EFF !important; 
   height: 46px;
@@ -30,49 +61,24 @@ body {
 
 .van-nav-bar:hover {
   box-shadow: 0 6px 20px rgba(64, 158, 255, 0.3);
-=======
-  background: linear-gradient(135deg, #1677FF 0%, #40a9ff 100%);
->>>>>>> a903e471f32881d7d67184add87f04d86e63eb33
 }
+
+/* 彻底移除原生 Vant 下边框 */
+.van-nav-bar::after {
+  border-bottom: none !important;
+}
+
 .van-nav-bar__title {
-  color: #fff !important;
-  font-weight: 600;
+  color: #ffffff !important;
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: 0.5px;
 }
-.van-grid {
-  margin: 12px;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #fff;
-  box-shadow: 0 2px 12px rgba(100, 101, 102, 0.08);
-}
-.van-grid-item__content {
-  padding: 16px 8px;
-}
-.van-grid-item__icon {
-  font-size: 28px;
-}
-.van-grid-item:nth-child(1) .van-grid-item__icon { color: #ff6b6b; }
-.van-grid-item:nth-child(2) .van-grid-item__icon { color: #4ecdc4; }
-.van-grid-item:nth-child(3) .van-grid-item__icon { color: #45b7d1; }
-.van-grid-item:nth-child(4) .van-grid-item__icon { color: #f7b731; }
-.van-grid-item:nth-child(5) .van-grid-item__icon { color: #5f27cd; }
-.van-grid-item:nth-child(6) .van-grid-item__icon { color: #00b894; }
-.van-grid-item:nth-child(7) .van-grid-item__icon { color: #e17055; }
-.van-grid-item:nth-child(8) .van-grid-item__icon { color: #0984e3; }
-.van-grid-item:nth-child(9) .van-grid-item__icon { color: #fdcb6e; }
-.van-grid-item:nth-child(10) .van-grid-item__icon { color: #6c5ce7; }
-.van-grid-item:nth-child(11) .van-grid-item__icon { color: #a29bfe; }
-.van-grid-item:nth-child(12) .van-grid-item__icon { color: #fd79a8; }
-.van-tabbar {
-  border-top: 1px solid #eee;
-  background: #fff;
-}
-.content-wrapper {
-  flex: 1;
-  padding-bottom: 50px;
-}
+
+/* ==========================================================================
+   ✨ 一体化胶囊头部：Welcome Card
+   ========================================================================== */
 .welcome-card {
-<<<<<<< HEAD
   /* margin-top 为 0 紧贴标题栏，左右 12px 保持绝对垂直对齐 */
   margin: 0 12px 12px 12px !important; 
   padding: 0 16px 20px 16px; /* ✨ 调整顶部 padding 为 0，改由上间距微光线撑开 */
@@ -91,70 +97,70 @@ body {
 .welcome-card:hover {
   box-shadow: 0 12px 30px rgba(64, 158, 255, 0.2);
   transform: translateY(-2px);
-=======
-  margin: 0;
-  padding: 16px 12px;
-  background: linear-gradient(135deg, #40a9ff 0%, #69c0ff 100%);
-  border-radius: 0;
-  color: #fff;
-  box-shadow: none;
->>>>>>> a903e471f32881d7d67184add87f04d86e63eb33
 }
+
+/* ✨ ✨ ✨ 新增：紧贴在标题下方的白色细分割线 */
+.welcome-card::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18); /* 与下方完全一样的微光线 */
+  margin-bottom: 16px; /* 留出精致的呼吸间距 */
+}
+
 .welcome-header {
   margin-bottom: 12px;
 }
+
 .welcome-greeting {
-  font-size: 14px;
-  opacity: 0.9;
-  margin-bottom: 4px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85); /* 柔和半透明白，拉开文本主次 */
+  margin-bottom: 2px;
 }
+
 .welcome-user {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
-<<<<<<< HEAD
   letter-spacing: 0.5px;
   animation: pulse 2s ease-in-out infinite;
-=======
->>>>>>> a903e471f32881d7d67184add87f04d86e63eb33
 }
+
+/* 名字下方的白色细分割线 */
 .welcome-datetime {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 0;
-  border-top: 1px solid rgba(255,255,255,0.2);
-  border-bottom: 1px solid rgba(255,255,255,0.2);
-  margin-bottom: 12px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.18); /* 内敛的微光分割线 */
+  margin-bottom: 14px;
 }
+
 .welcome-date {
   font-size: 13px;
-  opacity: 0.9;
+  color: rgba(255, 255, 255, 0.85);
 }
+
 .welcome-time {
   font-size: 18px;
-<<<<<<< HEAD
   font-weight: 600;
   animation: float 2s ease-in-out infinite;
-=======
-  font-weight: 500;
->>>>>>> a903e471f32881d7d67184add87f04d86e63eb33
 }
+
+/* 🎯 打卡区：引入截图工作区的“白底面板美学”，极其现代且重点突出 */
 .clock-status {
   display: flex;
   align-items: center;
   justify-content: space-between;
-<<<<<<< HEAD
   gap: 10px; 
   animation: fadeInUp 1s ease;
-=======
->>>>>>> a903e471f32881d7d67184add87f04d86e63eb33
 }
+
 .clock-item {
   display: flex;
   align-items: center;
   gap: 10px;
   flex: 1;
-<<<<<<< HEAD
   background: #ffffff; /* 纯白高档内嵌小卡片 */
   padding: 10px 12px;
   border-radius: 8px;
@@ -172,55 +178,58 @@ body {
 
 .clock-item:active {
   transform: scale(0.98);
-=======
->>>>>>> a903e471f32881d7d67184add87f04d86e63eb33
 }
+
+/* 隐藏老气的中间粗竖线 */
+.clock-divider {
+  display: none;
+}
+
 .clock-icon {
-  font-size: 24px;
-  padding: 8px;
+  font-size: 16px;
+  padding: 6px;
   border-radius: 50%;
-<<<<<<< HEAD
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.3s ease;
-=======
-  background: rgba(255,255,255,0.2);
->>>>>>> a903e471f32881d7d67184add87f04d86e63eb33
 }
+
+/* 已打卡：通透的淡绿底色衬托翡翠绿图标 */
 .clock-icon.on {
-<<<<<<< HEAD
   background: #e8f5e9;
   color: #2ecc71; 
   animation: glow 2s ease-in-out infinite;
-=======
-  color: #fff;
->>>>>>> a903e471f32881d7d67184add87f04d86e63eb33
 }
+
+/* 未打卡：低调的浅灰底色 */
 .clock-icon.off {
-  color: rgba(255,255,255,0.5);
+  background: #f1f5f9;
+  color: #94a3b8;
 }
+
 .clock-info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
+
 .clock-label {
-  font-size: 14px;
-  opacity: 0.95;
+  font-size: 12px;
+  color: #606266;
 }
+
 .clock-time {
   font-size: 14px;
-  color: #ffeb3b;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  font-weight: 600;
+  color: #303133;
 }
-.clock-divider {
-  width: 1px;
-  height: 40px;
-  background: rgba(255,255,255,0.3);
-  margin: 0 12px;
+
+/* 未打卡状态下，字色自动灰色退色，主次分明 */
+.clock-icon.off ~ .clock-info .clock-time {
+  color: #909399 !important;
+  font-weight: 400;
 }
-<<<<<<< HEAD
 
 /* ==========================================================================
    业务功能区 & 底部导航（四边间距与圆角达到 100% 视觉像素级统一）
@@ -303,14 +312,11 @@ body {
 .van-grid-item:nth-child(11) .van-grid-item__icon { color: #3498db; } 
 .van-grid-item:nth-child(12) .van-grid-item__icon { color: #16a085; } 
 
-=======
->>>>>>> a903e471f32881d7d67184add87f04d86e63eb33
 .notice-card {
   margin: 12px;
   background: #fff;
-  border-radius: 12px;
+  border-radius: 12px; /* 统一 12px 圆角 */
   padding: 16px;
-<<<<<<< HEAD
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
   border: 1px solid #edf2f7;
   
@@ -322,17 +328,15 @@ body {
 .notice-card:hover {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
   transform: translateY(-2px);
-=======
-  box-shadow: 0 2px 12px rgba(100, 101, 102, 0.08);
->>>>>>> a903e471f32881d7d67184add87f04d86e63eb33
 }
+
 .notice-header {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 15px;
   font-weight: 600;
-  color: #333;
+  color: #303133;
   margin-bottom: 12px;
   transition: all 0.2s ease;
 }
@@ -340,11 +344,12 @@ body {
 .notice-header:hover {
   color: #409EFF;
 }
+
 .notice-more {
   margin-left: auto;
   font-size: 13px;
   font-weight: 400;
-  color: #667eea;
+  color: #409EFF;
   text-decoration: none;
   transition: all 0.2s ease;
   cursor: pointer;
@@ -354,18 +359,19 @@ body {
   color: #66b1ff;
   transform: translateX(2px);
 }
+
 .notice-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
+
 .notice-item {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 13px;
   padding: 8px 0;
-<<<<<<< HEAD
   border-bottom: 1px solid #f4f6f9;
   transition: all 0.2s ease;
   cursor: pointer;
@@ -374,16 +380,15 @@ body {
 .notice-item:hover {
   background: rgba(64, 158, 255, 0.02);
   padding-left: 8px;
-=======
-  border-bottom: 1px solid #f5f5f5;
->>>>>>> a903e471f32881d7d67184add87f04d86e63eb33
 }
+
 .notice-item:last-child {
   border-bottom: none;
 }
+
 .notice-text {
   flex: 1;
-  color: #333;
+  color: #606266;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -393,10 +398,10 @@ body {
 .notice-item:hover .notice-text {
   color: #409EFF;
 }
+
 .notice-time {
-  color: #999;
+  color: #909399;
   font-size: 12px;
-<<<<<<< HEAD
   transition: color 0.2s ease;
 }
 
@@ -566,6 +571,4 @@ body {
 
 .van-card:active {
   transform: scale(0.98);
-=======
->>>>>>> a903e471f32881d7d67184add87f04d86e63eb33
 }

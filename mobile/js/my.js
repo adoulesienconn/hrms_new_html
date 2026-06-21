@@ -8,8 +8,7 @@ const template = await response.text();
 const app = createApp({
   template,
   setup() {
-    const currentPage = '我的';
-    const active = ref(tabbarItems.findIndex(item => item.text === currentPage));
+    const active = ref(1);
     const userName = ref('张三');
     const currentDate = ref('');
     const currentTime = ref('');

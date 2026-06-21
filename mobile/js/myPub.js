@@ -44,15 +44,11 @@ export const httpResult = async (path, body) => {
       plain: true,
     })
     if (result.code == 110) {
-<<<<<<< HEAD
       // ✅ 修复：原先的 location.assign('login.html') 是相对路径，
       // 在 mobile/index/ 等子目录页面触发时会被错误解析为 mobile/index/login.html（404）。
       // 现在用 getMobileRoot() 算出 mobile/ 根目录的绝对地址，再拼接 login.html，
       // 保证无论从哪个子目录触发，都能正确跳转到 mobile/login.html。
       location.assign(getMobileRoot() + 'login.html')
-=======
-      location.assign('login.html')
->>>>>>> a903e471f32881d7d67184add87f04d86e63eb33
     }
     return false
   }
@@ -81,7 +77,6 @@ export const getSessionStorage = (key) => {
   }
 }
 
-<<<<<<< HEAD
 // ⚠️ 注意：以下 url 仍为相对路径，仅在调用方与目标页面位于同一目录时才正确解析
 // （例如 mobile/index/ 下的页面互相跳转）。如果未来有子目录页面要跳转回这些 tabbar 页，
 // 也会复现 login.html 同样的 404 问题，到时可仿照 getMobileRoot() 的方式处理。
@@ -90,11 +85,4 @@ export const tabbarItems = [
   { icon: 'user-o', url: 'my.html', text: '我的' },
   { icon: 'chat-o', url:"chat.html", text: '消息' },
   { icon: 'setting-o', url: 'setting.html', text: '设置' },
-=======
-export const tabbarItems = [
-  { icon: 'chat-o', url: 'index.html', text: '消息' },
-  { icon: 'wap-home-o', url: 'index.html', text: '主页' },
-  { icon: 'friends-o', text: '同事' },
-  { icon: 'user-o', url: 'my.html', text: '我的' }
->>>>>>> a903e471f32881d7d67184add87f04d86e63eb33
 ];
