@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考勤打卡</title>
+    <script src="vant/vue3.js"></script>
+    <script src="vant/vant.min.js"></script>
+    <link rel="stylesheet" href="vant/index.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            min-height: 100vh;
+            background: #f5f7fa;
+        }
+        .van-nav-bar {
+            background: linear-gradient(135deg, #1677FF 0%, #40a9ff 100%);
+        }
+        .van-nav-bar__title,
+        .van-nav-bar .van-icon {
+            color: #fff;
+        }
+        .van-tabs__nav {
+            background: #fff;
+        }
+        .van-tab--active {
+            color: #1677FF;
+        }
+        .van-tabs__line {
+            background: #1677FF;
+        }
+        .container {
+            padding-bottom: 140px;
+        }
+        .user-info-card {
+            margin: 12px;
+            background: linear-gradient(135deg, #40a9ff 0%, #69c0ff 100%);
+            border-radius: 12px;
+            padding: 16px;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(64, 169, 255, 0.3);
+        }
+        .user-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .user-name {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .user-dept {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+        .time-display {
+            text-align: center;
+            padding: 16px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .current-time {
+            font-size: 36px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        .current-date {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+        .records-card {
+            margin: 12px;
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 12px rgba(100, 101, 102, 0.08);
+        }
+        .records-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .records-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .records-count {
+            font-size: 12px;
+            color: #1677FF;
+            background: rgba(22, 119, 255, 0.1);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .records-links-card {
+            margin: 12px;
+            background: #fff;
+            border-radius: 12px;
+            padding: 12px 16px;
+            box-shadow: 0 2px 12px rgba(100, 101, 102, 0.08);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .records-link {
+            font-size: 13px;
+            color: #1677FF;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+        .records-link:active {
+            opacity: 0.7;
+        }
+        .records-list {
+            max-height: 280px;
+            overflow-y: auto;
+        }
+        .record-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .record-item:last-child {
+            border-bottom: none;
+        }
+        .record-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 18px;
+        }
+        .record-icon.on {
+            background: rgba(82, 196, 26, 0.1);
+            color: #52c41a;
+        }
+        .record-icon.off {
+            background: rgba(250, 173, 20, 0.1);
+            color: #faad14;
+        }
+        .record-content {
+            flex: 1;
+        }
+        .record-type {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+        .record-time {
+            font-size: 13px;
+            color: #999;
+            margin-top: 4px;
+        }
+        .record-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+        .record-status.normal {
+            background: rgba(82, 196, 26, 0.1);
+            color: #52c41a;
+        }
+        .record-status.late {
+            background: rgba(250, 173, 20, 0.1);
+            color: #faad14;
+        }
+        .record-status.early {
+            background: rgba(250, 173, 20, 0.1);
+            color: #faad14;
+        }
+        .empty-records {
+            text-align: center;
+            padding: 40px 0;
+            color: #999;
+        }
+        .empty-records .van-icon {
+            font-size: 48px;
+            color: #dcdee0;
+            margin-bottom: 12px;
+        }
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            padding: 12px 16px;
+            box-shadow: 0 -2px 12px rgba(100, 101, 102, 0.08);
+            z-index: 100;
+        }
+        .location-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            background: #f5f7fa;
+            border-radius: 8px;
+        }
+        .location-icon {
+            color: #1677FF;
+        }
+        .clock-btn {
+            width: 100%;
+            height: 48px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #1677FF 0%, #40a9ff 100%);
+            border: none;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .clock-btn:active {
+            opacity: 0.9;
+        }
+        .clock-btn .van-icon {
+            font-size: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app" v-cloak>
+        <van-nav-bar left-arrow title="考勤打卡" @click-left="goBack"></van-nav-bar>
+        
+        <div class="container">
+            <van-tabs v-model:active="activeTab" sticky>
+                <van-tab title="定点打卡" name="fixed"></van-tab>
+                <van-tab title="外勤打卡" name="outside"></van-tab>
+                <van-tab title="摄像头打卡" name="camera"></van-tab>
+            </van-tabs>
+            
+            <div class="user-info-card">
+                <div class="user-header">
+                    <div class="user-avatar">
+                        <van-icon name="user-o" />
+                    </div>
+                    <div>
+                        <div class="user-name">{{ userName }}</div>
+                        <div class="user-dept">{{ deptName }}</div>
+                    </div>
+                </div>
+                <div class="time-display">
+                    <div class="current-time">{{ currentTime }}</div>
+                    <div class="current-date">{{ currentDate }}</div>
+                </div>
+            </div>
+            
+            <div class="records-links-card">
+                <span class="records-link" @click="viewRecords('yesterday')">
+                    <van-icon name="arrow-left" />
+                    前一天
+                </span>
+                <span class="records-link" @click="viewRecords('week')">
+                    <van-icon name="calendar-o" />
+                    本周
+                </span>
+                <span class="records-link" @click="viewRecords('month')">
+                    <van-icon name="notes-o" />
+                    本月
+                </span>
+                <span class="records-link" @click="viewRecords('lastMonth')">
+                    <van-icon name="todo-list-o" />
+                    上月
+                </span>
+            </div>
+            
+            <div class="records-card">
+                <div class="records-header">
+                    <div class="records-title">
+                        <van-icon name="clock-o" />
+                        今日打卡记录
+                    </div>
+                    <span class="records-count">{{ records.length }}条</span>
+                </div>
+                
+                
+                <div class="records-list" v-if="records.length > 0">
+                    <div class="record-item" v-for="(item, index) in records" :key="index">
+                        <div class="record-icon" :class="item.type === '上班' ? 'on' : 'off'">
+                            <van-icon :name="item.type === '上班' ? 'arrow-up' : 'arrow-down'" />
+                        </div>
+                        <div class="record-content">
+                            <div class="record-type">{{ item.type }}打卡</div>
+                            <div class="record-time">{{ item.time }} · {{ item.location }}</div>
+                        </div>
+                        <span class="record-status" :class="item.status">{{ item.statusText }}</span>
+                    </div>
+                </div>
+                
+                <div class="empty-records" v-else>
+                    <van-icon name="clock-o" />
+                    <div>暂无打卡记录</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bottom-bar">
+            <div class="location-info">
+                <van-icon name="location-o" class="location-icon" />
+                <span>{{ location }}</span>
+            </div>
+            <button class="clock-btn" @click="handleClock">
+                <van-icon name="scan" />
+                {{ clockBtnText }}
+            </button>
+        </div>
+    </div>
+    
+    <script type="module">
+        const { createApp, ref, onMounted, onUnmounted } = Vue;
+        const { showSuccessToast, showFailToast } = vant;
+
+        createApp({
+            setup() {
+                const activeTab = ref('fixed');
+                const userName = ref('张三');
+                const deptName = ref('技术研发部');
+                const currentTime = ref('09:00:00');
+                const currentDate = ref('2024年01月15日 星期一');
+                const location = ref('定位中...');
+                const clockBtnText = ref('上班打卡');
+                
+                const records = ref([
+                    { type: '上班', time: '08:55:32', location: '公司总部', status: 'normal', statusText: '正常' },
+                    { type: '下班', time: '18:02:15', location: '公司总部', status: 'normal', statusText: '正常' }
+                ]);
+                
+                let timer = null;
+                
+                const goBack = () => {
+                    history.back();
+                };
+                
+                const updateTime = () => {
+                    const now = new Date();
+                    const hours = String(now.getHours()).padStart(2, '0');
+                    const minutes = String(now.getMinutes()).padStart(2, '0');
+                    const seconds = String(now.getSeconds()).padStart(2, '0');
+                    currentTime.value = `${hours}:${minutes}:${seconds}`;
+                    
+                    const year = now.getFullYear();
+                    const month = String(now.getMonth() + 1).padStart(2, '0');
+                    const day = String(now.getDate()).padStart(2, '0');
+                    const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+                    const weekDay = weekDays[now.getDay()];
+                    currentDate.value = `${year}年${month}月${day}日 ${weekDay}`;
+                    
+                    const hour = now.getHours();
+                    if (hour < 12) {
+                        clockBtnText.value = '上班打卡';
+                    } else {
+                        clockBtnText.value = '下班打卡';
+                    }
+                };
+                
+                const handleClock = () => {
+                    showSuccessToast('打卡成功');
+                };
+                
+                const viewRecords = (type) => {
+                    const typeMap = {
+                        'yesterday': '前一天打卡记录',
+                        'week': '本周打卡记录',
+                        'month': '本月打卡记录',
+                        'lastMonth': '上月打卡记录'
+                    };
+                    showSuccessToast(typeMap[type]);
+                };
+                
+                onMounted(() => {
+                    updateTime();
+                    timer = setInterval(updateTime, 1000);
+                    
+                    setTimeout(() => {
+                        location.value = '广东省广州市天河区天河路123号';
+                    }, 1500);
+                });
+                
+                onUnmounted(() => {
+                    if (timer) {
+                        clearInterval(timer);
+                    }
+                });
+                
+                return {
+                    activeTab,
+                    userName,
+                    deptName,
+                    currentTime,
+                    currentDate,
+                    location,
+                    clockBtnText,
+                    records,
+                    goBack,
+                    handleClock,
+                    viewRecords
+                };
+            }
+        }).use(vant).mount('#app');
+    </script>
+</body>
+
+</html>

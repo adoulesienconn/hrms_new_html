@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>请假申请</title>
+    <script src="vant/vue3.js"></script>
+    <script src="vant/vant.min.js"></script>
+    <link rel="stylesheet" href="vant/index.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            min-height: 100vh;
+            background: #f5f7fa;
+        }
+        .van-nav-bar {
+            background: linear-gradient(135deg, #1677FF 0%, #40a9ff 100%);
+        }
+        .van-nav-bar__title,
+        .van-nav-bar .van-icon {
+            color: #fff;
+        }
+        .container {
+            padding: 12px;
+            padding-bottom: 80px;
+        }
+        .form-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(100, 101, 102, 0.08);
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-title .van-icon {
+            color: #1677FF;
+            font-size: 18px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .user-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #40a9ff 0%, #69c0ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .user-detail {
+            flex: 1;
+        }
+        .user-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .user-meta {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.8;
+        }
+        .user-meta-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+        .user-meta-item .van-icon {
+            color: #1677FF;
+            font-size: 14px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .balance-info {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: rgba(255, 151, 106, 0.1);
+            border-radius: 8px;
+        }
+        .balance-item {
+            text-align: center;
+            flex: 1;
+        }
+        .balance-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        .balance-value {
+            font-size: 16px;
+            color: #ff976a;
+            font-weight: 600;
+        }
+        .type-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .type-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 8px;
+            border-radius: 8px;
+            background: #f5f7fa;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+            gap: 8px;
+        }
+        .type-item.active {
+            background: rgba(22, 119, 255, 0.1);
+            border-color: #1677FF;
+        }
+        .type-item .van-icon {
+            font-size: 20px;
+            color: #1677FF;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+        .type-item .type-name {
+            font-size: 13px;
+            color: #333;
+            display: flex;
+            align-items: center;
+        }
+        .type-item.active .type-name {
+            color: #1677FF;
+            font-weight: 500;
+        }
+        .quick-time {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .quick-time-item {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            border-radius: 8px;
+            background: #f5f7fa;
+            border: 2px solid transparent;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .quick-time-item.active {
+            background: rgba(22, 119, 255, 0.1);
+            border-color: #1677FF;
+            color: #1677FF;
+            font-weight: 500;
+        }
+        .custom-time {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #f0f0f0;
+        }
+        .time-field {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .time-label {
+            width: 80px;
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+        .time-value {
+            flex: 1;
+            padding: 10px 12px;
+            background: #f5f7fa;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .time-value .van-icon {
+            color: #999;
+        }
+        .duration-field {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: rgba(22, 119, 255, 0.05);
+            border-radius: 8px;
+            margin-top: 16px;
+        }
+        .duration-label {
+            font-size: 14px;
+            color: #666;
+        }
+        .duration-value {
+            font-size: 20px;
+            color: #1677FF;
+            font-weight: 600;
+            margin-left: 12px;
+        }
+        .duration-unit {
+            font-size: 14px;
+            color: #666;
+            margin-left: 4px;
+        }
+        .upload-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: flex-start;
+        }
+        .upload-item {
+            width: calc((100% - 24px) / 3);
+            aspect-ratio: 3/4;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #e8e8e8;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .upload-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .upload-item .delete-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 20px;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .upload-add {
+            width: calc((100% - 24px) / 3);
+            aspect-ratio: 3/4;
+            border-radius: 8px;
+            background: #f5f7fa;
+            border: 2px dashed #dcdee0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .upload-add .van-icon {
+            font-size: 24px;
+            color: #dcdee0;
+            display: block;
+        }
+        .upload-add span {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+            display: block;
+            text-align: center;
+        }
+        .policy-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(100, 101, 102, 0.08);
+        }
+        .policy-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .policy-title .van-icon {
+            color: #ff976a;
+            font-size: 16px;
+        }
+        .policy-content {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.8;
+        }
+        .policy-item {
+            margin-bottom: 8px;
+            padding-left: 16px;
+            position: relative;
+        }
+        .policy-item::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #1677FF;
+        }
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            padding: 12px 16px;
+            box-shadow: 0 -2px 12px rgba(100, 101, 102, 0.08);
+            z-index: 100;
+        }
+        .submit-btn {
+            width: 100%;
+            height: 48px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #1677FF 0%, #40a9ff 100%);
+            border: none;
+            color: #fff;
+        }
+        .submit-btn:active {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app" v-cloak>
+        <van-nav-bar left-arrow title="请假申请" @click-left="goBack"></van-nav-bar>
+        
+        <div class="container">
+            <div class="form-card">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <van-icon name="user-o" />
+                    </div>
+                    <div class="user-detail">
+                        <div class="user-name">{{ userInfo.name }}</div>
+                        <div class="user-meta">
+                            <div class="user-meta-item">
+                                <van-icon name="home-o" />
+                                <span>{{ userInfo.department }}</span>
+                            </div>
+                            <div class="user-meta-item">
+                                <van-icon name="bookmark-o" />
+                                <span>{{ userInfo.position }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <div class="card-title">
+                    <van-icon name="apps-o" />
+                    请假类型
+                </div>
+                <div class="type-grid">
+                    <div 
+                        class="type-item" 
+                        :class="{ active: leaveForm.type === item.value }"
+                        v-for="item in leaveTypes"
+                        :key="item.value"
+                        @click="selectType(item.value)">
+                        <van-icon :name="item.icon" />
+                        <span class="type-name">{{ item.label }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <div class="card-title">
+                    <van-icon name="clock-o" />
+                    请假时间
+                </div>
+                <div class="quick-time">
+                    <div 
+                        class="quick-time-item"
+                        :class="{ active: quickTime === 'today' }"
+                        @click="selectQuickTime('today')">
+                        今天
+                    </div>
+                    <div 
+                        class="quick-time-item"
+                        :class="{ active: quickTime === 'tomorrow' }"
+                        @click="selectQuickTime('tomorrow')">
+                        明天
+                    </div>
+                    <div 
+                        class="quick-time-item"
+                        :class="{ active: quickTime === 'yesterday' }"
+                        @click="selectQuickTime('yesterday')">
+                        昨天
+                    </div>
+                    <div 
+                        class="quick-time-item"
+                        :class="{ active: quickTime === 'custom' }"
+                        @click="selectQuickTime('custom')">
+                        自定义
+                    </div>
+                </div>
+                
+                <div class="custom-time" v-if="quickTime === 'custom'">
+                    <div class="time-field">
+                        <div class="time-label">开始时间</div>
+                        <div class="time-value" @click="openStartTimePicker">
+                            <span>{{ leaveForm.startTime || '请选择开始时间' }}</span>
+                            <van-icon name="arrow" />
+                        </div>
+                    </div>
+                    <div class="time-field">
+                        <div class="time-label">结束时间</div>
+                        <div class="time-value" @click="openEndTimePicker">
+                            <span>{{ leaveForm.endTime || '请选择结束时间' }}</span>
+                            <van-icon name="arrow" />
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="duration-field">
+                    <span class="duration-label">折合时长：</span>
+                    <span class="duration-value">{{ duration }}</span>
+                    <span class="duration-unit">天</span>
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <div class="card-title">
+                    <van-icon name="edit-o" />
+                    请假原因
+                </div>
+                <van-field
+                    v-model="leaveForm.reason"
+                    type="textarea"
+                    rows="3"
+                    autosize
+                    placeholder="请输入请假原因（必填）"
+                    maxlength="200"
+                    show-word-limit>
+                </van-field>
+            </div>
+            
+            <div class="form-card">
+                <div class="card-title">
+                    <van-icon name="photo-o" />
+                    附件上传
+                </div>
+                <div class="upload-list">
+                    <div class="upload-item" v-for="(img, index) in leaveForm.images" :key="index">
+                        <img :src="img" />
+                        <div class="delete-btn" @click="deleteImage(index)">
+                            <van-icon name="cross" />
+                        </div>
+                    </div>
+                    <div class="upload-add" @click="uploadImage" v-if="leaveForm.images.length < 9">
+                        <van-icon name="plus" />
+                    </div>
+                </div>
+            </div>
+            
+            <div class="policy-card">
+                <div class="policy-title">
+                    <van-icon name="info-o" />
+                    请假制度说明
+                </div>
+                <div class="policy-content">
+                    <div class="policy-item">年假：每年5-15天，根据工龄确定，需提前3天申请</div>
+                    <div class="policy-item">病假：需提供医院证明，全年累计不超过30天</div>
+                    <div class="policy-item">事假：需提前1天申请，全年累计不超过20天</div>
+                    <div class="policy-item">调休：需先有加班记录，按1:1比例抵扣</div>
+                    <div class="policy-item">产假：女员工享有98天产假，需提前15天申请</div>
+                    <div class="policy-item">婚假：依法登记结婚享有3天婚假</div>
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <div class="card-title">
+                    <van-icon name="chart-o" />
+                    请假统计
+                </div>
+                <div class="balance-info">
+                    <div class="balance-item">
+                        <div class="balance-label">年假余额</div>
+                        <div class="balance-value">{{ annualBalance }}天</div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-label">调休余额</div>
+                        <div class="balance-value">{{ compensatoryBalance }}小时</div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-label">本年请假</div>
+                        <div class="balance-value">{{ usedDays }}次</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bottom-bar">
+            <button class="submit-btn" @click="submitLeave">
+                提交申请
+            </button>
+        </div>
+        
+        <van-popup v-model:show="showStartTimePicker" position="bottom" round>
+            <van-picker-group
+                title="选择开始时间"
+                next-step-text="下一步"
+                :tabs="['选择日期', '选择小时', '选择分钟']"
+                @confirm="onStartTimeConfirm"
+                @cancel="showStartTimePicker = false">
+                <van-date-picker
+                    v-model="currentStartDate"
+                    :min-date="minDate"
+                    :max-date="maxDate">
+                </van-date-picker>
+                <van-picker
+                    :columns="hourColumns"
+                    v-model="currentStartHour">
+                </van-picker>
+                <van-picker
+                    :columns="minuteColumns"
+                    v-model="currentStartMinute">
+                </van-picker>
+            </van-picker-group>
+        </van-popup>
+        
+        <van-popup v-model:show="showEndTimePicker" position="bottom" round>
+            <van-picker-group
+                title="选择结束时间"
+                next-step-text="下一步"
+                :tabs="['选择日期', '选择小时', '选择分钟']"
+                @confirm="onEndTimeConfirm"
+                @cancel="showEndTimePicker = false">
+                <van-date-picker
+                    v-model="currentEndDate"
+                    :min-date="minDate"
+                    :max-date="maxDate">
+                </van-date-picker>
+                <van-picker
+                    :columns="hourColumns"
+                    v-model="currentEndHour">
+                </van-picker>
+                <van-picker
+                    :columns="minuteColumns"
+                    v-model="currentEndMinute">
+                </van-picker>
+            </van-picker-group>
+        </van-popup>
+    </div>
+    
+    <script type="module" src="js/leave-apply.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报销申请</title>
+    <script src="vant/vue3.js"></script>
+    <script src="vant/vant.min.js"></script>
+    <link rel="stylesheet" href="vant/index.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            min-height: 100vh;
+            background: #f5f7fa;
+        }
+        .van-nav-bar {
+            background: linear-gradient(135deg, #1677FF 0%, #40a9ff 100%);
+        }
+        .van-nav-bar__title,
+        .van-nav-bar .van-icon {
+            color: #fff;
+        }
+        .container {
+            padding: 12px;
+            padding-bottom: 80px;
+        }
+        .form-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(100, 101, 102, 0.08);
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-title .van-icon {
+            color: #1677FF;
+            font-size: 18px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .user-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #40a9ff 0%, #69c0ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .user-detail {
+            flex: 1;
+        }
+        .user-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .user-meta {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.8;
+        }
+        .user-meta-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+        .user-meta-item .van-icon {
+            color: #1677FF;
+            font-size: 14px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        .balance-info {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: rgba(255, 151, 106, 0.1);
+            border-radius: 8px;
+        }
+        .balance-item {
+            text-align: center;
+            flex: 1;
+        }
+        .balance-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        .balance-value {
+            font-size: 16px;
+            color: #ff976a;
+            font-weight: 600;
+        }
+        .type-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .type-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 8px;
+            border-radius: 8px;
+            background: #f5f7fa;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+            gap: 8px;
+        }
+        .type-item.active {
+            background: rgba(22, 119, 255, 0.1);
+            border-color: #1677FF;
+        }
+        .type-item .van-icon {
+            font-size: 20px;
+            color: #1677FF;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+        .type-item .type-name {
+            font-size: 13px;
+            color: #333;
+            display: flex;
+            align-items: center;
+        }
+        .type-item.active .type-name {
+            color: #1677FF;
+            font-weight: 500;
+        }
+        .amount-field {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: rgba(22, 119, 255, 0.05);
+            border-radius: 8px;
+        }
+        .amount-label {
+            font-size: 14px;
+            color: #666;
+        }
+        .amount-value {
+            font-size: 24px;
+            color: #1677FF;
+            font-weight: 600;
+            margin-left: 12px;
+            flex: 1;
+        }
+        .amount-unit {
+            font-size: 14px;
+            color: #666;
+        }
+        .date-field {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .date-label {
+            width: 80px;
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+        .date-value {
+            flex: 1;
+            padding: 10px 12px;
+            background: #f5f7fa;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .date-value .van-icon {
+            color: #999;
+        }
+        .upload-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: flex-start;
+        }
+        .upload-item {
+            width: calc((100% - 24px) / 3);
+            aspect-ratio: 3/4;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #e8e8e8;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .upload-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .upload-item .delete-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 20px;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .upload-add {
+            width: calc((100% - 24px) / 3);
+            aspect-ratio: 3/4;
+            border-radius: 8px;
+            background: #f5f7fa;
+            border: 2px dashed #dcdee0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .upload-add .van-icon {
+            font-size: 24px;
+            color: #dcdee0;
+            display: block;
+        }
+        .policy-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(100, 101, 102, 0.08);
+        }
+        .policy-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .policy-title .van-icon {
+            color: #ff976a;
+            font-size: 16px;
+        }
+        .policy-content {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.8;
+        }
+        .policy-item {
+            margin-bottom: 8px;
+            padding-left: 16px;
+            position: relative;
+        }
+        .policy-item::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #1677FF;
+        }
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            padding: 12px 16px;
+            box-shadow: 0 -2px 12px rgba(100, 101, 102, 0.08);
+            z-index: 100;
+        }
+        .submit-btn {
+            width: 100%;
+            height: 48px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #1677FF 0%, #40a9ff 100%);
+            border: none;
+            color: #fff;
+        }
+        .submit-btn:active {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app" v-cloak>
+        <van-nav-bar left-arrow title="报销申请" @click-left="goBack"></van-nav-bar>
+        
+        <div class="container">
+            <div class="form-card">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <van-icon name="user-o" />
+                    </div>
+                    <div class="user-detail">
+                        <div class="user-name">{{ userInfo.name }}</div>
+                        <div class="user-meta">
+                            <div class="user-meta-item">
+                                <van-icon name="home-o" />
+                                <span>{{ userInfo.department }}</span>
+                            </div>
+                            <div class="user-meta-item">
+                                <van-icon name="bookmark-o" />
+                                <span>{{ userInfo.position }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <div class="card-title">
+                    <van-icon name="apps-o" />
+                    报销类型
+                </div>
+                <div class="type-grid">
+                    <div 
+                        class="type-item" 
+                        :class="{ active: reimburseForm.type === item.value }"
+                        v-for="item in reimburseTypes"
+                        :key="item.value"
+                        @click="selectType(item.value)">
+                        <van-icon :name="item.icon" />
+                        <span class="type-name">{{ item.label }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <div class="card-title">
+                    <van-icon name="gold-coin-o" />
+                    报销金额
+                </div>
+                <van-field
+                    v-model="reimburseForm.amount"
+                    type="number"
+                    placeholder="请输入报销金额"
+                    :rules="[{ required: true, message: '请输入报销金额' }]">
+                    <template #button>
+                        <span style="color: #666; font-size: 14px;">元</span>
+                    </template>
+                </van-field>
+            </div>
+            
+            <div class="form-card">
+                <div class="card-title">
+                    <van-icon name="calendar-o" />
+                    报销日期
+                </div>
+                <div class="date-field">
+                    <div class="date-label">发生日期</div>
+                    <div class="date-value" @click="showDatePicker = true">
+                        <span>{{ reimburseForm.date || '请选择日期' }}</span>
+                        <van-icon name="arrow" />
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <div class="card-title">
+                    <van-icon name="edit-o" />
+                    报销说明
+                </div>
+                <van-field
+                    v-model="reimburseForm.description"
+                    type="textarea"
+                    rows="3"
+                    autosize
+                    placeholder="请输入报销明细说明（必填）"
+                    maxlength="200"
+                    show-word-limit>
+                </van-field>
+            </div>
+            
+            <div class="form-card">
+                <div class="card-title">
+                    <van-icon name="photo-o" />
+                    附件上传
+                </div>
+                <div class="upload-list">
+                    <div class="upload-item" v-for="(img, index) in reimburseForm.images" :key="index">
+                        <img :src="img" />
+                        <div class="delete-btn" @click="deleteImage(index)">
+                            <van-icon name="cross" />
+                        </div>
+                    </div>
+                    <div class="upload-add" @click="uploadImage" v-if="reimburseForm.images.length < 9">
+                        <van-icon name="plus" />
+                    </div>
+                </div>
+            </div>
+            
+            <div class="policy-card">
+                <div class="policy-title">
+                    <van-icon name="info-o" />
+                    报销制度说明
+                </div>
+                <div class="policy-content">
+                    <div class="policy-item">差旅费：需提供正规发票，按公司标准报销</div>
+                    <div class="policy-item">交通费：市内交通凭票报销，上限200元/月</div>
+                    <div class="policy-item">餐饮费：工作餐按30元/餐标准报销</div>
+                    <div class="policy-item">办公用品：需提前申请，凭发票报销</div>
+                    <div class="policy-item">通讯费：按岗位标准报销，需提供话费账单</div>
+                    <div class="policy-item">其他费用：需部门负责人审批后报销</div>
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <div class="card-title">
+                    <van-icon name="chart-o" />
+                    报销统计
+                </div>
+                <div class="balance-info">
+                    <div class="balance-item">
+                        <div class="balance-label">本月已报</div>
+                        <div class="balance-value">{{ monthAmount }}元</div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-label">待审批</div>
+                        <div class="balance-value">{{ pendingCount }}笔</div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-label">本年已报</div>
+                        <div class="balance-value">{{ yearAmount }}元</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bottom-bar">
+            <button class="submit-btn" @click="submitReimburse">
+                提交申请
+            </button>
+        </div>
+        
+        <van-popup v-model:show="showDatePicker" position="bottom" round>
+            <van-date-picker
+                v-model="currentDate"
+                title="选择报销日期"
+                :min-date="minDate"
+                :max-date="maxDate"
+                @confirm="onDateConfirm"
+                @cancel="showDatePicker = false">
+            </van-date-picker>
+        </van-popup>
+    </div>
+    
+    <script type="module" src="js/reimburse-apply.js"></script>
+</body>
+
+</html>
